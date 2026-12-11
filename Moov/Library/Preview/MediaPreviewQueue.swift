@@ -5,15 +5,15 @@ struct MediaPreviewQueue {
     private(set) var running: LibraryVideo?
     /// 播放期间暂停。
     var isPaused = false
-    /// 设备过热（PRD 2.1）期间暂停。和 `isPaused` 分开记：播放结束时的恢复不能在过热时重启队列，反之亦然。
+    /// 设备过热（PRD 2.1）期间暂停。和 `isPaused` 分开记，避免播放结束时的恢复在过热时重启队列，反之亦然。
     var isThermallyThrottled = false
-    /// 每个 `cacheKey` 还在等结果的请求方个数：同一视频可能同时出现在「继续观看」和列表里，
+    /// 每个 `cacheKey` 还在等结果的请求方个数。同一视频可能同时出现在「继续观看」和列表里，
     /// 一行滚出屏幕只撤销它自己那一份，另一行的请求还在。
     private var requesters: [String: Int] = [:]
 
     /// 已在排队或正在生成的不重复加入，只多记一个请求方。
     mutating func request(_ video: LibraryVideo) {
-        // 同一个文件换了 key（还在拷贝）：行按 URL 认，没有消失，旧 key 不会被撤销。旧请求在这里作废，
+        // 同一个文件换了 key（还在拷贝）时，行按 URL 认、没有消失，旧 key 不会被撤销。旧请求在这里作废，
         // 排着的移出队列，正在生成的跑完后不放回。
         for stale in pending + [running].compactMap({ $0 })
         where stale.id == video.id && stale.cacheKey != video.cacheKey {
@@ -46,7 +46,7 @@ struct MediaPreviewQueue {
         return running
     }
 
-    /// `requeue` 用于被暂停打断的任务：还有请求方时放回队首，恢复后先做它。
+    /// `requeue` 用于被暂停打断的任务，还有请求方时放回队首，恢复后先做它。
     mutating func finished(requeue: Bool) {
         if let running {
             if requeue, requesters[running.cacheKey] != nil {

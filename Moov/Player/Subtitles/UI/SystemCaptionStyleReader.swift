@@ -4,7 +4,7 @@ import SwiftUI
 /// 读取系统字幕样式，并在用户去系统设置里改了之后自动刷新。
 struct SystemCaptionStyleReader<Content: View>: View {
     @ViewBuilder let content: (SystemCaptionStyle) -> Content
-    // 不在声明处读取：播放页每 0.1 秒重建一次这个 view，初始值表达式每次都会执行。
+    // 不在声明处读取，因为播放页每 0.1 秒重建一次这个 view，初始值表达式每次都会执行。
     @State private var style: SystemCaptionStyle?
 
     var body: some View {

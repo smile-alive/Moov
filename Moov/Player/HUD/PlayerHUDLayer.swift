@@ -147,7 +147,7 @@ struct PlayerHUDLayer: View {
     private func seekCard(target: Double, delta: Double) -> some View {
         VStack(spacing: 6) {
             if loader.isAvailable {
-                // 固定占位：帧还在加载或没有帧时，卡片尺寸不变。
+                // 固定占位，帧还在加载或没有帧时，卡片尺寸不变。
                 Color.black.opacity(0.25)
                     .frame(width: ScrubPreviewLoader.previewSize.width, height: ScrubPreviewLoader.previewSize.height)
                     .overlay {

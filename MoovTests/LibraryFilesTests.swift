@@ -162,7 +162,7 @@ final class LibraryFilesTests {
                 == FileMove(from: url("Movie.mkv"), to: url("Movie.mkv")))
     }
 
-    /// 字幕改名失败（名字超过 255 字节）时，已经改名的视频要移回去。
+    /// 字幕因名字超过 255 字节而改名失败时，已经改名的视频要移回去。
     @Test func failedRenameRollsBackTheVideo() throws {
         try touch("Movie.mkv", "Movie.zh.srt")
         let long = String(repeating: "a", count: 250)
@@ -242,7 +242,7 @@ final class LibraryFilesTests {
         #expect(try names("Films").isEmpty)
     }
 
-    /// 同一批里先分出去的名字也算占用：`Movie 2.mkv` 不能和被改成 `Movie 2` 的 `Movie.mkv` 撞上。
+    /// 同一批里先分出去的名字也算占用。`Movie 2.mkv` 不能和被改成 `Movie 2` 的 `Movie.mkv` 撞上。
     @Test func keepBothSkipsNamesTakenEarlierInTheBatch() throws {
         try touch("Movie.mkv", "Movie.srt", "Movie 2.mkv", "Films/Movie.mkv")
         try mkdir("Series/Films")
@@ -265,7 +265,7 @@ final class LibraryFilesTests {
         #expect(folders.map(\.to.lastPathComponent) == ["Films", "Films 2", "Films 2 2"])
     }
 
-    /// 同目录同名不同扩展名的视频（共用 `Movie.srt`）整体用同一个序号，字幕仍归它们。
+    /// 同目录同名不同扩展名的视频共用 `Movie.srt`，整体用同一个序号，字幕仍归它们。
     @Test func keepBothNumbersTwinVideosTogether() throws {
         try touch("Movie.mkv", "Movie.mp4", "Movie.srt", "Films/Movie.mp4")
 
@@ -307,7 +307,7 @@ final class LibraryFilesTests {
         #expect(try names().isEmpty)
     }
 
-    /// 同时选了文件夹和它里面的视频：只按文件夹计数和删除，不重复计数，也不因视频已随文件夹删掉而报错。
+    /// 同时选了文件夹和它里面的视频时，只按文件夹计数和删除，不重复计数，也不因视频已随文件夹删掉而报错。
     @Test func itemsInsideASelectedFolderAreHandledWithTheFolder() throws {
         try touch("Films/a.mkv", "Films/a.srt", "Films/b.mkv")
 
@@ -317,7 +317,7 @@ final class LibraryFilesTests {
         #expect(try names().isEmpty)
     }
 
-    /// 中途失败时前面已删的不恢复，错误照样抛给调用方（调用方按磁盘现状清理记录）。
+    /// 中途失败时前面已删的不恢复，错误照样抛给调用方，由调用方按磁盘现状清理记录。
     @Test func deleteStopsAtTheFirstFailure() throws {
         try touch("A.mkv", "A.srt", "C.mkv")
 
@@ -371,7 +371,7 @@ final class LibraryFilesTests {
             ])
     }
 
-    /// 单独导入撞名的字幕编成 `名称.N`：纯数字 tag 不算语言，仍归原视频，不会落到 `Movie 2.mkv` 名下。
+    /// 单独导入撞名的字幕编成 `名称.N`。纯数字 tag 不算语言，仍归原视频，不会落到 `Movie 2.mkv` 名下。
     @Test func lonelySubtitleCollisionStaysWithItsVideo() throws {
         try touch("Library/Movie.mkv", "Library/Movie.srt", "Library/Movie 2.mkv")
         try touch("Source/Movie.srt", contents: "new")
@@ -385,7 +385,7 @@ final class LibraryFilesTests {
         #expect(try SubtitleMatcher.matches(for: url("Library/Movie 2.mkv")).isEmpty)
     }
 
-    /// 从不同文件夹选了同名文件：第二份照常编号，不让整批失败。
+    /// 从不同文件夹选了同名文件时，第二份照常编号，不让整批失败。
     @Test func importNumbersSameNamedSourcesFromDifferentFolders() throws {
         try touch("A/Movie.mkv", "A/Movie.zh.srt", "B/Movie.mkv", "B/Movie.zh.srt", "C/Movie.zh.srt")
         try mkdir("Library")
@@ -455,7 +455,7 @@ final class LibraryFilesTests {
         #expect(reports.last == 1)
     }
 
-    /// 拷完第一个文件时取消：本批什么都不留下，不管是片库里还是暂存目录里。
+    /// 拷完第一个文件时取消，本批在片库里和暂存目录里都什么都不留下。
     @Test func cancelledImportLeavesNothingBehind() async throws {
         try touch("Source/A.mkv", "Source/B.mkv", "Library/Old.mkv")
         let (sources, library, staging) = (

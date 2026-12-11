@@ -14,7 +14,7 @@ enum MediaInfoFormatter {
         bitrate: Int64,
         locale: Locale = .current
     ) -> [MediaInfoRow] {
-        // 数字先转成文本再插值：直接插值整数会带上 locale 的分组符（"3,840"）。
+        // 数字先转成文本再插值，因为直接插值整数会带上 locale 的分组符（"3,840"）。
         let resolution = resolutionLabel(width: width, height: height).map {
             String(localized: "\(String(width)) × \(String(height)) (\($0))", in: locale)
         }

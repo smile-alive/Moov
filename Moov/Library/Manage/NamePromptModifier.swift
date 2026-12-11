@@ -7,7 +7,7 @@ struct NamePromptModifier: ViewModifier {
     @Binding var prompt: NamePrompt?
 
     @State private var text = ""
-    /// 正在显示的 Alert。和 `text` 在同一次更新里赋值：Alert 弹出后再改 `text`，输入框不一定跟着变。
+    /// 正在显示的 Alert。和 `text` 在同一次更新里赋值，因为 Alert 弹出后再改 `text`，输入框不一定跟着变。
     @State private var shown: NamePrompt?
     /// commit 失败后等待重新弹出的 prompt。
     @State private var retry: NamePrompt?
@@ -17,7 +17,7 @@ struct NamePromptModifier: ViewModifier {
             .alert(
                 shown.map { Text($0.title) } ?? Text(verbatim: ""),
                 isPresented: Binding(get: { shown != nil }, set: { if !$0 { shown = nil; presentRetry() } }),
-                // presenting 让 Alert 在关闭过程中仍拿着这份数据：按钮的 action 可能在 shown 置 nil 之后才执行。
+                // presenting 让 Alert 在关闭过程中仍拿着这份数据，因为按钮的 action 可能在 shown 置 nil 之后才执行。
                 presenting: shown
             ) { current in
                 TextField(text: $text) { Text(current.title) }

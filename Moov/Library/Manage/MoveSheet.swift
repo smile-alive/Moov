@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 「移动到」Sheet（PRD 4.3）：按目录树选目标文件夹，可在其中新建文件夹。目标里有同名项时让用户选「保留两者」或取消。
+/// 「移动到」Sheet（PRD 4.3），按目录树选目标文件夹，可在其中新建文件夹。目标里有同名项时让用户选「保留两者」或取消。
 struct MoveSheet: View {
     let items: [URL]
     let store: PlaybackStore
@@ -103,7 +103,7 @@ struct MoveSheet: View {
         .foregroundStyle(.primary)
         .disabled(status != .available)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        // 缩进只是视觉层级：读出所在路径，同名文件夹才分得清。
+        // 缩进只是视觉层级，读出所在路径，同名文件夹才分得清。
         .accessibilityValue(
             LibraryVideo.subfolderPath(of: url, in: .documentsDirectory).map { Text(verbatim: $0) }
                 ?? Text(verbatim: "")
@@ -126,7 +126,7 @@ struct MoveSheet: View {
     /// 新文件夹建在选中的目标里，建好后直接选中它。没选时建在被移动项所在的文件夹（在 Show/ 里多选后新建得到
     /// Show/Season 1）；被移动项分散在不同文件夹（搜索结果多选）时建在片库根目录。
     private func requestNewFolder() {
-        // 当前位置取目录树里那一行的 URL，不用 `source`：它由规范化路径重建，和行的 URL、`.documentsDirectory` 不一定相等。
+        // 当前位置取目录树里那一行的 URL，不用 `source`，因为它由规范化路径重建，和行的 URL、`.documentsDirectory` 不一定相等。
         let current = tree.first { MoveDestination.status(of: $0.url, moving: items, from: source) == .current }?.url
         let parent = destination ?? current ?? .documentsDirectory
         let parentName =

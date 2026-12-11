@@ -50,7 +50,7 @@ struct SubtitleTrackKeyTests {
         #expect(SubtitleSelectionPolicy.persistedKey(forTrackID: 1, tracks: tracks) == .embedded(streamIndex: 1))
         #expect(
             SubtitleSelectionPolicy.persistedKey(forTrackID: 100_000, tracks: tracks) == .external(fileName: "A.srt"))
-        // 轨道已经不在列表里（会话刚切换）时什么都不保存。
+        // 会话刚切换导致轨道已经不在列表里时，什么都不保存。
         #expect(SubtitleSelectionPolicy.persistedKey(forTrackID: 7, tracks: tracks) == nil)
     }
 

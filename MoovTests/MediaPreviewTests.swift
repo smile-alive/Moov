@@ -55,7 +55,7 @@ struct MediaPreviewTests {
         #expect(MediaCache.read(video.cacheKey, in: cache)?.info == .unknown)
     }
 
-    /// 读完属性后文件又被写入（拷贝进行中）：不把写到一半的文件记成失败。
+    /// 读完属性后文件在拷贝中又被写入，不把写到一半的文件记成失败。
     @Test func fileChangedDuringGenerationIsNotCached() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(
             path: "MediaPreviewGenerate-\(UUID().uuidString)")
@@ -92,14 +92,14 @@ struct MediaPreviewTests {
 
     // MARK: 排队
 
-    /// `file` 默认按 key 取名；同一个文件换了 key（还在拷贝）时传同一个 `file`。
+    /// `file` 默认按 key 取名；同一个文件还在拷贝中换了 key 时传同一个 `file`。
     private func video(_ key: String, file: String? = nil) -> LibraryVideo {
         let name = file ?? key
         return LibraryVideo(
             file: VideoFile(url: URL(filePath: "/\(name).mkv")), relativePath: name, added: .distantPast, cacheKey: key)
     }
 
-    /// 文件还在拷贝时同一行换了 key：旧 key 排着的请求作废，正在生成的跑完后不放回队列。
+    /// 文件还在拷贝时同一行换了 key，旧 key 排着的请求作废，正在生成的跑完后不放回队列。
     @Test func newKeyForTheSameFileDropsTheStaleRequest() {
         var queue = MediaPreviewQueue()
         queue.request(video("a1", file: "a"))
@@ -144,7 +144,7 @@ struct MediaPreviewTests {
         #expect(queue.pending.isEmpty)
     }
 
-    /// 同一视频在「继续观看」和列表里各请求一次：一行滚出屏幕不撤掉另一行的请求。
+    /// 同一视频在「继续观看」和列表里各请求一次时，一行滚出屏幕不撤掉另一行的请求。
     @Test func cancelOnlyDropsTheRequestWhenEveryRequesterLeft() {
         var queue = MediaPreviewQueue()
         queue.request(video("a"))

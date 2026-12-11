@@ -5,7 +5,7 @@ import SwiftUI
 
 /// 一个播放页的引擎与界面状态。全 app 共用一个引擎，每个页面一个 model。
 ///
-/// `init` 不能有副作用：SwiftUI 可能构建并丢弃多个 model，`@State` 只保留第一个，
+/// `init` 不能有副作用。SwiftUI 可能构建并丢弃多个 model，`@State` 只保留第一个，
 /// 所以订阅、record 读取和计时器都放在 `start()` 里启动。
 @Observable @MainActor
 final class PlayerModel {
@@ -66,7 +66,7 @@ final class PlayerModel {
     private(set) var hud: HUD?
     /// 手势拖到头（进度两端、亮度或音量的 0% 和 100%）或捏合吸附到位时加一，只用来触发轻触感。
     private(set) var boundaryBumps = 0
-    /// 每次进入失败页加一，只用来触发失败触感。不直接用 `phase` 触发：
+    /// 每次进入失败页加一，只用来触发失败触感。不直接用 `phase` 触发，因为
     /// 重试立刻又失败时，`phase` 在同一轮更新里从失败回到失败，看不出变化。
     private(set) var playbackFailures = 0
     private(set) var zoomScale: CGFloat = 1
@@ -90,7 +90,7 @@ final class PlayerModel {
     @ObservationIgnored private var pinchSnap = PinchSnap(startingIn: .fit)
     /// 首次加载时按宽高比定下，两指双击复位回到它。
     @ObservationIgnored private var defaultPictureMode: PictureMode = .fit
-    /// 默认填充只在横屏应用，竖屏时（含播放中转回竖屏）挂起等下一次横屏：竖屏里铺满宽银幕要放大约 5 倍。
+    /// 默认填充只在横屏应用，竖屏时（含播放中转回竖屏）挂起等下一次横屏，因为竖屏里铺满宽银幕要放大约 5 倍。
     @ObservationIgnored private var defaultFillPending = false
     @ObservationIgnored private var leafSessionActive = false
     /// 最近一次精确 seek 的目标，直到引擎报告它结束；在那之前的时钟 tick 带的还是旧位置
@@ -103,7 +103,7 @@ final class PlayerModel {
     @ObservationIgnored private var engineIsLoading = false
     /// 结束前能否 seek；结束后引擎的 `canSeek` 恒为 false。
     @ObservationIgnored private var seekableAtEnd = false
-    /// 结束后从某处重新加载期间为 true：进度条停在落点，不显示 `stop()` 发布的 0。
+    /// 结束后从某处重新加载期间为 true，进度条停在落点，不显示 `stop()` 发布的 0。
     @ObservationIgnored private var holdsTimeline = false
     /// 用户在音轨面板选的音轨（本地文件上 `TrackInfo.id` 就是容器的 stream index）。
     /// `stop()` 会清掉引擎的当前音轨，重播、结束后跳转、重试重新加载时靠它沿用；没选过时交给语言偏好。
@@ -134,7 +134,7 @@ final class PlayerModel {
     /// 拖动进度会被接受的状态。横滑和进度条共用；某个方向的 skip 看 `acceptsSkip`。
     var canSkip: Bool { canSeek && !isLocked }
 
-    /// 这个方向的 `skip` 会真正跳转：结束后往后跳没有去处；结束后重新加载期间仍接受，连续双击才能累加。
+    /// 这个方向的 `skip` 会真正跳转。结束后往后跳没有去处；结束后重新加载期间仍接受，连续双击才能累加。
     func acceptsSkip(_ direction: SkipDirection) -> Bool {
         !isLocked
             && PlaybackPolicy.acceptsSkip(direction, phase: phase, canSeek: canSeek, reloadingAfterEnd: holdsTimeline)
@@ -264,7 +264,7 @@ final class PlayerModel {
         guard isScrubbing else { return }
         isScrubbing = false
         if commit {
-            // 轻点进度条也会成对收到开始和结束，没移动过不提交：结束后提交会从片尾重新加载、被引擎倒回 0，
+            // 轻点进度条也会成对收到开始和结束，没移动过不提交。结束后提交会从片尾重新加载、被引擎倒回 0，
             // 播放中提交会精确 seek 回按下时的位置。
             if PlaybackPolicy.scrubCommits(origin: scrubOrigin, target: currentTime, didSeek: didSeekWhileScrubbing) {
                 commitSeek(to: currentTime)
@@ -359,7 +359,7 @@ final class PlayerModel {
         zoomScale = 1
     }
 
-    /// 两指双击：回到首次加载时按宽高比定下的默认模式。
+    /// 两指双击时回到首次加载时按宽高比定下的默认模式。
     func restoreDefaultPictureMode() {
         guard !isLocked, !pictureInPicture.isActive else { return }
         pinchStartScale = nil
@@ -453,7 +453,7 @@ final class PlayerModel {
     private func showUnlockHint() {
         unlockHintVisible = true
         unlockHintTask?.cancel()
-        // 和 autoHides 一样，VoiceOver 下不自动隐藏：读屏用户要先轻扫找到按钮，3 秒常常不够。
+        // 和 autoHides 一样，VoiceOver 下不自动隐藏，因为读屏用户要先轻扫找到按钮，3 秒常常不够。
         guard !UIAccessibility.isVoiceOverRunning else { return }
         unlockHintTask = after(Self.unlockHintDuration) { [weak self] in self?.unlockHintVisible = false }
     }
@@ -464,7 +464,7 @@ final class PlayerModel {
         loadGeneration += 1
         let generation = loadGeneration
         endLeafSessions()
-        // 必须在 stop() 之前：stop() 发布的 0 不能被当成进度显示或保存。
+        // 必须在 stop() 之前，否则 stop() 发布的 0 会被当成进度显示或保存。
         phase = .loading
         holdsTimeline = holdingTimeline
         isPlaying = false
@@ -561,7 +561,7 @@ final class PlayerModel {
         zoomScale = scale
     }
 
-    /// 同一次失败既会让 `load` 抛错，又会让 `$state` 发布 `.error`：只报告并记录一次。
+    /// 同一次失败既会让 `load` 抛错，又会让 `$state` 发布 `.error`，只报告并记录一次。
     private func fail(_ message: String) {
         if case .failed = phase { return }
         log.error("playback failed: \(message, privacy: .public)")
@@ -592,7 +592,7 @@ final class PlayerModel {
 
     // MARK: 引擎观察
 
-    /// `@Published` 在 willSet 时触发：每个 sink 都用收到的值，不读引擎属性。
+    /// `@Published` 在 willSet 时触发，每个 sink 都用收到的值，不读引擎属性。
     private func subscribe() {
         guard subscriptions.isEmpty else { return }
         engine.$state
@@ -643,7 +643,7 @@ final class PlayerModel {
             .store(in: &subscriptions)
     }
 
-    /// 引擎内部重建一个已经播放过的会话：这时读到的 0 不是真实位置。
+    /// 引擎内部重建一个已经播放过的会话，这时读到的 0 不是真实位置。
     private var isEngineReloading: Bool { engineIsLoading && phase == .ready }
 
     private func engineStateChanged(_ state: PlaybackState) {
@@ -748,7 +748,7 @@ final class PlayerModel {
         }
     }
 
-    /// 提交一次跳转。结束后引擎不接受 seek：落点早于结尾就从那里重新加载接着播，否则停在结尾；
+    /// 提交一次跳转。结束后引擎不接受 seek，落点早于结尾就从那里重新加载接着播，否则停在结尾；
     /// 重新加载期间的跳转只更新 `currentTime`（holdsTimeline 挡住了时钟），加载完成后补 seek。
     private func commitSeek(to target: Double) {
         currentTime = target
@@ -765,7 +765,7 @@ final class PlayerModel {
         landingTarget = target
         Task {
             await engine.seek(to: target, exact: true)
-            // 兜底：没有收到匹配的事件（seek 被延后或被截断）时，时钟这时已经在目标位置。
+            // 没有收到匹配的事件（seek 被延后或被截断）时兜底，时钟这时已经在目标位置。
             if landingTarget == target { landingTarget = nil }
         }
     }

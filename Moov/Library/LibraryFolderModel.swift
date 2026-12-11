@@ -9,10 +9,10 @@ import Observation
     let isRoot: Bool
     private(set) var listing: FolderListing?
     private(set) var loadError: String?
-    /// 播放记录的值快照，key 是 `LibraryVideo.relativePath`。不存 SwiftData 对象：删除记录后 body 仍可能读到旧值。
+    /// 播放记录的值快照，key 是 `LibraryVideo.relativePath`。不存 SwiftData 对象，因为删除记录后 body 仍可能读到旧值。
     private(set) var records: [String: PlaybackSnapshot] = [:]
     private(set) var continueWatching: (video: LibraryVideo, snapshot: PlaybackSnapshot)?
-    /// 实际用来过滤的搜索词，比搜索框晚一个停顿：拼音输入法组字时的中间字母不会让结果来回跳。
+    /// 实际用来过滤的搜索词，比搜索框晚一个停顿，避免拼音输入法组字时的中间字母让结果来回跳。
     private(set) var appliedQuery = ""
     /// 当前目录及子目录的全部视频，第一次搜索时读取；重新加载时不在搜索就作废，在搜索就换成新枚举的结果。
     private(set) var searchPool: [LibraryVideo]?
@@ -20,10 +20,10 @@ import Observation
     private(set) var searchError: String?
 
     @ObservationIgnored private let store: PlaybackStore
-    /// 进行中的全树枚举和发起时的 `loadGeneration`：搜索框连续输入时各次加载等同一个结果，不重复枚举。
+    /// 进行中的全树枚举和发起时的 `loadGeneration`。搜索框连续输入时各次加载等同一个结果，不重复枚举。
     @ObservationIgnored private var searchEnumeration:
         (generation: Int, task: Task<Result<[LibraryVideo], any Error>, Never>)?
-    /// 每次加载递增：监听、下拉、回前台可能同时触发加载，只采用最后一次的结果。
+    /// 每次加载递增。监听、下拉、回前台可能同时触发加载，只采用最后一次的结果。
     @ObservationIgnored private var loadGeneration = 0
 
     private static let log = Logger(subsystem: "dev.moov.app", category: "Library")
@@ -84,12 +84,12 @@ import Observation
             listing = nil
             loadError = error.localizedDescription
         }
-        // 记录在后台读取之后才取：从播放页返回时，最后的进度在播放页消失时才写入。
+        // 记录在后台读取之后才取，因为从播放页返回时，最后的进度在播放页消失时才写入。
         records = store.snapshots()
         let next = await continueWatchingVideo()
         guard generation == loadGeneration else { return }
         continueWatching = next
-        // 搜索中不先清空：枚举完再整体替换，结果列表不闪空白、不丢滚动位置。
+        // 搜索中不先清空，枚举完再整体替换，结果列表不闪空白、不丢滚动位置。
         if isSearching {
             await fillSearchPool()
         } else {
@@ -121,7 +121,7 @@ import Observation
         await loadSearchPool()
     }
 
-    /// 刚失败过就不再枚举：`applyQuery` 里紧接着失败的那次调用到这里，换了搜索词时才重试。
+    /// 刚失败过就不再枚举。`applyQuery` 里紧接着失败的那次会调用到这里，换了搜索词时才重试。
     private func loadSearchPool() async {
         guard isSearching, searchPool == nil, searchError == nil else { return }
         await fillSearchPool()
@@ -172,7 +172,7 @@ import Observation
         renamed(move, video: video)
     }
 
-    /// 改名后不等重新读取，把旧行原地换成新名字的行：旧行点了是文件不存在的播放页，
+    /// 改名后不等重新读取，把旧行原地换成新名字的行。旧行点了会进入文件不存在的播放页，
     /// 只摘掉又会在重新读取期间闪一下空状态。改名的是文件夹时，里面的视频等重新读取。
     private func renamed(_ move: FileMove, video: LibraryVideo?) {
         let folderIndex = listing?.folders.firstIndex { $0.url == move.from }
@@ -200,7 +200,7 @@ import Observation
                 return try LibraryFiles.delete(items)
             }
         } catch {
-            // 中途失败时前面的项已经删掉了：按磁盘现状清掉它们的记录，免得同名文件以后接上旧进度。
+            // 中途失败时前面的项已经删掉了，按磁盘现状清掉它们的记录，免得同名文件以后接上旧进度。
             gone =
                 (try? await OffMain.run {
                     items.filter { !FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) }
@@ -212,8 +212,8 @@ import Observation
         if let failure { throw failure }
     }
 
-    /// 删除、改名后不等重新读取，先从列表、搜索结果和「继续观看」里拿掉已不在原处的项，并按 store 刷新进度：
-    /// 重新读取（搜索时要枚举全树）期间这些行还能被点开，点了是文件不存在的播放页。
+    /// 删除、改名后不等重新读取，先从列表、搜索结果和「继续观看」里拿掉已不在原处的项，并按 store 刷新进度。
+    /// 重新读取（搜索时要枚举全树）期间这些行还能被点开，点了会进入文件不存在的播放页。
     private func forget(_ urls: [URL]) {
         records = store.snapshots()
         if var listing {

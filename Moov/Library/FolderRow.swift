@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 文件夹行：图标放在和视频缩略图同尺寸、同底色的色块里，两种行对齐。
+/// 文件夹行。图标放在和视频缩略图同尺寸、同底色的色块里，使两种行对齐。
 struct FolderRow: View {
     let folder: LibraryFolder
 

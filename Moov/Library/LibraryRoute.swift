@@ -7,7 +7,7 @@ enum LibraryRoute: Hashable {
     case settings
     case subtitleStyle
 
-    /// 正在播放的视频：播放页总在路径末尾。
+    /// 正在播放的视频，播放页总在路径末尾。
     static func playing(in path: [LibraryRoute]) -> URL? {
         if case .video(let file)? = path.last { file.url } else { nil }
     }

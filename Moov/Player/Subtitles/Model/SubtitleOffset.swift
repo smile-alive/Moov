@@ -1,6 +1,6 @@
 import Foundation
 
-/// 用户设置的字幕时间偏移：正数表示字幕延后，步长 0.1 s，范围 ±30 s。
+/// 用户设置的字幕时间偏移，正数表示字幕延后，步长 0.1 s，范围 ±30 s。
 enum SubtitleOffset {
     static let limit = 30.0
     /// 每秒的步数；按「乘再除」取整，0.3 这类值才能精确落在 0.3 上。
@@ -13,7 +13,7 @@ enum SubtitleOffset {
         return min(max((value * stepsPerSecond).rounded() / stepsPerSecond, -limit), limit)
     }
 
-    /// 字幕显示条件：`start <= sourceTime - offset < end`。
+    /// 字幕显示条件为 `start <= sourceTime - offset < end`。
     static func isActive(start: Double, end: Double, sourceTime: Double, offset: Double) -> Bool {
         let t = sourceTime - offset
         return start <= t && t < end

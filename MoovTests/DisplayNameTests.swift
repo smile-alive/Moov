@@ -17,7 +17,7 @@ struct DisplayNameTests {
         #expect(truncated.count == 20)
     }
 
-    /// 按字符计数：组合字符和中文不会被切成半个。
+    /// 按字符计数，组合字符和中文不会被切成半个。
     @Test func countsCharactersNotCodeUnits() {
         #expect(DisplayName.truncated("第一季第二集第三版.mkv", limit: 8) == "第一季….mkv")
         #expect(DisplayName.truncated("ééééé👨‍👩‍👧👨‍👩‍👧", limit: 5) == "éé…👨‍👩‍👧👨‍👩‍👧")

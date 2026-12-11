@@ -14,11 +14,11 @@ import Observation
         let isBitmap: Bool
         let isASS: Bool
 
-        /// ASS 按默认样式绘制、位图自带样式：用户的字幕样式设置对它们不生效（PRD 6.3）。
+        /// ASS 按默认样式绘制、位图自带样式，用户的字幕样式设置对它们不生效（PRD 6.3）。
         var ignoresUserStyle: Bool { isASS || isBitmap }
     }
 
-    /// 加载完成的视频会话：三者同时存在，选择、导入和偏移才能保存。
+    /// 加载完成的视频会话。三者同时存在，选择、导入和偏移才能保存。
     private struct Session {
         let file: VideoFile
         let record: PlaybackRecord
@@ -31,11 +31,11 @@ import Observation
     private(set) var importError: String? {
         didSet { if importError != nil { importFailures += 1 } }
     }
-    /// 手动导入字幕成功、失败各加一，只用来触发触感。不用 `importError` 触发：
+    /// 手动导入字幕成功、失败各加一，只用来触发触感。不用 `importError` 触发，因为
     /// 它在一次导入里先清空再赋值，连着两次同样的错误看不出变化。
     private(set) var importSuccesses = 0
     private(set) var importFailures = 0
-    /// 不能标 `@ObservationIgnored`：面板靠 `isSessionLoaded` 启用。
+    /// 不能标 `@ObservationIgnored`，因为面板靠 `isSessionLoaded` 启用。
     private var session: Session?
 
     /// 视频加载完成、选择能保存时为 true。在此之前选轨、导入和偏移调整都不生效，面板据此禁用。
@@ -58,15 +58,15 @@ import Observation
     }
 
     /// 声明引擎的字幕配置和视频旁的外挂字幕。内嵌轨道在加载完成后再选。
-    /// 只有外挂字幕发现会抛错，放在最后：失败时其余配置已经生效。
+    /// 只有外挂字幕发现会抛错，放在最后，失败时其余配置已经生效。
     func prepareLoad(for file: VideoFile, options: inout LoadOptions) throws {
         options.preferredSubtitleLanguages = PlayerSettings.preferredSubtitleLanguages()
         // 没有 libass，用不上 MKV 里附带的 ASS 字体，不读它们。
-        // ASS 标记不靠这个开关去掉：preserveASSMarkup 默认关，引擎交出的 cue 已是纯文本。
+        // ASS 标记不靠这个开关去掉，preserveASSMarkup 默认关，引擎交出的 cue 已是纯文本。
         options.skipsContainerAttachments = true
         // 引擎要保证 UI 允许的最大偏移下，字幕条仍然取得到。
         engine.maximumSubtitleOffsetSeconds = SubtitleOffset.limit
-        // 可以放心删：准备加载前引擎已经停了。
+        // 可以放心删，因为准备加载前引擎已经停了。
         try? FileManager.default.removeItem(at: SubtitleTranscoder.directory)
         options.externalSubtitles = try SubtitleMatcher.matches(for: file.url).map {
             ExternalSubtitleTrack(
@@ -180,7 +180,7 @@ import Observation
         return destination
     }
 
-    /// `date` 时刻应显示的字幕：引擎的 source time 在两次回调之间插值，再加上用户偏移。
+    /// `date` 时刻应显示的字幕。引擎的 source time 在两次回调之间插值，再加上用户偏移。
     func activeCues(at date: Date) -> [SubtitleCue] {
         let sourceTime = clock.sourceTime(at: date)
         return engine.subtitleCues.filter {
@@ -190,7 +190,7 @@ import Observation
 
     // MARK: 引擎观察
 
-    /// `@Published` 在 willSet 时触发：sink 里要用收到的值，不能读 engine 的属性。
+    /// `@Published` 在 willSet 时触发，sink 里要用收到的值，不能读 engine 的属性。
     private func subscribe() {
         subscriptions.removeAll()
         engine.$subtitleTracks

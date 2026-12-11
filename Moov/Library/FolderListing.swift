@@ -1,6 +1,6 @@
 import Foundation
 
-/// 一个目录的片库内容：文件夹按名称排，视频的顺序由 `LibrarySort` 决定。
+/// 一个目录的片库内容。文件夹按名称排，视频的顺序由 `LibrarySort` 决定。
 struct FolderListing {
     var folders: [LibraryFolder]
     var videos: [LibraryVideo]

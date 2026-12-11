@@ -14,7 +14,7 @@
 
 - 好的地方：不碰引擎的规则抽成纯函数并带单测（`PlaybackPolicy`、`ZoomPolicy`、`ResumePolicy`、`MediaPreviewQueue`）；异步结果用 `loadGeneration` 丢弃过期值；取消语义统一成 `CancellationError`；注释只写 WHY，没有 TODO。
 - 欠账：`PlayerModel` 的结束后 seek、重载、失败分类，和 `LibraryFolderView` 的加载、搜索、删除清理，状态多、没有测试接缝，几个行为缺陷（D12-2、D12-3、D7-2、D10-2）都出在这里。`SubtitleModel` 里同一概念有多种表示（D2-1、D10-3、D7-1）。Persistence、Library、Player 三个目录互相引用（D13-1）。
-- 产品体验：主路径顺畅，问题在边界场景：拷贝出错或离开页面后导入失控（D5-1、D12-1）、结束后重载丢手选音轨（D12-2）、画中画期间还能切填充（D9-1）、VoiceOver 锁定后找不到解锁按钮（D11-1），以及所有者真机报告的三项（D12-4 到 D12-6）。
+- 产品体验：主路径顺畅，问题集中在边界场景，包括拷贝出错或离开页面后导入失控（D5-1、D12-1）、结束后重载丢手选音轨（D12-2）、画中画期间还能切填充（D9-1）、VoiceOver 锁定后找不到解锁按钮（D11-1），以及所有者真机报告的三项（D12-4 到 D12-6）。
 
 验证现状：
 - PASS（模拟器）：旧 SwiftData 库加可选字段后正常打开且「继续观看」保留；观看进度圆环；视频行无箭头、文件夹行有箭头；长名称两行加中间截断；片库横屏布局；播放页跟随设备方向、锁定固定方向、解锁恢复；编辑模式工具栏。
@@ -28,7 +28,7 @@
 
 ### 2.1 函数式思维
 
-- **D1-1** 低 / 已确认 / `Moov/Player/Subtitles/Model/SubtitleModel.swift:46` `prepareLoad(for:options:)`：会 `throw` 的读目录放在第一行，抛错时后面的 `preferredSubtitleLanguages`、`skipsContainerAttachments` 都没设上，这次加载忽略字幕语言偏好。纯配置和 I/O 混在一个函数里是根因。触发条件窄：目录读不了时视频多半也加载失败。
+- **D1-1** 低 / 已确认 / `Moov/Player/Subtitles/Model/SubtitleModel.swift:46` `prepareLoad(for:options:)`：会 `throw` 的读目录放在第一行，抛错时后面的 `preferredSubtitleLanguages`、`skipsContainerAttachments` 都没设上，这次加载忽略字幕语言偏好。纯配置和 I/O 混在一个函数里是根因。触发条件窄，目录读不了时视频多半也加载失败。
 
 ### 2.2 归一化思维
 
@@ -97,7 +97,7 @@
 真机反馈（来源：所有者在真机上的报告）：
 
 - **D12-4** 中 / 已确认 / `Moov/Player/Gestures/SystemVolume.swift:12`：播放时按物理音量键没有任何音量提示。`SystemVolume` 把透明 `MPVolumeView` 留在窗口里，目的是不让系统音量 HUD 弹出（PRD 2.1 也这样要求）；Moov 自己的音量浮层只由右半屏竖滑触发（`PlayerGestureOverlay.swift:234`），仓库里没有观察 `outputVolume` 的代码，所以按键时系统和 Moov 都不出提示。
-- **D12-5** 中 / 已确认 / `Moov/Player/PlayerView.swift:75`：播放时退到桌面，再点画中画窗口回到 App，界面是竖屏且转不回横屏。所有者确认当时系统的竖排方向锁定开着，转动设备不会转屏，只能靠 App 自己请求方向。原因是回到前台后没有再请求：`PlayerOrientation.request(forAspect:)` 只在 `videoAspect` 首次出现时调一次，`scenePhase` 的处理（`:65`）不碰方向；`restoreUserInterfaceForPictureInPictureStop...` 直接 `completionHandler(true)`（`Moov/Player/System/PictureInPictureController.swift:127`）。
+- **D12-5** 中 / 已确认 / `Moov/Player/PlayerView.swift:75`：播放时退到桌面，再点画中画窗口回到 App，界面是竖屏且转不回横屏。所有者确认当时系统的竖排方向锁定开着，转动设备不会转屏，只能靠 App 自己请求方向。原因是回到前台后没有再请求。`PlayerOrientation.request(forAspect:)` 只在 `videoAspect` 首次出现时调一次，`scenePhase` 的处理（`:65`）不碰方向；`restoreUserInterfaceForPictureInPictureStop...` 直接 `completionHandler(true)`（`Moov/Player/System/PictureInPictureController.swift:127`）。
 - **D12-6** 低 / 已确认 / `Moov/Player/System/PictureInPictureController.swift:59` `rebuild()`、`Moov/Player/Core/PlayerSettings.swift`：需要一个设置项，回到桌面时不自动出画中画。所有者确认小窗是不点按钮自动出现的。代码和引擎里都没有设置 `canStartPictureInPictureAutomaticallyFromInline`，触发机制 UNKNOWN，解决条件见建议 5。
 
 其余：
@@ -285,7 +285,7 @@ if isLocked {
 尚未验证的项（UNKNOWN，括号内是解决条件）：
 - `PictureInPictureController.rebuild()` 换承载对象时直接 `drop()`，不先 `stopPictureInPicture()`，窗口可能残留（真机在画中画期间切音轨，并用会触发软解升级的片源验证）。
 - 引擎的 `sourceVideoWidth/Height` 是编码尺寸，没找到处理旋转元数据的代码，竖拍视频的 `videoAspect`、方向请求、默认填充未查实（用 iPhone 竖拍的原始 MOV 在真机验证）。
-- 播放结束后在锁屏或控制中心按播放可能没反应：引擎把 `.ended` 当终态，远程命令不经过 `togglePlayPause` 的重播分支（真机验证）。
+- 播放结束后在锁屏或控制中心按播放可能没反应，因为引擎把 `.ended` 当终态，远程命令不经过 `togglePlayPause` 的重播分支（真机验证）。
 - 「用 Moov 打开」时 `moveFromInbox` 抛错，或进程在放入 `Documents/Inbox` 后被回收，Inbox 里的副本一直留着，`AppDelegate` 只清理 `Caches/Importing`（真机观察 Inbox 占用）。
 - `MoveSheet.swift:95`、`SubtitlePanel.swift:113`、`AudioTrackPanel.swift:25` 的 `.foregroundStyle(.primary)` 可能盖掉禁用项的置灰，PRD 4.3 要求不可选文件夹置灰（模拟器里打开「移动到」查看渲染）。
 

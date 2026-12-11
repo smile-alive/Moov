@@ -3,7 +3,7 @@ import OSLog
 import Observation
 import UIKit
 
-/// 片库缩略图和媒体信息的后台生成（PRD 4.3 末段）：行出现时排队，一次只生成一个，低优先级，
+/// 片库缩略图和媒体信息的后台生成（PRD 4.3 末段）。行出现时排队，一次只生成一个，低优先级，
 /// 结果落盘缓存。播放时暂停，并打断正在生成的那个，不和播放器抢解码器。
 @Observable @MainActor final class MediaPreviewLoader {
     /// key 是 `LibraryVideo.cacheKey`。
