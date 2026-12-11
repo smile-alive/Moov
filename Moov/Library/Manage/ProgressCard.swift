@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 片库上方的忙碌提示（导入、打开、删除）：系统 `ProgressView` 放在材质卡片里。
+/// 片库上方的忙碌提示（导入、打开、删除），把系统 `ProgressView` 放在材质卡片里。
 /// 知道进度时显示进度条和百分比；给了 `onCancel` 时下面有「取消」。
 struct ProgressCard: View {
     let title: LocalizedStringResource

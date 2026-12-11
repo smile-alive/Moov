@@ -17,7 +17,7 @@ struct GestureEdgeTests {
     @Test func startingAtAnEndAndPushingFurtherIsSilent() {
         #expect(reports(start: 1, [1, 1]) == [false, false])
         #expect(reports(start: 0, [0]) == [false])
-        // 贴着端点起手（播放结束后时钟可能略小于时长）也一样。
+        // 贴着端点起手也一样，比如播放结束后时钟可能略小于时长。
         #expect(reports(start: 0.995, [1]) == [false])
     }
 
@@ -27,7 +27,7 @@ struct GestureEdgeTests {
 
     @Test func comingBackAfterLeavingReportsAgain() {
         #expect(reports(start: 0.5, [1, 0.9, 1]) == [true, false, true])
-        // 从一端到另一端：离开得够远，另一端照常报告。
+        // 从一端移到另一端时，离开得够远，另一端照常报告。
         #expect(reports(start: 1, [0.5, 0]) == [false, true])
     }
 

@@ -23,7 +23,7 @@ struct VideoThumbnail: View {
             .accessibilityHidden(true)
     }
 
-    /// 列表行里的固定宽度：宽高都取整到整点。带小数的行高会让后面的行错开一个像素，行之间露出一条缝。
+    /// 列表行里的固定宽度，宽高都取整到整点。带小数的行高会让后面的行错开一个像素，行之间露出一条缝。
     func rowSized(width: CGFloat?) -> some View {
         frame(width: width?.rounded(), height: width.map { ($0 * 9 / 16).rounded() })
     }

@@ -5,7 +5,7 @@ import SwiftUI
 @main
 struct MoovApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    // 整个 App 生命周期只用一个 engine：AetherEngine 本来就设计成跨多次 load 复用。
+    // 整个 App 生命周期只用一个 engine，AetherEngine 本来就设计成跨多次 load 复用。
     private let engine: AetherEngine
     private let store: PlaybackStore
 

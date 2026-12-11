@@ -14,7 +14,7 @@ struct PlayerBottomBar: View {
                 .font(.headline)
                 .lineLimit(1)
                 .truncationMode(.middle)
-                // 只用于显示：点击会穿透到手势 overlay。
+                // 只用于显示，点击会穿透到手势 overlay。
                 .allowsHitTesting(false)
                 .opacity(model.isScrubbing ? 0 : 1)
             Spacer(minLength: 0)

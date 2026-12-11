@@ -6,7 +6,7 @@ struct GestureEdge {
     let rearmDistance: Double
     private var armed: Bool
 
-    /// 起手就在端点（或贴着端点、不到回差的距离）时不报告：往外推本来就推不动。
+    /// 起手就在端点（或贴着端点、不到回差的距离）时不报告，因为往外推本来就推不动。
     init(start: Double, max upper: Double, rearmDistance: Double) {
         self.rearmDistance = rearmDistance
         armed = Self.isClear(start, of: upper, by: rearmDistance)
@@ -23,7 +23,7 @@ struct GestureEdge {
     }
 
     private static func isClear(_ value: Double, of upper: Double, by distance: Double) -> Bool {
-        // 严格比较：范围为空（时长未知，上限为 0）时永远不算离开，也就不会报告。
+        // 必须严格比较，范围为空（时长未知，上限为 0）时才不会算成离开，也就不会报告。
         value > distance && value < upper - distance
     }
 }

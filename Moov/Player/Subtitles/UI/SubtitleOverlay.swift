@@ -23,7 +23,7 @@ struct SubtitleOverlay: View {
     /// 避让控件的位移可达 100 pt 以上；开了「减弱动态效果」就直接跳到新位置。
     private var liftAnimation: Animation? { reduceMotion ? nil : .easeOut(duration: 0.2) }
 
-    /// 和字幕面板禁用样式设置的条件相同：这类轨道按默认样式绘制。
+    /// 和字幕面板禁用样式设置的条件相同，这类轨道按默认样式绘制。
     private var ignoresUserStyle: Bool { model.subtitles.activeTrack?.ignoresUserStyle ?? false }
 
     var body: some View {

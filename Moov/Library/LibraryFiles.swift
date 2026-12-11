@@ -4,7 +4,7 @@ import Foundation
 /// 视频和它名下的字幕（PRD 6.1）作为一组改名、移动、删除。任何操作都不覆盖已有文件。
 enum LibraryFiles {
     /// 系统「用 App 打开」先把文件放进 `Documents/Inbox`，它不是用户的文件夹。
-    /// 根目录里这个名字视为已占用：用户建出来的 Inbox 会被片库隐藏。
+    /// 根目录里这个名字视为已占用，因为用户建出来的 Inbox 会被片库隐藏。
     static let inboxName = "Inbox"
 
     // MARK: 浏览
@@ -40,7 +40,7 @@ enum LibraryFiles {
         try allVideos(under: folder, documents: documents).count
     }
 
-    /// 「移动到」页的目录树：先序遍历，`root` 自身在最前，深度为 0。
+    /// 「移动到」页的目录树，按先序遍历，`root` 自身在最前，深度为 0。
     static func folderTree(
         under root: URL, documents: URL = .documentsDirectory
     ) throws -> [(url: URL, depth: Int)] {
@@ -88,7 +88,7 @@ enum LibraryFiles {
             scopePaths: Set(scope.map(canonicalPath)))
     }
 
-    /// `siblings` 是视频所在目录的全部子项，`scopePaths` 是待操作项的 `canonicalPath`：
+    /// `siblings` 是视频所在目录的全部子项，`scopePaths` 是待操作项的 `canonicalPath`。
     /// 多选时每个视频都要查一遍，由调用方各算一次，不逐个读目录、解析 symlink。
     private static func subtitles(for video: URL, among siblings: [URL], scopePaths: Set<String>) -> [URL] {
         let directoryPath = canonicalPath(video.deletingLastPathComponent())
@@ -101,7 +101,7 @@ enum LibraryFiles {
                 && isVideo(sibling) && sibling.lastPathComponent != video.lastPathComponent
                 && !scopePaths.contains(directoryPath + "/" + sibling.lastPathComponent)
         }
-        // 候选必须是整个目录：matcher 要靠其他视频判断归属（`Movie.Part2.srt` 归 `Movie.Part2.mkv`）。
+        // 候选必须是整个目录，因为 matcher 要靠其他视频判断归属（`Movie.Part2.srt` 归 `Movie.Part2.mkv`）。
         let shared = Set(others.flatMap { SubtitleMatcher.matches(for: $0, among: siblings).map(\.url) })
         return SubtitleMatcher.matches(for: video, among: siblings).map(\.url).filter { !shared.contains($0) }
     }
@@ -155,7 +155,7 @@ enum LibraryFiles {
     }
 
     /// 正在播放的视频（`playing`）本身或包含它的文件夹在 `items` 里时抛 `LibraryError.playing`（PRD 4.3）。
-    /// 删除、移动、改名前在执行的那一刻调用：片库页的确认框可能在外部打开文件、推入播放页之后才被确认。
+    /// 删除、移动、改名前在执行的那一刻调用，因为片库页的确认框可能在外部打开文件、推入播放页之后才被确认。
     static func ensureNotPlaying(_ items: [URL], playing: URL?) throws {
         guard let playing else { return }
         let path = canonicalPath(playing)
@@ -168,7 +168,7 @@ enum LibraryFiles {
     /// 永久删除：视频连同字幕组，文件夹连同全部内容。返回被删除的视频和文件夹。
     /// 中途失败时已删的项无法恢复，也不在返回值里；调用方按磁盘现状清理它们的播放记录。
     static func delete(_ items: [URL]) throws -> [URL] {
-        // 先把字幕组全部算好再删：删掉一个视频会改变剩下字幕的归属。
+        // 先把字幕组全部算好再删，因为删掉一个视频会改变剩下字幕的归属。
         let groups = try groups(items)
         for group in groups {
             for url in [group.item] + group.subtitles { try FileManager.default.removeItem(at: url) }
@@ -194,16 +194,16 @@ enum LibraryFiles {
 
     // MARK: 导入
 
-    /// 导入时的暂存目录：片库之外、和 Documents 同一个卷，文件 App 和片库都看不到。
-    /// 每次启动一个子目录，启动时的清理只删以前的：冷启动直接「用 Moov 打开」时清理和导入可能同时进行。
+    /// 导入时的暂存目录，位于片库之外、和 Documents 同一个卷，文件 App 和片库都看不到。
+    /// 每次启动建一个子目录，启动时的清理只删以前的，因为冷启动直接「用 Moov 打开」时清理和导入可能同时进行。
     static let importStaging = URL.cachesDirectory.appending(
         path: "Importing/\(UUID().uuidString)", directoryHint: .isDirectory)
 
     /// 把文档选择器给的文件复制进 `directory`，返回新位置，顺序同 `urls`。
     /// 视频重名时加序号，同批里归它的字幕（名字是 `视频名` 或 `视频名.*`，取最长的视频名）用同一个序号，
-    /// 同名不同扩展名的视频一起编号。其余撞名的字幕编成 `名称.N`：纯数字 tag 不算语言，字幕仍归原来的视频。
+    /// 同名不同扩展名的视频一起编号。其余撞名的字幕编成 `名称.N`，纯数字 tag 不算语言，字幕仍归原来的视频。
     ///
-    /// 整批先拷进 `staging` 下的临时目录，全部拷完才起名并移进 `directory`：进程中途被回收只会在暂存目录留下
+    /// 整批先拷进 `staging` 下的临时目录，全部拷完才起名并移进 `directory`。进程中途被回收只会在暂存目录留下
     /// 片库不列出的文件（`removeInterruptedImports` 清理），不会在片库里留下截断的视频。
     /// `progress` 回报整批的已拷字节比例（0...1，单调不减，整数百分比变化时才回调，最后一次是 1），
     /// 在调用线程上同步执行。当前 Task 被取消时停止拷贝并抛 `CancellationError`。
@@ -218,7 +218,7 @@ enum LibraryFiles {
         try FileManager.default.createDirectory(at: batch, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: batch) }
         let staged = try stage(urls, in: batch, progress: progress)
-        // 名字在拷完之后才算：大文件要拷几分钟，期间目标目录里可能多出同名文件。
+        // 名字在拷完之后才算，因为大文件要拷几分钟，期间目标目录里可能多出同名文件。
         let names = try importNames(urls, into: directory, documents: documents)
         var placed: [URL] = []
         do {
@@ -481,7 +481,7 @@ enum LibraryFiles {
                 done.append(move)
             }
         } catch {
-            // 回滚尽力而为：要交给调用方的是导致失败的那个错误。
+            // 回滚尽力而为，要交给调用方的是导致失败的那个错误。
             for move in done.reversed() { try? FileManager.default.moveItem(at: move.to, to: move.from) }
             throw error
         }

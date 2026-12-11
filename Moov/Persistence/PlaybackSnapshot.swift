@@ -1,6 +1,6 @@
 import Foundation
 
-/// 播放记录的值拷贝，给片库列表用：存在 `@State` 里不会读到已删除的 SwiftData 对象。
+/// 播放记录的值拷贝，供片库列表存进 `@State`，避免读到已删除的 SwiftData 对象。
 struct PlaybackSnapshot: Equatable, Sendable {
     let position: Double
     let duration: Double

@@ -19,7 +19,7 @@ final class SystemVolume {
         volumeView.alpha = 0.0001
         volumeView.isUserInteractionEnabled = false
         host.addSubview(volumeView)
-        // KVO 不保证在主线程回调：闭包不能继承 init 的 MainActor 隔离。
+        // KVO 不保证在主线程回调，所以闭包不能继承 init 的 MainActor 隔离。
         observation = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) {
             @Sendable [weak self] _, change in
             guard let level = change.newValue else { return }

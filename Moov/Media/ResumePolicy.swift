@@ -1,10 +1,10 @@
 import Foundation
 
-/// 视频再次打开时从哪里开始播放（PRD 5.4）。
+/// 视频再次打开时从哪里开始播放，见 PRD 5.4。
 enum ResumePolicy {
-    /// 已保存的位置低于这个值（秒），视为「没怎么看」。
+    /// 已保存的位置低于这个秒数，视为「没怎么看」。
     static let minimumPosition: Double = 5
-    /// 剩余时间少于这个值（秒），视为已看完，下次从头播放。
+    /// 剩余时间少于这个秒数，视为已看完，下次从头播放。
     static let finishedRemaining: Double = 30
 
     /// 返回给 `load` 的起始位置，0 表示从头开始。

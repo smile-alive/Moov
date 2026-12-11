@@ -39,7 +39,7 @@ struct PlaybackPolicyTests {
         #expect(PlaybackPolicy.reloadsAfterEnd(target: 0, duration: 600))
     }
 
-    /// 结束时时钟可能停在结尾前一点（12 s 的片子停在 11.97 s）；从那里加载，引擎会当作片尾、播放前倒回 0。
+    /// 结束时时钟可能停在结尾前一点，比如 12 s 的片子停在 11.97 s；从那里加载，引擎会当作片尾、播放前倒回 0。
     @Test func targetsHuggingTheEndDoNotReload() {
         #expect(!PlaybackPolicy.reloadsAfterEnd(target: 29.97, duration: 30))
         #expect(!PlaybackPolicy.reloadsAfterEnd(target: 29.4, duration: 30))
@@ -55,7 +55,7 @@ struct PlaybackPolicyTests {
         #expect(action(.ready) == .seek)
         #expect(action(.ended) == .reload)
         #expect(action(.ended, target: 30) == .ignore)
-        // 结束后重新加载期间又跳转：等加载完成再补 seek，不再重开一次加载。
+        // 结束后重新加载期间又跳转，等加载完成再补 seek，不再重开一次加载。
         #expect(action(.loading, reloading: true) == .deferUntilLoaded)
         #expect(action(.loading) == .ignore)
         #expect(action(.idle) == .ignore)
@@ -68,7 +68,7 @@ struct PlaybackPolicyTests {
         #expect(!PlaybackPolicy.acceptsSkip(.forward, phase: .ended, canSeek: true, reloadingAfterEnd: false))
         // 结束前就不能 seek 的片源，结束后也不能。
         #expect(!PlaybackPolicy.acceptsSkip(.backward, phase: .ended, canSeek: false, reloadingAfterEnd: false))
-        // 连续双击：第一下触发的重新加载期间，后面几下照样累加。
+        // 连续双击时，第一下触发的重新加载期间，后面几下照样累加。
         #expect(PlaybackPolicy.acceptsSkip(.backward, phase: .loading, canSeek: false, reloadingAfterEnd: true))
         #expect(!PlaybackPolicy.acceptsSkip(.backward, phase: .loading, canSeek: false, reloadingAfterEnd: false))
         #expect(
@@ -76,7 +76,7 @@ struct PlaybackPolicyTests {
         )
     }
 
-    /// 轻点进度条会成对收到开始和结束：没移动过不算跳转。
+    /// 轻点进度条会成对收到开始和结束，没移动过不算跳转。
     @Test func scrubCommitsOnlyAfterMoving() {
         #expect(!PlaybackPolicy.scrubCommits(origin: 29.97, target: 29.97, didSeek: false))
         #expect(PlaybackPolicy.scrubCommits(origin: 29.97, target: 14, didSeek: false))
@@ -91,7 +91,7 @@ struct PlaybackPolicyTests {
 
     @Test func timelineReadingsDuringReloadsAreHeld() {
         #expect(PlaybackPolicy.acceptsDuration(600, holdsTimeline: false, engineReloading: false))
-        // 结束后重新加载：stop() 发布的 0 和加载中的读数都不收，进度条停在落点。
+        // 结束后重新加载时，stop() 发布的 0 和加载中的读数都不收，进度条停在落点。
         #expect(!PlaybackPolicy.acceptsDuration(0, holdsTimeline: true, engineReloading: false))
         #expect(!PlaybackPolicy.acceptsDuration(600, holdsTimeline: true, engineReloading: false))
         // 引擎自己重建时只挡 0。

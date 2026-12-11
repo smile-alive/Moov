@@ -18,7 +18,7 @@ struct PlayerView: View {
             Color.black
                 .ignoresSafeArea()
             GeometryReader { proxy in
-                // 缩放在宿主侧完成：surface 放大布局并居中，engine 保持 aspect-fit。
+                // 缩放在宿主侧完成，surface 放大布局并居中，engine 保持 aspect-fit。
                 AetherPlayerSurface(engine: model.engine)
                     .frame(width: proxy.size.width * model.zoomScale, height: proxy.size.height * model.zoomScale)
                     .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
@@ -31,7 +31,7 @@ struct PlayerView: View {
                 .ignoresSafeArea()
                 .sensoryFeedback(.impact(weight: .light), trigger: model.isSpeedBoosted) { _, boosted in boosted }
                 .sensoryFeedback(.impact(weight: .light), trigger: model.boundaryBumps)
-                // VoiceOver 下 UIKit 手势收不到点击：整个手势层是一个元素，激活等于单击（显示或隐藏控件）。
+                // VoiceOver 下 UIKit 手势收不到点击，整个手势层是一个元素，激活等于单击（显示或隐藏控件）。
                 .accessibilityElement()
                 .accessibilityLabel(Text(verbatim: model.file.name))
                 .accessibilityHint(
@@ -76,8 +76,8 @@ struct PlayerView: View {
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             model.scenePhaseChanged(newPhase)
-            // 只在刚离开 active 时记方向：从后台回来途中的 inactive 已经是系统给的方向。
-            // 宽高比还没到就不记：首次转屏在离开期间才请求，回来再恢复会把它盖掉。
+            // 只在刚离开 active 时记方向，因为从后台回来途中的 inactive 已经是系统给的方向。
+            // 宽高比还没到就不记，因为首次转屏在离开期间才请求，回来再恢复会把它盖掉。
             // shortcut: 宽高比已到但首次转屏还在重试（约 1.5 秒内）时离开，回来仍会恢复成转屏前的方向；
             // 要补就得让 PlayerOrientation 记住转屏是否完成，等真机上确实撞到再做。
             if oldPhase == .active, model.videoAspect != nil {
@@ -96,7 +96,7 @@ struct PlayerView: View {
         .onChange(of: voiceOverEnabled, initial: true) { _, enabled in
             if enabled { model.showControls() } else { model.voiceOverEnded() }
         }
-        // 每个页面只触发一次：videoAspect 在首次加载后从 nil 变为文件宽高比，之后不会变回 nil。
+        // 每个页面只触发一次，因为 videoAspect 在首次加载后从 nil 变为文件宽高比，之后不会变回 nil。
         .onChange(of: model.videoAspect) { _, aspect in
             if let aspect { PlayerOrientation.request(forAspect: aspect) }
         }

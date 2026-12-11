@@ -5,7 +5,7 @@ struct LibraryVideo: Identifiable, Hashable {
     let file: VideoFile
     /// 播放记录的 key（`PlaybackStore.relativePath(for:)`）。
     let relativePath: String
-    /// 「添加时间」排序用：文件放进所在文件夹的时间。移动不改创建日期，所以创建日期只作后备。
+    /// 「添加时间」排序用的文件进入所在文件夹的时间。移动不改创建日期，所以创建日期只作后备。
     let added: Date
     /// 缩略图和媒体信息的缓存 key，文件改动后随之变化。
     let cacheKey: String
@@ -43,7 +43,7 @@ extension LibraryVideo {
 
     /// 文件的大小或修改时间已和读取属性时不同（还在拷贝或被改写），文件不在了也算。会访问文件系统，不要在主线程调用。
     func fileChanged() -> Bool {
-        // 新建 URL：同一个 URL 对象会缓存之前读到的属性值。
+        // 新建 URL，因为同一个 URL 对象会缓存之前读到的属性值。
         let url = URL(filePath: file.url.path(percentEncoded: false))
         guard let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey]) else {
             return true

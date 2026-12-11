@@ -33,7 +33,7 @@ enum HUDFormat {
         Double(scale).formatted(.number.precision(.fractionLength(1)).locale(locale)) + "×"
     }
 
-    /// 缩放浮层和播报的文字：fit、fill 用本地化的名称，自由缩放用倍数。
+    /// 缩放浮层和播报的文字。fit、fill 用本地化的名称，自由缩放用倍数。
     static func zoomLabel(_ mode: PlayerModel.PictureMode, scale: CGFloat, locale: Locale = .current) -> String {
         switch mode {
         case .fit: String(localized: "Fit", in: locale)

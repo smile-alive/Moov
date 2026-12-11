@@ -199,7 +199,7 @@ struct SubtitleMatcherTests {
 
         #expect(try SubtitleMatcher.importDestination(for: picked, video: video).lastPathComponent == "Movie.zh.srt")
 
-        // 同名视频自己的字幕不算这个视频已有的：内容相同也要另存一份。
+        // 同名视频自己的字幕不算这个视频已有的，内容相同也要另存一份。
         try fileManager.removeItem(at: root.appending(path: "Movie.zh.srt"))
         try Data("same".utf8).write(to: root.appending(path: "Movie.mp4.srt"))
         #expect(try SubtitleMatcher.importDestination(for: picked, video: video).lastPathComponent == "Movie.mkv.srt")
@@ -222,7 +222,7 @@ struct SubtitleMatcherTests {
             try SubtitleMatcher.matches(for: root.appending(path: video)).map(\.url.lastPathComponent)
         }
 
-        // 两个同名视频各导入过一次、其中一个已删：留自己名下的那份。
+        // 两个同名视频各导入过一次、其中一个已删时，留自己名下的那份。
         try write("same", to: "Movie.mkv.srt", "Movie.mp4.srt")
         #expect(try listed(for: "Movie.mkv") == ["Movie.mkv.srt"])
         #expect(try listed(for: "Movie.mp4") == ["Movie.mp4.srt"])

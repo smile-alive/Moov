@@ -13,7 +13,7 @@ import os
 
     @ObservationIgnored private let engine: AetherEngine
     @ObservationIgnored private var queue = ScrubPreviewQueue()
-    // 由 `end()` 递增：之后才返回的解码结果不能影响下一次 scrub。
+    // 由 `end()` 递增，之后才返回的解码结果不能影响下一次 scrub。
     @ObservationIgnored private var scrub = 0
     // engine 的 isCancelled 闭包不在宿主 task 上运行，所以不能用 Task.isCancelled。
     @ObservationIgnored private var cancelled = OSAllocatedUnfairLock(initialState: false)
@@ -40,7 +40,7 @@ import os
         }
     }
 
-    /// scrub 结束：丢弃进行中的任务、当前帧和 engine 的解码器（4K 解码器占用 100 MB 以上）。
+    /// scrub 结束时丢弃进行中的任务、当前帧和 engine 的解码器（4K 解码器占用 100 MB 以上）。
     func end() {
         cancelled.withLock { $0 = true }
         cancelled = OSAllocatedUnfairLock(initialState: false)

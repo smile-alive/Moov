@@ -7,7 +7,7 @@ enum ZoomPolicy {
     static let maximumScale: CGFloat = 5
     /// 松开捏合时，离 fit 或 fill 在这个比例以内就吸附过去。
     static let snapTolerance: CGFloat = 0.1
-    /// PRD 2.2：2:1 到 2.40:1 默认填充。两端各放宽一点，吸收编码尺寸和像素宽高比的取整误差
+    /// PRD 2.2 规定 2:1 到 2.40:1 默认填充。两端各放宽一点，吸收编码尺寸和像素宽高比的取整误差
     /// （如 1920×800 是 2.40、3840×1608 是 2.388），但 1.90 和 2.76 这类画幅不会落进来。
     static let defaultFillAspects: ClosedRange<CGFloat> = 1.97...2.45
 
