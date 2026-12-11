@@ -19,7 +19,7 @@ enum IncomingFile {
     }
 
     /// 把文件放进片库根目录并返回它在片库里的位置。根目录已有同名、同大小的文件时视为同一个文件，
-    /// 直接返回它（Inbox 里的副本删掉）：重复「用 Moov 打开」同一个视频不再多复制一份，续播进度也不分散。
+    /// 直接返回它并删掉 Inbox 里的副本，避免重复「用 Moov 打开」同一个视频时多复制一份、分散续播进度。
     /// 大小不同才按重名规则加序号。片库外的文件要真的复制，`progress` 和取消同 `LibraryFiles.importFiles`；
     /// 其余情况不回调。同步阻塞，不要在主线程调用。
     /// shortcut: 只比大小不比内容，同名同大小的不同文件会打开已有那份；有人遇到时再加 `contentsEqual`（大文件要读完两份）。
@@ -51,7 +51,7 @@ enum IncomingFile {
         return existing
     }
 
-    /// 不支持的文件被拒绝时删掉系统放进 Inbox 的副本：片库隐藏了 Inbox，留下的副本用户看不到也删不掉。
+    /// 不支持的文件被拒绝时删掉系统放进 Inbox 的副本，因为片库隐藏了 Inbox，留下的副本用户看不到也删不掉。
     /// 片库里和片库外的是用户的原文件，不动。同步阻塞，不要在主线程调用。
     static func discardRejected(_ url: URL, documents: URL = .documentsDirectory) throws {
         guard location(of: url, documents: documents) == .inbox else { return }

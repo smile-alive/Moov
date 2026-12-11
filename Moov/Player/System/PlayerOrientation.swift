@@ -20,14 +20,14 @@ import UIKit
         apply(aspect > 1 ? .landscape : .portrait, generation: generation, retriesLeft: 5)
     }
 
-    /// 锁定：允许的方向收成界面当前方向，转动手机不再旋转；还在重试的方向请求作废。
+    /// 锁定后允许的方向收成界面当前方向，转动手机不再旋转；还在重试的方向请求作废。
     static func lockToCurrent() {
         generation += 1
         guard let scene = activeScene() else { return }
         setSupported(mask(forInterface: scene.effectiveGeometry.interfaceOrientation), in: scene)
     }
 
-    /// 解锁：恢复跟随设备。允许的方向变宽后 UIKit 会转到设备当前方向。
+    /// 解锁后恢复跟随设备。允许的方向变宽后 UIKit 会转到设备当前方向。
     static func unlock() {
         guard let scene = activeScene() else { return }
         setSupported(following, in: scene)
@@ -36,7 +36,7 @@ import UIKit
     /// 界面当前方向；没有 window scene 时为 nil。
     static var interfaceOrientation: UIInterfaceOrientation? { activeScene()?.effectiveGeometry.interfaceOrientation }
 
-    /// 回到前台（含从画中画恢复）后转回离开时的方向：「竖排方向锁定」开着时，系统按竖屏把 App 带回来。
+    /// 回到前台（含从画中画恢复）后转回离开时的方向，因为「竖排方向锁定」开着时，系统按竖屏把 App 带回来。
     /// 方向没变时请求也无害，所以不先比较，免得读到系统还没更新的 geometry。
     /// 锁定期间允许的方向只有锁定那一个，`apply` 会丢掉别的方向，锁定的方向保持不变。
     static func restore(_ orientation: UIInterfaceOrientation) {
@@ -45,7 +45,7 @@ import UIKit
         apply(mask(forInterface: orientation), generation: generation, retriesLeft: 5)
     }
 
-    /// 离开播放页：解除锁定，再转到手机的物理方向。进入时可能按视频强制转过，手机却一直竖着拿。
+    /// 离开播放页时解除锁定，再转到手机的物理方向。进入时可能按视频强制转过，手机却一直竖着拿。
     static func followDevice() {
         unlock()
         generation += 1
@@ -65,7 +65,7 @@ import UIKit
     }
 
     /// 设备向左横放时 Home 一侧在右，界面是 landscapeRight，两者左右相反。
-    /// 平放、倒置和未知时为 nil：不知道该转到哪个方向。
+    /// 平放、倒置和未知时为 nil，因为不知道该转到哪个方向。
     nonisolated static func mask(forDevice orientation: UIDeviceOrientation) -> UIInterfaceOrientationMask? {
         switch orientation {
         case .portrait: .portrait
@@ -85,7 +85,7 @@ import UIKit
             let message = error.localizedDescription
             Task { @MainActor in
                 // 导航 push 或 pop 动画期间，UIKit 只接受当前方向、拒绝其他方向
-                // （模拟器里见过：本地文件在 push 结束前就已就绪），所以稍后重试。
+                // （模拟器里见过本地文件在 push 结束前就已就绪的情况），所以稍后重试。
                 guard retriesLeft > 0 else {
                     logger.error("orientation request failed: \(message, privacy: .public)")
                     return

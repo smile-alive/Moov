@@ -1,12 +1,12 @@
 import Foundation
 
-/// 带进度和取消的单文件拷贝，基于 copyfile(3)。同卷时 clone：瞬间完成、不占额外空间，期间没有进度回调；
+/// 带进度和取消的单文件拷贝，基于 copyfile(3)。同卷时 clone，瞬间完成、不占额外空间，期间没有进度回调；
 /// 跨卷（U 盘、第三方文件提供方）时按块拷贝，每块回调一次已拷字节数。
 enum FileCopy {
     /// 目标已存在时失败，不覆盖。当前 Task 被取消时在下一块中止并抛 `CancellationError`；写入出错时立即中止并抛出对应错误。
     /// 中止时写了一半的目标文件会留在原地，由调用方清理（`LibraryFiles.importFiles` 删掉整个暂存目录）。
     /// clone 不经过回调，取消要由调用方在拷贝之后再查一次。同步阻塞，不要在主线程调用。
-    /// `flags` 只给测试用：去掉 `COPYFILE_CLONE` 才能在同一个卷上走到按块拷贝。
+    /// `flags` 只给测试用，去掉 `COPYFILE_CLONE` 才能在同一个卷上走到按块拷贝。
     static func copy(
         _ source: URL, to target: URL, flags: Int32 = COPYFILE_CLONE, progress: (Int64) -> Void
     ) throws {
@@ -17,7 +17,7 @@ enum FileCopy {
                 let context = context.assumingMemoryBound(to: Context.self)
                 if stage == COPYFILE_ERR {
                     // 数据回调遇到写入错误时返回 CONTINUE 会重写同一块，磁盘写满时永远写不完。
-                    // errno 先存下来：QUIT 之后 copyfile 不保证还留着它。
+                    // errno 先存下来，因为 QUIT 之后 copyfile 不保证还留着它。
                     context.pointee.code = errno
                     return COPYFILE_QUIT
                 }

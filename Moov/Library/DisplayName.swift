@@ -9,7 +9,7 @@ enum DisplayName {
         precondition(limit >= 3, "limit must leave room for both ends")
         guard name.count > limit else { return name }
         let kept = limit - 1
-        // 结尾多留一个字符：集数、扩展名在结尾。
+        // 结尾多留一个字符，因为集数和扩展名在结尾。
         let head = kept / 2
         return "\(name.prefix(head))…\(name.suffix(kept - head))"
     }

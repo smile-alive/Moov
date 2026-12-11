@@ -21,7 +21,7 @@ struct SubtitleTranscoderTests {
     ])
     private static let japanese = srt(["こんにちは、これは日本語の字幕です。", "明日の朝八時に駅で会いましょう。"])
     private static let korean = srt(["안녕하세요, 이것은 한국어 자막입니다.", "내일 아침 여덟 시에 역에서 만나요."])
-    /// 和真实 ASS 文件一样以 ASCII 为主：文件头比对白长。
+    /// 和真实 ASS 文件一样以 ASCII 为主，文件头比对白长。
     private static let ass = """
         [Script Info]
         ScriptType: v4.00+

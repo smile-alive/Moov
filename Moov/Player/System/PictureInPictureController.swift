@@ -33,7 +33,7 @@ import Observation
 
     func sessionDidLoad() {
         routeObservers.removeAll()
-        // @Published 在 willSet 时触发：跳一次 Task，等引擎完成赋值后 rebuild() 再读取。
+        // @Published 在 willSet 时触发，跳一次 Task，等引擎完成赋值后 rebuild() 再读取。
         Publishers.Merge3(
             engine.$videoRoute.map { _ in () },
             engine.$currentAVPlayer.map { _ in () },
@@ -54,7 +54,7 @@ import Observation
     }
 
     /// 离开前台（含下拉控制中心）时调用。自动画中画按设置开关 canStartPictureInPictureAutomaticallyFromInline；
-    /// 设置关掉、小窗又没在运行时，再把 controller 撤掉：这个属性没打开时系统也会自动拉起小窗，
+    /// 设置关掉、小窗又没在运行时，再把 controller 撤掉，因为这个属性没打开时系统也会自动拉起小窗，
     /// 原因没查清（内核不设置它），只关属性不能保证不拉起。
     func sceneWillLeaveForeground() {
         pip?.canStartPictureInPictureAutomaticallyFromInline = startsAutomatically

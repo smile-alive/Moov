@@ -36,7 +36,7 @@ struct LibraryManageTests {
     @MainActor @Test func cancellingTheCallerCancelsTheImportWork() async {
         let task = Task { @MainActor in
             try await ImportRunner.run(onProgress: { _ in }) { _ in
-                // 等待有上限：取消没传过来时拷贝照常结束，测试失败而不是一直等。
+                // 等待有上限，取消没传过来时拷贝照常结束，测试失败而不是一直等。
                 for _ in 0..<5_000 {
                     if Task.isCancelled { break }
                     usleep(1_000)
@@ -112,7 +112,7 @@ struct LibraryManageTests {
         #expect(try IncomingFile.place(inPlace, documents: library) == inPlace)
     }
 
-    /// 重复「用 Moov 打开」同一个文件：根目录已有同名同大小的就直接用它，不再多复制一份；大小不同才加序号。
+    /// 重复「用 Moov 打开」同一个文件时，根目录已有同名同大小的就直接用它，不再多复制一份；大小不同才加序号。
     @Test func incomingFileReusesTheSameFileAlreadyInTheRoot() throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "IncomingFileTests-\(UUID().uuidString)")
         let library = root.appending(path: "Documents")
@@ -153,7 +153,7 @@ struct LibraryManageTests {
 
     // MARK: 导入类型
 
-    /// 依赖 Info.plist 的 `UTImportedTypeDeclarations`：测试以 App 为宿主运行，读的是 App 的声明。
+    /// 依赖 Info.plist 的 `UTImportedTypeDeclarations`。测试以 App 为宿主运行，读的是 App 的声明。
     @Test func everyVideoExtensionHasDeclaredMovieType() {
         for ext in VideoFile.extensions {
             let type = UTType(filenameExtension: ext)
@@ -163,17 +163,17 @@ struct LibraryManageTests {
         #expect(ImportTypes.all.count == VideoFile.extensions.count + SubtitleMatcher.extensions.count)
     }
 
-    /// 「用 Moov 打开」声明的类型要正好覆盖 `VideoFile.extensions`：多了，被拒的文件会留在 Inbox。
+    /// 「用 Moov 打开」声明的类型要正好覆盖 `VideoFile.extensions`，多了的话被拒的文件会留在 Inbox。
     @Test func openInDocumentTypesMatchSupportedExtensions() throws {
         let documentTypes = try #require(Bundle.main.infoDictionary?["CFBundleDocumentTypes"] as? [[String: Any]])
         let declared = documentTypes.flatMap { $0["LSItemContentTypes"] as? [String] ?? [] }.compactMap { UTType($0) }
         for ext in VideoFile.extensions {
             let type = try #require(UTType(filenameExtension: ext), "\(ext)")
-            #expect(declared.contains { type.conforms(to: $0) }, "\(ext) -> \(type.identifier)")
+            #expect(declared.contains { type.conforms(to: $0) }, "\(ext) maps to \(type.identifier)")
         }
         for ext in ["mpg", "mpeg", "3gp", "m2v"] {
             let type = try #require(UTType(filenameExtension: ext), "\(ext)")
-            #expect(!declared.contains { type.conforms(to: $0) }, "\(ext) -> \(type.identifier)")
+            #expect(!declared.contains { type.conforms(to: $0) }, "\(ext) maps to \(type.identifier)")
         }
     }
 

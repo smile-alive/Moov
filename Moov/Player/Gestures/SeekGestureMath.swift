@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// 把横向拖动映射为播放位置：整个屏幕宽度对应 `min(duration, 180 s)`。
+/// 把横向拖动映射为播放位置，整个屏幕宽度对应 `min(duration, 180 s)`。
 enum SeekGestureMath {
     static let maxSpan: Double = 180
 

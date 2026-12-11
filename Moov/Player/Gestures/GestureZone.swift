@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// 触点落在屏幕的哪个区域：双击按三等分，竖向滑动按二等分，边缘带留给系统手势。
+/// 触点落在屏幕的哪个区域。双击按三等分，竖向滑动按二等分，边缘带留给系统手势。
 enum GestureZone {
     enum Third { case left, middle, right }
     enum Half { case left, right }

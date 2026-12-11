@@ -7,7 +7,7 @@ struct LibraryFolderView: View {
     let previews: MediaPreviewLoader
     /// 从播放页返回、导入结束时由 `LibraryView` 递增，触发重新读取列表、进度和最近播放。
     let refreshToken: Int
-    /// `LibraryView` 正在导入或打开，显示着它的进度卡片：这时不再叠一张删除的卡片。
+    /// `LibraryView` 正在导入或打开并显示进度卡片，这时不再叠一张删除的卡片。
     let isTransferring: Bool
     /// 选好要导入的文件后交给 `LibraryView`，拷进第二个参数的目录。导入的进度、取消和结果提示都在那一层，不随这一页消失。
     let onImport: ([URL], URL) -> Void
@@ -52,14 +52,14 @@ struct LibraryFolderView: View {
         // 过滤、排序和可选集合每次 body 只算一次，列表、空状态和工具栏共用。
         let results = isSearching ? model.searchResults(sort: sort) : []
         let selectable = selectableIDs(results)
-        // 不在编辑时不交出 selection：否则点过的行从播放页、子文件夹返回后一直是选中的灰底。
+        // 不在编辑时不交出 selection，否则点过的行从播放页、子文件夹返回后一直是选中的灰底。
         List(selection: isEditing ? $selection : nil) {
             if isSearching {
                 ForEach(results) { video in
                     videoRow(video, subfolder: LibraryVideo.subfolderPath(of: video.file.url, in: directory))
                 }
             } else {
-                // 编辑模式下隐藏：它和列表里的同一个视频是同一个 URL，不能参与勾选。
+                // 编辑模式下隐藏，因为它和列表里的同一个视频是同一个 URL，不能参与勾选。
                 if !isEditing, let continueWatching = model.continueWatching {
                     Section("Continue Watching") {
                         NavigationLink(value: LibraryRoute.video(continueWatching.video.file)) {
@@ -87,7 +87,7 @@ struct LibraryFolderView: View {
                 }
             }
         }
-        // 底色自己画：没有任何行的列表系统给白底，和有内容时的灰底不一致。
+        // 底色自己画，因为没有任何行的列表系统给白底，和有内容时的灰底不一致。
         .scrollContentBackground(.hidden)
         .background(Color(.systemGroupedBackground))
         .environment(\.editMode, $editMode)
@@ -116,8 +116,8 @@ struct LibraryFolderView: View {
                 ProgressCard(title: busy)
             }
         }
-        // 引导页自己有大标题：导航栏的大标题留空，名字放到导航栏中间的小标题里，页面上不出现两个大标题。
-        // 不切换标题的显示模式：从小标题切回大标题后，系统不会把大标题展开。
+        // 引导页自己有大标题，所以导航栏的大标题留空，名字放到导航栏中间的小标题里，页面上不出现两个大标题。
+        // 不切换标题的显示模式，因为从小标题切回大标题后，系统不会把大标题展开。
         .navigationTitle(showsEmptyState ? Text(verbatim: "") : title)
         .toolbar {
             if showsEmptyState {
@@ -192,7 +192,7 @@ struct LibraryFolderView: View {
         }
     }
 
-    /// 目录读出来是空的，也没有「继续观看」：显示引导页。
+    /// 目录读出来是空的，也没有「继续观看」时，显示引导页。
     private var showsEmptyState: Bool {
         !isSearching && model.loadError == nil && model.listing?.isEmpty == true && model.continueWatching == nil
     }
@@ -256,11 +256,11 @@ struct LibraryFolderView: View {
 
     private func videoRow(_ video: LibraryVideo, subfolder: String?) -> some View {
         let url = video.file.url
-        // 缩略图由 VideoRow、VideoMenuPreview 自己读：这里读的话，每生成一张缩略图整页都要重新过滤、排序。
+        // 缩略图由 VideoRow、VideoMenuPreview 自己读，如果在这里读，每生成一张缩略图整页都要重新过滤、排序。
         return NavigationLink(value: LibraryRoute.video(video.file)) {
             VideoRow(video: video, previews: previews, progress: model.progress(of: video), subfolder: subfolder)
         }
-        // 点视频行是播放，不是进入目录：不显示右侧箭头，文件夹行保留（PRD 4.2）。
+        // 点视频行是播放，不是进入目录，所以不显示右侧箭头，文件夹行保留（PRD 4.2）。
         .navigationLinkIndicatorVisibility(.hidden)
         .contextMenu {
             Section {
@@ -303,7 +303,7 @@ struct LibraryFolderView: View {
         }
     }
 
-    /// 不用 destructive 角色：那样在确认前行就被动画移除了。
+    /// 不用 destructive 角色，否则在确认前行就被动画移除了。
     private func swipeDelete(_ url: URL) -> some View {
         Button("Delete", systemImage: "trash") { requestDelete([url], anchor: url) }
             .tint(.red)
@@ -320,7 +320,7 @@ struct LibraryFolderView: View {
         !selectable.isEmpty && selectable.isSubset(of: selection)
     }
 
-    /// 交给移动和删除的项：再裁剪一次，不依赖 onChange 已经跑过。
+    /// 交给移动和删除的项，再裁剪一次，不依赖 onChange 已经跑过。
     private func visibleSelection(_ selectable: Set<URL>) -> [URL] {
         Array(LibrarySelection.pruned(selection, selectable: selectable))
     }
@@ -361,14 +361,14 @@ struct LibraryFolderView: View {
         moveRequest = MoveRequest(items: items)
     }
 
-    /// 先在后台算好数量再弹确认框：删文件夹要递归统计视频数。
+    /// 先在后台算好数量再弹确认框，因为删文件夹要递归统计视频数。
     private func requestDelete(_ items: [URL], anchor: URL?) {
         // 同时选了文件夹和它里面的项时只算文件夹，确认框的「N 项」才不重复。
         let items = LibrarySelection.removingDescendants(items)
         Task {
             do {
                 let counts = try await OffMain.run { try LibraryFiles.counts(for: items) }
-                // 统计期间外部打开推入了播放页：确认框不能从被盖住的片库里弹出来。
+                // 统计期间外部打开推入了播放页，确认框不能从被盖住的片库里弹出来。
                 guard LibraryRoute.playing(in: path) == nil else { return }
                 deletion = DeletionRequest(
                     items: items, videos: counts.videos, subtitles: counts.subtitles, folders: counts.folders,
@@ -399,7 +399,7 @@ struct LibraryFolderView: View {
 
     private func reload() async {
         await model.reload {
-            // 这一层文件夹在 App 外被删除或改名：退回上一层。播放页盖在上面时先不动，关闭播放页后的重新加载再退。
+            // 这一层文件夹在 App 外被删除或改名时退回上一层。播放页盖在上面时先不动，关闭播放页后的重新加载再退。
             guard path.last == .folder(directory) else { return false }
             path.removeLast()
             return true
@@ -408,7 +408,7 @@ struct LibraryFolderView: View {
 
     private func watchDirectory() async {
         for await _ in DirectoryEvents.stream(for: directory) {
-            // 去抖：一次拷贝或移动会连发好几个事件，等它们停下来再读一次。
+            // 去抖。一次拷贝或移动会连发好几个事件，等它们停下来再读一次。
             guard (try? await Task.sleep(for: .milliseconds(500))) != nil else { return }
             await reload()
         }

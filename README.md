@@ -1,64 +1,111 @@
+<div align="center">
+
 # Moov
 
-Moov 是一个 iOS 本地视频播放器：播放你自己放进 App 的视频，格式覆盖全，手势顺手，界面干净。
+**A clean, native local video player for iPhone.**
 
-## 功能
+Drop in almost any video file and press play without transcoding, accounts, or ads.
 
-- 常见容器、编码和字幕格式直接播放，不需要转码；硬解不了的编码自动改走软解。
-- 同目录同名字幕自动加载，也可以在播放页手动指定任意字幕文件；支持 `.srt` `.ass` `.ssa` `.vtt` `.sup`。
-- 播放页手势：单击显示控件，双击跳转或暂停，横滑拖动进度，纵滑调亮度和音量，长按 2 倍速，捏合切换适应和填充，并有锁定模式。
-- 断点续播，不弹窗询问；片库顶部有「继续观看」。
-- 画中画、后台播放音频、锁屏和控制中心播放控制。
-- 片库按目录浏览，带缩略图、观看进度、排序和搜索；可以在 App 内新建、重命名、移动、删除，并查看片源信息。
-- 从文件 App、Finder USB、分享面板、AirDrop 导入。
-- 界面支持英文和简体中文，跟随系统语言。
+![iOS 26+](https://img.shields.io/badge/iOS-26%2B-black?logo=apple)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
+![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-## 环境要求
+English | [简体中文](README.zh-CN.md)
 
-- Xcode 27
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen)
-- iOS 26 及以上，仅 iPhone
+<img src="docs/images/library-en.png" width="260" alt="Library">&nbsp;&nbsp;<img src="docs/images/library-dark-en.png" width="260" alt="Library in dark mode">
 
-## 构建与运行
+<img src="docs/images/player-en.png" width="840" alt="Player gestures: tap to show controls, swipe sideways to scrub with preview, double-tap right to skip, swipe on the left for brightness">
 
-工程文件 `Moov.xcodeproj` 由 `project.yml` 生成，不进版本控制。
+</div>
+
+## Why Moov
+
+- **Plays what you have.** MKV, MP4, MOV and other common containers and codecs play directly. When the hardware decoder can't handle a codec, Moov falls back to software decoding on its own.
+- **Native iOS UI.** Uses SwiftUI and Apple's system components, with Liquid Glass controls, Dark Mode, Dynamic Type, and VoiceOver.
+- **Local only.** No sign-in, no online services, and no metadata scraping. Your files stay on your device.
+
+## Features
+
+### Playback
+
+- Gestures: tap to show controls, double-tap to skip or pause, swipe horizontally to scrub, swipe vertically for brightness and volume, long-press for 2x speed, pinch to switch between fit and fill.
+- Lock mode to avoid accidental touches.
+- Resumes where you left off without asking.
+- Picture in Picture, background audio, and controls on the Lock Screen and in Control Center.
+
+### Subtitles
+
+- Subtitles with the same name in the same folder load automatically; you can also pick any subtitle file while playing.
+- Supports `.srt` `.ass` `.ssa` `.vtt` `.sup`.
+- Follows the system caption style in Settings > Accessibility, or uses your own size and outline.
+
+### Library
+
+- Folder-based browsing with thumbnails, watch progress, sorting and search.
+- "Continue Watching" at the top of the library.
+- Create, rename, move and delete files and folders, multi-select included, and view media info.
+- Import from the Files app, Finder over USB, the share sheet and AirDrop.
+
+The interface supports English and Simplified Chinese and follows the system language.
+
+## Install
+
+Moov is not on the App Store. Build it with Xcode and install it on your own iPhone.
+
+Requires Xcode 27, [XcodeGen](https://github.com/yonaskolb/XcodeGen), and an iPhone running iOS 26 or later.
 
 ```sh
-make generate    # 生成工程并写入依赖锁文件
-make test        # 在模拟器上跑单元测试，SIMULATOR=<名称> 可换模拟器
-make device TEAM=<team id> DEVICE=<udid>    # 签名、构建并安装到 iPhone
+git clone https://github.com/smile-alive/Moov.git
+cd Moov
+make generate
+make device TEAM=<team id> DEVICE=<udid>
 ```
 
-签名团队不写进 `project.yml`，每次通过 `TEAM` 传入。`make help` 列出全部命令。
+- `TEAM` is your Apple Developer team ID; a free Apple ID works. `DEVICE` is the UDID shown by `xcrun devicectl list devices`.
+- Apps signed with a free Apple ID expire after 7 days; run `make device` again to reinstall.
+- On first launch, trust your developer certificate in Settings > General > VPN & Device Management.
 
-## 目录结构
+## Development
 
-| 路径 | 内容 |
+`Moov.xcodeproj` is generated from `project.yml` and is not checked in.
+
+```sh
+make generate    # generate the project with the pinned dependency versions
+make test        # run unit tests on the simulator; SIMULATOR=<name> to change it
+make lint        # check formatting
+make help        # list all commands
+```
+
+| Path | Contents |
 | --- | --- |
-| `Moov/App` | 入口、本地化辅助 |
-| `Moov/Library` | 片库、导入、文件管理 |
-| `Moov/Media` | 片库和播放器共用的规则：视频与字幕的文件类型、字幕匹配、续播门槛 |
-| `Moov/Player` | 播放页、手势、控件、字幕、音轨 |
-| `Moov/Persistence` | 播放进度等元数据（SwiftData） |
-| `Moov/Settings` | 设置页 |
-| `MoovTests` | 单元测试（Swift Testing） |
-| `docs/PRD.md` | 产品规则 |
-| `project.yml` | XcodeGen 工程定义 |
+| `Moov/App` | Entry point, localization helpers |
+| `Moov/Library` | Library, import, file management |
+| `Moov/Media` | Rules shared by the library and the player: file types, subtitle matching, resume threshold |
+| `Moov/Player` | Player screen, gestures, controls, subtitles, audio tracks |
+| `Moov/Persistence` | Playback progress and other metadata (SwiftData) |
+| `Moov/Settings` | Settings screen |
+| `MoovTests` | Unit tests (Swift Testing) |
+| `docs/PRD.md` | Product rules (Chinese) |
 
-## 许可证
+## Acknowledgements
 
-Moov 自己的代码使用 [MIT 许可证](LICENSE)。
+Moov plays video through [AetherEngine](https://github.com/superuser404notfound/AetherEngine), which is built on [FFmpeg](https://ffmpeg.org).
 
-Moov 链接了下列第三方组件，各自保留自己的许可证。
+## License
 
-| 组件 | 许可证 | 链接方式 |
+Moov's own code is under the [MIT License](LICENSE). It links the following third-party components, each under its own license.
+
+| Component | License | Linking |
 | --- | --- | --- |
-| [AetherEngine](https://github.com/superuser404notfound/AetherEngine/tree/7.80.0) 7.80.0 | LGPL-3.0，带 App Store / DRM 例外 | 静态链接 |
-| [FFmpeg](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0)（FFmpegBuild 4.1.0 构建） | LGPL-2.1-or-later | 动态 framework，嵌入 App 的 `Frameworks/` |
-| libdovi | MIT | 静态库，经 [LibDovi](https://github.com/superuser404notfound/LibDovi) |
-| Anime4K | MIT | 着色器随 AetherEngine 编译进来 |
+| [AetherEngine](https://github.com/superuser404notfound/AetherEngine/tree/7.80.0) 7.80.0 | LGPL-3.0 with App Store / DRM exception | Static |
+| [FFmpeg](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0) (built by FFmpegBuild 4.1.0) | LGPL-2.1-or-later | Dynamic framework, embedded in the app's `Frameworks/` |
+| libdovi | MIT | Static library, via [LibDovi](https://github.com/superuser404notfound/LibDovi) |
+| Anime4K | MIT | Shaders compiled into AetherEngine |
 
-- AetherEngine 的源码就是上表链接指向的 tag 7.80.0。该许可证的例外允许通过 App Store 分发，对它自己的依赖不适用。
-- FFmpeg 必须保持动态链接，用户才能换成自己构建的版本。各组件的许可证文本见 FFmpegBuild 的 [LICENSES](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0/LICENSES) 目录。
-- libdovi：Copyright (c) quietvoid and contributors，来自 [dovi_tool](https://github.com/quietvoid/dovi_tool)。
-- [Anime4K](https://github.com/bloc97/Anime4K)：Copyright (c) 2019-2021 bloc97。
+- The AetherEngine source is the 7.80.0 tag linked above. Its license exception allows App Store distribution and does not extend to its own dependencies.
+- FFmpeg must stay dynamically linked so users can replace it with their own build. License texts for each component are in FFmpegBuild's [LICENSES](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0/LICENSES) folder.
+- libdovi: Copyright (c) quietvoid and contributors, from [dovi_tool](https://github.com/quietvoid/dovi_tool).
+- [Anime4K](https://github.com/bloc97/Anime4K): Copyright (c) 2019-2021 bloc97.
+
+Screenshots use generated sample videos.

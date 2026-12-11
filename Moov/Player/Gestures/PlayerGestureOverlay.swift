@@ -40,7 +40,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
 
         private let singleTap = UITapGestureRecognizer()
         private let doubleTap = UITapGestureRecognizer()
-        /// 双击跳过后的累加窗口内，同一侧的点击只交给它：不等双击识别，抬手就再加一档。
+        /// 双击跳过后的累加窗口内，同一侧的点击只交给它，不等双击识别，抬手就再加一档。
         private let skipTap = UITapGestureRecognizer()
         private let twoFingerDoubleTap = UITapGestureRecognizer()
         private let longPress = UILongPressGestureRecognizer()
@@ -104,7 +104,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
             brightness.restore()
         }
 
-        /// 物理音量键等外部变化。连续手势进行中浮层归手势管：音量手势自己 set 的值会从这里回来，
+        /// 物理音量键等外部变化。连续手势进行中浮层归手势管，音量手势自己 set 的值会从这里回来，
         /// 拖进度、亮度、捏合的浮层只在手指移动时刷新，被音量浮层换掉后不会自己回来。
         private func systemVolumeChanged(_ level: Double) {
             if isActive(pinch) { return }
@@ -136,7 +136,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
             return true
         }
 
-        /// 长按和 pan 互斥：谁先开始，触点就归谁。
+        /// 长按和 pan 互斥，谁先开始，触点就归谁。
         /// model 会拒绝的长按（暂停、加载中、已结束）直接失败，触点留给 pan。
         func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
             if recognizer === pan { return !isActive(longPress) }
@@ -174,7 +174,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
         private func skip(
             _ direction: PlayerModel.SkipDirection, at time: TimeInterval = ProcessInfo.processInfo.systemUptime
         ) {
-            // model 会拒绝时不能累加：打开的累加窗口会把之后 0.6 秒内同侧的单击都交给 skipTap。
+            // model 会拒绝时不能累加，因为打开的累加窗口会把之后 0.6 秒内同侧的单击都交给 skipTap。
             guard model.acceptsSkip(direction) else { return }
             let step = PlayerSettings.doubleTapSkipSeconds()
             let total = skipAccumulator.register(direction, step: step, at: time)
@@ -279,7 +279,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
         }
 
         /// 拖到头（进度的开头或结尾、亮度或音量的 0% 或 100%）时轻震一下，过程中不震。
-        /// 只有手势走这里：进度条和物理音量键有系统自己的反馈。
+        /// 只有手势走这里，进度条和物理音量键有系统自己的反馈。
         private func noteEdge(_ value: Double, max upper: Double) {
             if panEdge?.reached(value, max: upper) == true { model.boundaryReached() }
         }

@@ -1,4 +1,4 @@
-/// 同一时间只解码一帧，后面只记最新的目标：拖动时每次 pan 更新都会请求一帧，
+/// 同一时间只解码一帧，后面只记最新的目标。拖动时每次 pan 更新都会请求一帧，
 /// 每次都取消正在进行的解码，就一帧也解不完。
 struct ScrubPreviewQueue {
     private var isDecoding = false

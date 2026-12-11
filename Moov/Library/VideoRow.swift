@@ -4,7 +4,7 @@ import SwiftUI
 /// 搜索结果另外标出所在子文件夹。
 struct VideoRow: View {
     let video: LibraryVideo
-    /// 缩略图在行自己的 body 里读：每生成一张，重算的是屏幕上的几行，不是要过滤、排序整个列表的父视图。
+    /// 缩略图在行自己的 body 里读，这样每生成一张时重算的是屏幕上的几行，不是要过滤、排序整个列表的父视图。
     let previews: MediaPreviewLoader
     let progress: Double?
     var subfolder: String?
@@ -30,7 +30,7 @@ struct VideoRow: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     if let subfolder {
-                        // 不用 Label：列表里的 Label 会把图标放进一列宽槽，还把行分隔线对到它的文字上。
+                        // 不用 Label，因为列表里的 Label 会把图标放进一列宽槽，还把行分隔线对到它的文字上。
                         HStack(spacing: 4) {
                             Image(systemName: "folder")
                                 .accessibilityHidden(true)

@@ -31,7 +31,7 @@ enum MediaCache {
         return MediaPreview(info: info, thumbnail: thumbnail)
     }
 
-    /// 先写图片再写 json：json 是「已生成」的标记，中途失败时下次会重新生成。
+    /// 先写图片再写 json。json 是「已生成」的标记，中途失败时下次会重新生成。
     static func write(_ info: MediaInfo, jpeg: Data?, key: String, in directory: URL = directory) {
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

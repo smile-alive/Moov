@@ -1,6 +1,6 @@
 import Foundation
 
-/// 进度条和 HUD 的时间标签：不满一小时用 `m:ss`，满一小时用 `h:mm:ss`。
+/// 进度条和 HUD 的时间标签，不满一小时用 `m:ss`，满一小时用 `h:mm:ss`。
 enum TimeFormat {
     /// U+2212，设计稿里负时间用的排版减号。
     static let minus = "\u{2212}"

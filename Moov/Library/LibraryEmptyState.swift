@@ -13,7 +13,7 @@ struct LibraryEmptyState: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
-        // 放进滚动视图：底部搜索框不算进普通视图的安全区，只有滚动视图会给它让出位置。
+        // 放进滚动视图，因为底部搜索框不算进普通视图的安全区，只有滚动视图会给它让出位置。
         // 放得下时垂直居中，放不下（辅助功能字号）时可以滚动。
         ScrollView { content.frame(maxWidth: .infinity) }
             .defaultScrollAnchor(.center, for: .alignment)

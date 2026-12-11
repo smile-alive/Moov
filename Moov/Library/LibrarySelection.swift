@@ -9,7 +9,7 @@ enum LibrarySelection {
     }
 
     /// 去掉祖先文件夹也在 `items` 里的项和重复项，其余保持原顺序。
-    /// 同时处理文件夹和它里面的视频时只处理文件夹：先删、先移走文件夹后，里面那一项会因文件已不在而失败，计数也会重复。
+    /// 同时处理文件夹和它里面的视频时只处理文件夹。先删、先移走文件夹后，里面那一项会因文件已不在而失败，计数也会重复。
     static func removingDescendants(_ items: [URL]) -> [URL] {
         let paths = items.map(normalizedPath)
         let selected = Set(paths)
@@ -20,7 +20,7 @@ enum LibrarySelection {
     }
 
     /// 去掉 `elements` 里位于 `removed` 某一项上、或在其中某个文件夹里的元素。
-    /// 删除、改名后不等重新读取，先拿掉已不在原处的行：重新读取（搜索时要枚举全树）期间它们还能被点开。
+    /// 删除、改名后不等重新读取，先拿掉已不在原处的行，因为重新读取（搜索时要枚举全树）期间它们还能被点开。
     static func removing<Element>(_ removed: [URL], from elements: [Element], url: (Element) -> URL) -> [Element] {
         let removed = Set(removed.map(normalizedPath))
         return elements.filter { element in
