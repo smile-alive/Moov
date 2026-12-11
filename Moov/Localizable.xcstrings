@@ -1,0 +1,1060 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ × %@ (%@)" : {
+      "comment" : "Video resolution in the media info list: width, height, and a short label such as 4K or 1080p.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ × %2$@（%3$@）" } }
+      }
+    },
+    "%@ · %@" : {
+      "comment" : "Subtitle style summary in Settings: font size, then outline state (Medium · Outline).",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } }
+      }
+    },
+    "%@ · %@ total" : {
+      "comment" : "Seek HUD detail. First value is the signed offset (+7:18), second is the video's total duration (2:46:12).",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · 共 %2$@" } }
+      }
+    },
+    "%@ left" : {
+      "comment" : "Continue Watching row: remaining playback time, such as 1:12:40.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "剩余 %@" } }
+      }
+    },
+    "%@ of %@" : {
+      "comment" : "VoiceOver value of the progress bar: current position, then total duration, both spoken durations such as 12 minutes, 34 seconds.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%1$@，共 %2$@" } }
+      }
+    },
+    "%@ s" : {
+      "comment" : "Subtitle time offset in seconds, already formatted with a sign and one decimal (+0.5 s).",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 秒" } }
+      }
+    },
+    "%lld channels" : {
+      "comment" : "Audio channel count for layouts without a common name, such as 3 or 4 channels. Never used for 1 or 2.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 声道" } }
+      }
+    },
+    "%lld s" : {
+      "comment" : "Double-tap skip HUD: seconds skipped so far, shown after a plus or minus sign (+20 s).",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 秒" } }
+      }
+    },
+    "%lld seconds" : {
+      "comment" : "Settings option for how far a double tap skips: 5, 10 or 15 seconds.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 秒" } }
+      }
+    },
+    "%lld Selected" : {
+      "comment" : "Library title in selection mode: number of selected files and folders.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已选择 %lld 项" } }
+      }
+    },
+    "%lld subtitles" : {
+      "comment" : "Long-press preview of a library video: number of subtitle files that load automatically with it.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld subtitle" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld subtitles" } }
+            }
+          }
+        },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "含 %lld 个字幕" } }
+      }
+    },
+    "%lld videos" : {
+      "comment" : "Library folder row: number of videos in the folder, including its subfolders.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld video" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld videos" } }
+            }
+          }
+        },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 个视频" } }
+      }
+    },
+    "%lld%% watched" : {
+      "comment" : "VoiceOver value of a library video row: how much of the video has been watched, in percent.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已看 %lld%%" } }
+      }
+    },
+    "A folder can't be moved into itself or one of its subfolders." : {
+      "comment" : "Library move error. Also the VoiceOver hint on folders that can't be chosen in the Move To sheet.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件夹不能移动到它自身或它的子文件夹中。" } }
+      }
+    },
+    "A positive value makes subtitles appear later." : {
+      "comment" : "Footer under the subtitle time offset stepper when the offset is zero.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正值让字幕延后出现。" } }
+      }
+    },
+    "Add videos to On My iPhone > Moov in the Files app." : {
+      "comment" : "Empty library hint. On My iPhone is the location name the Files app shows.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在文件 App 的「我的 iPhone / Moov」中放入视频。" } }
+      }
+    },
+    "All Videos" : {
+      "comment" : "Header of the library section listing folders and videos. The current sort order is shown next to it.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "全部视频" } }
+      }
+    },
+    "An item with the same name already exists in the destination." : {
+      "comment" : "Library move error when the destination folder already has a file or folder with the same name.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "目标位置已有同名项目。" } }
+      }
+    },
+    "An Item with the Same Name Exists" : {
+      "comment" : "Title of the alert asking whether to keep both items when moving into a folder with a same-named item.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "存在同名项目" } }
+      }
+    },
+    "ASS subtitles use the default style and image subtitles use their own. These settings don't apply." : {
+      "comment" : "Footer under the subtitle style settings when the selected track ignores them. ASS is drawn as plain text without its own styling.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "ASS 字幕按默认样式显示，图形字幕使用自带样式，这里的设置不生效。" } }
+      }
+    },
+    "Audio" : {
+      "comment" : "Title of the audio track sheet and label of the button that opens it.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音轨" } }
+      }
+    },
+    "Audio Bitrate" : {
+      "comment" : "Media info row label.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音频码率" } }
+      }
+    },
+    "Audio Codec" : {
+      "comment" : "Media info row label.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音频编码" } }
+      }
+    },
+    "Back %lld seconds" : {
+      "comment" : "VoiceOver label of the double-tap skip HUD. The number is a multiple of 10.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "后退 %lld 秒" } }
+      }
+    },
+    "Background Audio" : {
+      "comment" : "Settings toggle: keep playing audio when the app is in the background.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "后台播放音频" } }
+      }
+    },
+    "Bottom Margin" : {
+      "comment" : "Subtitle style setting: distance between subtitles and the bottom of the picture.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "底部边距" } }
+      }
+    },
+    "Brightness %lld%%" : {
+      "comment" : "VoiceOver label of the brightness HUD, as a percentage.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "亮度 %lld%%" } }
+      }
+    },
+    "Can't Play Video" : {
+      "comment" : "Title of the playback error screen.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法播放" } }
+      }
+    },
+    "Can't Read Library" : {
+      "comment" : "Title shown when the video folder, or its subfolders while searching, cannot be listed.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法读取片库" } }
+      }
+    },
+    "Can't read the selected file: %@" : {
+      "comment" : "Subtitle import error. The value is the system's error description.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法读取所选文件：%@" } }
+      }
+    },
+    "Cancel" : {
+      "comment" : "Button that closes an alert without doing anything, and stops a running import.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "取消" } }
+      }
+    },
+    "Channels" : {
+      "comment" : "Media info row label for the audio channel layout.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "声道" } }
+      }
+    },
+    "Change the system style in Settings > Accessibility > Subtitles & Captioning > Style." : {
+      "comment" : "Subtitle style footer shown while subtitles follow the system caption style.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "系统样式在「设置」>「辅助功能」>「字幕与隐藏式字幕」>「样式」中更改。" } }
+      }
+    },
+    "Choose Subtitle File…" : {
+      "comment" : "Button that opens the file picker to import a subtitle.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "选择字幕文件…" } }
+      }
+    },
+    "Close" : {
+      "comment" : "Button that leaves the player and returns to the library.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭" } }
+      }
+    },
+    "Container" : {
+      "comment" : "Media info row label for the file container format (MKV, MP4).",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "容器" } }
+      }
+    },
+    "Continue Watching" : {
+      "comment" : "Library section with the most recent unfinished video.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "继续观看" } }
+      }
+    },
+    "Couldn't Complete the Operation" : {
+      "comment" : "Title of the alert shown when a library file operation (rename, move, delete, import) fails. The message is the reason.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法完成操作" } }
+      }
+    },
+    "Couldn't import the subtitle: %@" : {
+      "comment" : "Subtitle import error. The value is the system's error description.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导入字幕失败：%@" } }
+      }
+    },
+    "Couldn't Open the File" : {
+      "comment" : "Title of the alert shown when a video opened from another app (Open in Moov, AirDrop) can't be added to the library.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法打开文件" } }
+      }
+    },
+    "Couldn't read this video's details." : {
+      "comment" : "Shown in the library's Media Info sheet when the video file can't be probed.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法读取这个视频的信息。" } }
+      }
+    },
+    "Create" : {
+      "comment" : "Button in the New Folder alert that creates the folder.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "创建" } }
+      }
+    },
+    "Creates the folder in “%@”." : {
+      "comment" : "Message of the New Folder alert. The value is the parent folder name, or Library for the top level.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "创建在「%@」中。" } }
+      }
+    },
+    "Current Audio Track" : {
+      "comment" : "Section header in the media info list.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前音轨" } }
+      }
+    },
+    "Current Location" : {
+      "comment" : "Move to sheet: marks the folder the items are in now. It can't be chosen.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前位置" } }
+      }
+    },
+    "Date Added" : {
+      "comment" : "Library sort option: newest files first. Also shown in the All Videos section header.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "添加时间" } }
+      }
+    },
+    "Delete" : {
+      "comment" : "Library action that permanently deletes files or folders, and the confirm button of the delete dialog.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除" } }
+      }
+    },
+    "Delete %lld items?" : {
+      "comment" : "Delete confirmation title when the selection includes folders. The number counts the selected files and folders.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "Delete %lld item?" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "Delete %lld items?" } }
+            }
+          }
+        },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除 %lld 项？" } }
+      }
+    },
+    "Delete %lld videos and %lld matching subtitles?" : {
+      "comment" : "Delete confirmation title. First number: videos to delete. Second number: subtitle files with the same name that are deleted with them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Delete %#@videos@ and %#@subtitles@?" },
+          "substitutions" : {
+            "subtitles" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg matching subtitle" } },
+                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg matching subtitles" } }
+                }
+              }
+            },
+            "videos" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg video" } },
+                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg videos" } }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除 %1$lld 个视频及 %2$lld 个同名字幕？" } }
+      }
+    },
+    "Delete %lld videos?" : {
+      "comment" : "Delete confirmation title when only videos without matching subtitles are deleted.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "Delete %lld video?" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "Delete %lld videos?" } }
+            }
+          }
+        },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除 %lld 个视频？" } }
+      }
+    },
+    "Deleting…" : {
+      "comment" : "Progress label while library files are being deleted.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在删除…" } }
+      }
+    },
+    "Deselect All" : {
+      "comment" : "Library selection mode button that clears the selection.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "取消全选" } }
+      }
+    },
+    "Done" : {
+      "comment" : "Button that closes a sheet or leaves library selection mode.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "完成" } }
+      }
+    },
+    "Double-Tap Skip" : {
+      "comment" : "Settings picker: how many seconds a double tap on the player skips forward or back.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "双击跳转" } }
+      }
+    },
+    "Duration" : {
+      "comment" : "Row label in the library's Media Info sheet: the video's running time.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "时长" } }
+      }
+    },
+    "Embedded" : {
+      "comment" : "Marks a subtitle track stored inside the video file.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "内嵌" } }
+      }
+    },
+    "Exit Picture in Picture" : {
+      "comment" : "VoiceOver label for the player's PiP button when PiP is on.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "退出画中画" } }
+      }
+    },
+    "External" : {
+      "comment" : "Marks a subtitle track loaded from a separate file next to the video.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "外挂" } }
+      }
+    },
+    "File" : {
+      "comment" : "Section header in the library's Media Info sheet: file name, size and duration.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件" } }
+      }
+    },
+    "Fill" : {
+      "comment" : "Zoom HUD shown after a pinch or a two-finger double tap when the picture fills the screen.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "填充" } }
+      }
+    },
+    "Fill Screen" : {
+      "comment" : "VoiceOver label of the button that zooms the picture to fill the screen.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "填充画面" } }
+      }
+    },
+    "Fit" : {
+      "comment" : "Zoom HUD shown after a pinch or a two-finger double tap when the whole picture fits inside the screen.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "适应" } }
+      }
+    },
+    "Fit to Screen" : {
+      "comment" : "VoiceOver label of the button that shows the whole picture inside the screen.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "适应画面" } }
+      }
+    },
+    "Folder Is Empty" : {
+      "comment" : "Title shown when a library subfolder has no videos or folders.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件夹为空" } }
+      }
+    },
+    "Font Size" : {
+      "comment" : "Subtitle style setting.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字号" } }
+      }
+    },
+    "Forward %lld seconds" : {
+      "comment" : "VoiceOver label of the double-tap skip HUD. The number is a multiple of 10.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "前进 %lld 秒" } }
+      }
+    },
+    "Frame Rate" : {
+      "comment" : "Media info row label.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "帧率" } }
+      }
+    },
+    "Hardware Decoding" : {
+      "comment" : "Settings toggle: decode video with the device's hardware decoder when possible.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "硬件解码" } }
+      }
+    },
+    "Hardware decoding takes effect the next time you open a video." : {
+      "comment" : "Footer under the playback settings, explaining that the hardware decoding toggle does not affect the video being played.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "硬件解码设置在下次打开视频时生效。" } }
+      }
+    },
+    "Import" : {
+      "comment" : "Library More menu: opens the document picker to copy videos and subtitles into the current folder.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导入" } }
+      }
+    },
+    "Import Videos" : {
+      "comment" : "Button on the empty library and empty folder page: opens the document picker to copy videos and subtitles into the current folder.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导入视频" } }
+      }
+    },
+    "Import videos to start watching." : {
+      "comment" : "Line under the app name on the empty library page.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导入视频，开始观看。" } }
+      }
+    },
+    "Importing…" : {
+      "comment" : "Progress label while picked files are copied into the library.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在导入…" } }
+      }
+    },
+    "Includes %lld matching subtitles" : {
+      "comment" : "Subtitle of the Move to sheet: number of subtitle files with the same name that move with the videos.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "Includes %lld matching subtitle" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "Includes %lld matching subtitles" } }
+            }
+          }
+        },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "含 %lld 个同名字幕" } }
+      }
+    },
+    "Includes %lld videos and %lld matching subtitles. This can't be undone." : {
+      "comment" : "Delete confirmation message when folders and videos are deleted. First number: videos, including those inside folders. Second number: subtitle files deleted with the selected videos.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Includes %#@videos@ and %#@subtitles@. This can't be undone." },
+          "substitutions" : {
+            "subtitles" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg matching subtitle" } },
+                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg matching subtitles" } }
+                }
+              }
+            },
+            "videos" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg video" } },
+                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg videos" } }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "其中包含 %1$lld 个视频及 %2$lld 个同名字幕。删除后无法恢复。" } }
+      }
+    },
+    "Includes %lld videos. This can't be undone." : {
+      "comment" : "Delete confirmation message when folders are deleted. The number counts videos, including those inside the folders.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "Includes %lld video. This can't be undone." } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "Includes %lld videos. This can't be undone." } }
+            }
+          }
+        },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "其中包含 %lld 个视频。删除后无法恢复。" } }
+      }
+    },
+    "Keep Both" : {
+      "comment" : "Button that moves items next to same-named ones by adding a number to the moved names. Nothing is overwritten.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "保留两者" } }
+      }
+    },
+    "Large" : {
+      "comment" : "Subtitle size summary in Settings: font size above the default.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "大" } }
+      }
+    },
+    "Library" : {
+      "comment" : "Title of the list of videos, and the name of its top-level folder in the Move to sheet.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "片库" } }
+      }
+    },
+    "Lock Screen" : {
+      "comment" : "VoiceOver label of the button that locks the player controls against touches.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "锁定屏幕" } }
+      }
+    },
+    "Locked. Double-tap to show the Unlock button." : {
+      "comment" : "VoiceOver hint of the full-screen video area while the player controls are locked.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已锁定。连按两下显示解锁按钮。" } }
+      }
+    },
+    "Media Info" : {
+      "comment" : "Title of the read-only list of the video's technical details, and the long-press menu item in the library that opens it.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "片源信息" } }
+      }
+    },
+    "Medium" : {
+      "comment" : "Subtitle size summary in Settings: the default font size.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "中" } }
+      }
+    },
+    "Mono" : {
+      "comment" : "One audio channel.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "单声道" } }
+      }
+    },
+    "More" : {
+      "comment" : "Library navigation bar menu with sorting and other actions. Read by VoiceOver; the button shows an ellipsis.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更多" } }
+      }
+    },
+    "Move" : {
+      "comment" : "Library selection toolbar button that opens the Move to sheet, and the confirm button of that sheet.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "移动" } }
+      }
+    },
+    "Move %lld Items" : {
+      "comment" : "Title of the Move to sheet. The number counts the selected files and folders.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "Move %lld Item" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "Move %lld Items" } }
+            }
+          }
+        },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "移动 %lld 项" } }
+      }
+    },
+    "Move To…" : {
+      "comment" : "Library long-press menu action that opens the Move to sheet.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "移动到…" } }
+      }
+    },
+    "Moved items with the same name will get a number added." : {
+      "comment" : "Message of the alert asking whether to keep both items when moving into a folder with a same-named item.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "同名的项目移入后会在名称后加上序号。" } }
+      }
+    },
+    "Name" : {
+      "comment" : "Library sort option: alphabetical by file name. Also shown in the All Videos section header.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "名称" } }
+      }
+    },
+    "Names can't be empty, contain “/”, or start with “.”." : {
+      "comment" : "Error shown in the rename or New Folder alert when the typed name is not allowed.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "名称不能为空、不能包含「/」，也不能以「.」开头。" } }
+      }
+    },
+    "New Folder" : {
+      "comment" : "Action and alert title for creating a folder in the library.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "新建文件夹" } }
+      }
+    },
+    "No Audio Tracks" : {
+      "comment" : "Shown in the audio sheet when the video has no audio.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "没有音轨" } }
+      }
+    },
+    "No Outline" : {
+      "comment" : "Subtitle style summary in Settings: subtitle text has no outline.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无描边" } }
+      }
+    },
+    "Off" : {
+      "comment" : "First row of the subtitle track list: show no subtitles.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭" } }
+      }
+    },
+    "Opening…" : {
+      "comment" : "Progress label while a file opened from another app is being placed into the library.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在打开…" } }
+      }
+    },
+    "Original Audio" : {
+      "comment" : "Settings option for the preferred audio language: no preference, so the video's default audio track plays.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "原声" } }
+      }
+    },
+    "Outline" : {
+      "comment" : "Subtitle style setting: draw an outline around subtitle text.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "描边" } }
+      }
+    },
+    "Pause" : {
+      "comment" : "VoiceOver label of the pause button and announcement when playback pauses.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暂停" } }
+      }
+    },
+    "Play" : {
+      "comment" : "VoiceOver label of the play button, announcement when playback starts, and library long-press menu action.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "播放" } }
+      }
+    },
+    "Playback" : {
+      "comment" : "Settings section header for playback options.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "播放" } }
+      }
+    },
+    "Playback Position" : {
+      "comment" : "VoiceOver label of the scrubber.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "播放进度" } }
+      }
+    },
+    "Playing at 2× speed" : {
+      "comment" : "VoiceOver label and announcement while a long press plays the video at double speed.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "2 倍速播放" } }
+      }
+    },
+    "Picture in Picture When Leaving the App" : {
+      "comment" : "Settings toggle in the Playback section: start Picture in Picture automatically when leaving the app.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "回到桌面时自动画中画" } }
+      }
+    },
+    "Preferred Audio Language" : {
+      "comment" : "Settings picker: the language the player picks for the audio track when a video has several.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "首选音轨语言" } }
+      }
+    },
+    "Preferred Subtitle Language" : {
+      "comment" : "Settings picker: the language of the subtitle track the player turns on automatically.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "首选字幕语言" } }
+      }
+    },
+    "Preview" : {
+      "comment" : "Section header above a sample of how subtitles will look with the current style settings.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "预览" } }
+      }
+    },
+    "Recently Played" : {
+      "comment" : "Library sort option: most recently played videos first. Also shown in the All Videos section header.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "最近播放" } }
+      }
+    },
+    "Rename" : {
+      "comment" : "Library long-press menu action, title and confirm button of the rename alert.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重命名" } }
+      }
+    },
+    "Replay" : {
+      "comment" : "Button shown when the video has ended: play it again from the start.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重新播放" } }
+      }
+    },
+    "Reset Offset" : {
+      "comment" : "Button that sets the subtitle time offset back to zero.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重置偏移" } }
+      }
+    },
+    "Resolution" : {
+      "comment" : "Media info row label.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "分辨率" } }
+      }
+    },
+    "Retry" : {
+      "comment" : "Button on the playback error screen: load the video again.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重试" } }
+      }
+    },
+    "Sample Rate" : {
+      "comment" : "Media info row label for the audio sample rate.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "采样率" } }
+      }
+    },
+    "Sample subtitle text" : {
+      "comment" : "Placeholder subtitle line shown in the subtitle style preview.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕示例文字" } }
+      }
+    },
+    "Seek to %@" : {
+      "comment" : "VoiceOver label of the drag-to-seek HUD. The value is a clock time such as 1:02:03.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跳转到 %@" } }
+      }
+    },
+    "Select" : {
+      "comment" : "Library navigation bar button that enters selection mode.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "选择" } }
+      }
+    },
+    "Select All" : {
+      "comment" : "Library selection mode button that selects every file and folder on the page.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "全选" } }
+      }
+    },
+    "Select Items" : {
+      "comment" : "Library title in selection mode before anything is selected.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "选择项目" } }
+      }
+    },
+    "Settings" : {
+      "comment" : "Title of the settings screen.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "设置" } }
+      }
+    },
+    "Shows or hides the playback controls." : {
+      "comment" : "VoiceOver hint on the full-screen video area of the player; its label is the file name.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示或隐藏播放控件。" } }
+      }
+    },
+    "Size" : {
+      "comment" : "Row label in the library's Media Info sheet: the file size.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "大小" } }
+      }
+    },
+    "Skip Back 10 Seconds" : {
+      "comment" : "VoiceOver label of the skip back button.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "后退 10 秒" } }
+      }
+    },
+    "Skip Forward 10 Seconds" : {
+      "comment" : "VoiceOver label of the skip forward button.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "前进 10 秒" } }
+      }
+    },
+    "Small" : {
+      "comment" : "Subtitle size summary in Settings: font size below the default.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "小" } }
+      }
+    },
+    "Sort By" : {
+      "comment" : "Library More menu: picker that chooses how videos are ordered.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "排序方式" } }
+      }
+    },
+    "Start Picture in Picture" : {
+      "comment" : "VoiceOver label for the player's PiP button when PiP is off.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开启画中画" } }
+      }
+    },
+    "Stereo" : {
+      "comment" : "Two audio channels.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "立体声" } }
+      }
+    },
+    "Style" : {
+      "comment" : "Section header of the subtitle appearance settings.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "样式" } }
+      }
+    },
+    "Subtitle Style" : {
+      "comment" : "Settings row and screen title for subtitle font size, outline and bottom margin.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕样式" } }
+      }
+    },
+    "Subtitle style only applies to plain-text subtitles such as SRT and VTT. ASS subtitles use the default style." : {
+      "comment" : "Footer under the subtitle style settings. ASS is drawn as plain text without its own styling.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕样式只对 SRT、VTT 等纯文本字幕生效，ASS 字幕按默认样式显示。" } }
+      }
+    },
+    "Subtitle Tracks" : {
+      "comment" : "Section header of the subtitle track list.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕轨道" } }
+      }
+    },
+    "Subtitles" : {
+      "comment" : "Title of the subtitle sheet and label of the button that opens it.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕" } }
+      }
+    },
+    "Subtitles & Audio" : {
+      "comment" : "Settings section header for subtitle and audio track preferences.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕与音轨" } }
+      }
+    },
+    "Subtitles appear %@ s earlier." : {
+      "comment" : "Footer under the subtitle time offset stepper when the offset is negative. The value is the offset in seconds without a sign, with one decimal (0.5).",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕提前 %@ 秒。" } }
+      }
+    },
+    "Subtitles appear %@ s later." : {
+      "comment" : "Footer under the subtitle time offset stepper when the offset is positive. The value is the offset in seconds without a sign, with one decimal (0.5).",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕延后 %@ 秒。" } }
+      }
+    },
+    "Subtitles Imported" : {
+      "comment" : "Title of the alert shown after the library's Import added only subtitle files, which don't appear in the video list.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已导入字幕" } }
+      }
+    },
+    "Subtitles load automatically when you play the video with the same name." : {
+      "comment" : "Message of the alert shown after the library's Import added only subtitle files.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "播放同名视频时会自动加载这些字幕。" } }
+      }
+    },
+    "System" : {
+      "comment" : "Subtitle style summary when subtitles follow the system caption style.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跟随系统" } }
+      }
+    },
+    "The file extension “.%@” won't change." : {
+      "comment" : "Message of the rename alert for a video. The value is the file extension, such as mkv.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "扩展名「.%@」保持不变。" } }
+      }
+    },
+    "The file has been moved or deleted." : {
+      "comment" : "Player failure page description when the video file no longer exists; Retry is hidden.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件已被移走或删除。" } }
+      }
+    },
+    "The file may be damaged or in an unsupported format." : {
+      "comment" : "Description on the player's error page when a video can't be opened.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件可能已损坏，或格式不受支持。" } }
+      }
+    },
+    "The system stopped Moov in the background before the files finished copying. Try again." : {
+      "comment" : "Error shown when the system stopped an import or an Open in Moov copy while the app was in the background.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Moov 在后台时被系统中止，文件没有拷完，请再试一次。" } }
+      }
+    },
+    "The video isn't ready yet. Try again after it loads." : {
+      "comment" : "Error under the subtitle track list when a subtitle file is picked while the video session isn't loaded.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "视频还没加载好，请在加载完成后再试。" } }
+      }
+    },
+    "This can't be undone." : {
+      "comment" : "Delete confirmation message.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除后无法恢复。" } }
+      }
+    },
+    "Time Offset" : {
+      "comment" : "Setting that shifts subtitles earlier or later.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "时间偏移" } }
+      }
+    },
+    "Unlock" : {
+      "comment" : "Button that unlocks the player controls.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "解锁" } }
+      }
+    },
+    "Unsupported subtitle format: .%@" : {
+      "comment" : "Subtitle import error. The value is the file extension, such as txt.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "不支持的字幕格式：.%@" } }
+      }
+    },
+    "Use System Style" : {
+      "comment" : "Toggle that makes plain-text subtitles follow the system caption style.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用系统样式" } }
+      }
+    },
+    "Untitled Folder" : {
+      "comment" : "Default name typed into the New Folder alert.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未命名文件夹" } }
+      }
+    },
+    "Video" : {
+      "comment" : "Section header in the media info list.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "视频" } }
+      }
+    },
+    "Video Bitrate" : {
+      "comment" : "Media info row label.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "视频码率" } }
+      }
+    },
+    "Video Codec" : {
+      "comment" : "Media info row label.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "视频编码" } }
+      }
+    },
+    "Videos you import appear here." : {
+      "comment" : "Description shown under the title when a library subfolder is empty.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导入的视频会显示在这里。" } }
+      }
+    },
+    "Volume %lld%%" : {
+      "comment" : "VoiceOver label of the volume HUD, as a percentage.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音量 %lld%%" } }
+      }
+    },
+    "“%@” already exists." : {
+      "comment" : "Rename error. The value is the file or folder name that is already taken.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "「%@」已存在。" } }
+      }
+    },
+    "“%@” is playing and can't be deleted, moved, or renamed." : {
+      "comment" : "Library error when an operation would touch the video that is currently playing. The value is the video file name.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "「%@」正在播放，不能删除、移动或重命名。" } }
+      }
+    },
+    "“%@” isn't a supported video." : {
+      "comment" : "Error when another app opens a file in Moov that isn't a video. The value is the file name.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "「%@」不是支持的视频格式。" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
