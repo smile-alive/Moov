@@ -15,7 +15,7 @@ English | [简体中文](README.zh-CN.md)
 
 <img src="docs/images/library-en.png" width="260" alt="Library">&nbsp;&nbsp;<img src="docs/images/library-dark-en.png" width="260" alt="Library in dark mode">
 
-<img src="docs/images/player-en.png" width="660" alt="Player with subtitles">
+<img src="docs/images/player-en.png" width="840" alt="Player gestures: tap to show controls, swipe sideways to scrub with preview, double-tap right to skip, swipe on the left for brightness">
 
 </div>
 

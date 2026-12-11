@@ -15,7 +15,7 @@
 
 <img src="docs/images/library-zh.png" width="260" alt="片库">&nbsp;&nbsp;<img src="docs/images/library-dark-zh.png" width="260" alt="片库深色模式">
 
-<img src="docs/images/player-zh.png" width="660" alt="带字幕的播放页">
+<img src="docs/images/player-zh.png" width="840" alt="播放页手势：单击呼出控件，横滑拖动进度并预览画面，双击右侧快进，左侧纵滑调亮度">
 
 </div>
 
