@@ -26,7 +26,10 @@ targets:
       path: Moov/Info.plist
       properties:
         CFBundleDisplayName: Moov
-        UILaunchScreen: {}
+        # 开场动画 SplashOverlay 的首帧和这里一模一样，两边的颜色和图案要一起改。
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchGlyph
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UIBackgroundModes: [audio]
