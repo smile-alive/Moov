@@ -1,0 +1,101 @@
+name: Moov
+options:
+  bundleIdPrefix: dev.moov
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: ""
+    SWIFT_EMIT_LOC_STRINGS: YES
+packages:
+  AetherEngine:
+    url: https://github.com/superuser404notfound/AetherEngine
+    from: "7.80.0"
+targets:
+  Moov:
+    type: application
+    platform: iOS
+    sources:
+      - Moov
+    dependencies:
+      - package: AetherEngine
+    info:
+      path: Moov/Info.plist
+      properties:
+        CFBundleDisplayName: Moov
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIBackgroundModes: [audio]
+        # 分享面板、AirDrop、文件 App「用 Moov 打开」（PRD 4.1）。只列 VideoFile.extensions 对应的类型：
+        # 写 public.movie 会连 mpg、3gp 也交给 Moov，被拒的文件留在 Inbox。测试核对两边一致。
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Video
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.mpeg-4
+              - com.apple.m4v-video
+              - com.apple.quicktime-movie
+              - public.avi
+              - public.mpeg-2-transport-stream
+              - public.avchd-mpeg-2-transport-stream
+              - org.matroska.mkv
+              - org.webmproject.webm
+              - com.adobe.flash.video
+              - com.microsoft.windows-media-wmv
+        # VideoFile.extensions 里系统可能没有内置 UTI 的容器；系统已有同名声明时以系统为准。
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: org.matroska.mkv
+            UTTypeDescription: Matroska Video
+            UTTypeConformsTo: [public.movie]
+            UTTypeTagSpecification:
+              public.filename-extension: [mkv]
+          - UTTypeIdentifier: org.webmproject.webm
+            UTTypeDescription: WebM Video
+            UTTypeConformsTo: [public.movie]
+            UTTypeTagSpecification:
+              public.filename-extension: [webm]
+          - UTTypeIdentifier: com.adobe.flash.video
+            UTTypeDescription: Flash Video
+            UTTypeConformsTo: [public.movie]
+            UTTypeTagSpecification:
+              public.filename-extension: [flv]
+          - UTTypeIdentifier: com.microsoft.windows-media-wmv
+            UTTypeDescription: Windows Media Video
+            UTTypeConformsTo: [public.movie]
+            UTTypeTagSpecification:
+              public.filename-extension: [wmv]
+          - UTTypeIdentifier: public.avchd-mpeg-2-transport-stream
+            UTTypeDescription: AVCHD MPEG-2 Transport Stream
+            UTTypeConformsTo: [public.movie]
+            UTTypeTagSpecification:
+              public.filename-extension: [m2ts]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.moov.app
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: false
+  MoovTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - MoovTests
+    dependencies:
+      - target: Moov
+schemes:
+  Moov:
+    build:
+      targets:
+        Moov: all
+        MoovTests: [test]
+    test:
+      targets:
+        - MoovTests
