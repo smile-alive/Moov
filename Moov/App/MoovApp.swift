@@ -8,6 +8,7 @@ struct MoovApp: App {
     // 整个 App 生命周期只用一个 engine，AetherEngine 本来就设计成跨多次 load 复用。
     private let engine: AetherEngine
     private let store: PlaybackStore
+    @State private var showsSplash = true
 
     init() {
         PlayerSettings.registerDefaults()
@@ -33,7 +34,12 @@ struct MoovApp: App {
 
     var body: some Scene {
         WindowGroup {
-            LibraryView(engine: engine, store: store)
+            ZStack {
+                LibraryView(engine: engine, store: store)
+                if showsSplash {
+                    SplashOverlay { showsSplash = false }
+                }
+            }
         }
     }
 }
