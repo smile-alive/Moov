@@ -8,11 +8,17 @@ struct VideoMenuPreview: View {
 
     /// 打开时会自动加载的字幕数（和播放器同一套匹配和去重），打开预览时在后台读目录；读不到时不显示这一项。
     @State private var subtitleCount: Int?
+    /// 列表缩略图只有 480 px 宽，放大会糊，所以按卡片尺寸重取同一帧。
+    @State private var sharpThumbnail: UIImage?
+    @Environment(\.displayScale) private var displayScale
+
+    private static let width: CGFloat = 320
 
     var body: some View {
         let preview = previews.previews[video.cacheKey]
         VStack(alignment: .leading, spacing: 0) {
-            VideoThumbnail(preview: preview)
+            VideoThumbnail(
+                preview: sharpThumbnail.map { MediaPreview(info: preview?.info ?? .unknown, thumbnail: $0) } ?? preview)
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: video.file.url.lastPathComponent)
                     .font(.headline)
@@ -24,10 +30,17 @@ struct VideoMenuPreview: View {
             }
             .padding()
         }
-        .frame(width: 320)
+        .frame(width: Self.width)
         .task {
             let url = video.file.url
             subtitleCount = try? await OffMain.run { try SubtitleMatcher.matches(for: url).count }
+        }
+        // 等列表那张生成后再取，保证是同一位置的帧。
+        .task(id: preview?.thumbnail != nil) {
+            guard let info = preview?.info, preview?.thumbnail != nil, sharpThumbnail == nil else { return }
+            let outcome = await MediaPreviewLoader.still(
+                video.file.url, at: info.duration * 0.1, maxWidth: Int(Self.width * displayScale))
+            if let image = outcome.image { sharpThumbnail = UIImage(cgImage: image) }
         }
     }
 }

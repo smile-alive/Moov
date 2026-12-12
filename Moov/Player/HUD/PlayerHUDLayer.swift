@@ -5,9 +5,12 @@ struct PlayerHUDLayer: View {
     @State private var loader: ScrubPreviewLoader
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
+    /// 竖屏时快进提示会和跳转按钮叠在一起，上移到按钮行上方。
+    private static let portraitSkipLift: CGFloat = 64
+
     init(model: PlayerModel) {
         self.model = model
-        _loader = State(initialValue: ScrubPreviewLoader(engine: model.engine))
+        _loader = State(initialValue: ScrubPreviewLoader(engine: model.engine, url: model.file.url))
     }
 
     var body: some View {
@@ -16,7 +19,8 @@ struct PlayerHUDLayer: View {
                 content(for: hud)
                     .transition(.opacity)
             }
-            if case .seek = model.hud, !model.controlsVisible {
+            // 只在拖动进行中显示；松手后 seek 浮层还要淡出 0.5 秒，这时控件恰好隐藏会闪出这条线。
+            if case .seek = model.hud, model.isScrubbing, !model.controlsVisible {
                 bottomProgress
             }
         }
@@ -60,11 +64,17 @@ struct PlayerHUDLayer: View {
             }
             .accessibilityLabel("Playing at 2× speed")
         case .volume(let level):
-            topCapsule { levelLabel(HUDFormat.volumeSymbol(level), level, variable: true) }
-                .accessibilityLabel("Volume \(HUDFormat.percent(level))%")
+            levelHUD(level, edge: .trailing) {
+                Image(systemName: HUDFormat.volumeSymbol(level), variableValue: level)
+                    .symbolVariableValueMode(.draw)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .accessibilityLabel("Volume \(HUDFormat.percent(level))%")
         case .brightness(let level):
-            topCapsule { levelLabel("sun.max.fill", level, variable: false) }
-                .accessibilityLabel("Brightness \(HUDFormat.percent(level))%")
+            levelHUD(level, edge: .leading) {
+                SunGlyph(level: level)
+            }
+            .accessibilityLabel("Brightness \(HUDFormat.percent(level))%")
         case .skip(let direction, let total):
             let capsule = Label(
                 HUDFormat.skipText(direction, totalSeconds: total),
@@ -75,10 +85,24 @@ struct PlayerHUDLayer: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .glassEffect(.regular, in: .capsule)
-            HStack(spacing: 0) {
-                skipColumn(direction == .backward) { capsule }
-                Color.clear.frame(maxWidth: .infinity)
-                skipColumn(direction == .forward) { capsule }
+            // 竖屏列只有按钮宽，不按理想尺寸排会把文字截断。
+            .fixedSize()
+            Group {
+                if verticalSizeClass == .regular {
+                    // 三等分列在竖屏会让提示贴边，改为对准跳转按钮，尺寸同 PlayerTransportRow。
+                    HStack(spacing: 40) {
+                        skipColumn(direction == .backward) { capsule }.frame(width: 50)
+                        Color.clear.frame(width: 54)
+                        skipColumn(direction == .forward) { capsule }.frame(width: 50)
+                    }
+                    .offset(y: -Self.portraitSkipLift)
+                } else {
+                    HStack(spacing: 0) {
+                        skipColumn(direction == .backward) { capsule }
+                        Color.clear.frame(maxWidth: .infinity)
+                        skipColumn(direction == .forward) { capsule }
+                    }
+                }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
@@ -132,46 +156,89 @@ struct PlayerHUDLayer: View {
             .accessibilityElement(children: .ignore)
     }
 
-    private func levelLabel(_ symbol: String, _ level: Double, variable: Bool) -> some View {
-        HStack(spacing: 10) {
-            if variable {
-                Image(systemName: symbol, variableValue: level)
-            } else {
-                Image(systemName: symbol)
+    @ViewBuilder
+    private func levelHUD(
+        _ level: Double, edge: HorizontalEdge, @ViewBuilder icon: () -> some View
+    ) -> some View {
+        let icon = levelIcon(icon())
+        let clamped = min(max(level, 0), 1)
+        if verticalSizeClass == .regular {
+            VStack(spacing: 12) {
+                Capsule()
+                    .fill(.white.opacity(0.25))
+                    .frame(width: 6, height: 140)
+                    .overlay(alignment: .bottom) {
+                        Capsule().fill(.tint).frame(height: 140 * clamped)
+                    }
+                icon
             }
-            ProgressView(value: min(max(level, 0), 1))
-                .frame(width: 120)
+            .font(.headline)
+            .padding(.vertical, 16)
+            .padding(.horizontal, 12)
+            .glassEffect(.regular, in: .capsule)
+            .padding(.horizontal)
+            .frame(maxWidth: .infinity, alignment: edge == .leading ? .leading : .trailing)
+            .accessibilityElement(children: .ignore)
+        } else {
+            topCapsule {
+                HStack(spacing: 10) {
+                    icon
+                    ProgressView(value: clamped)
+                        .frame(width: 120)
+                }
+            }
         }
     }
 
+    private func levelIcon(_ glyph: some View) -> some View {
+        ZStack {
+            Image(systemName: "speaker.wave.3.fill").hidden()
+            Image(systemName: "sun.max.fill").hidden()
+        }
+        .overlay { glyph }
+    }
+
     private func seekCard(target: Double, delta: Double) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 10) {
             if loader.isAvailable {
-                // 固定占位，帧还在加载或没有帧时，卡片尺寸不变。
+                // 固定占位，帧还在加载或没有帧时，尺寸不变。
                 Color.black.opacity(0.25)
-                    .frame(width: ScrubPreviewLoader.previewSize.width, height: ScrubPreviewLoader.previewSize.height)
+                    .frame(width: previewFrameSize.width, height: previewFrameSize.height)
                     .overlay {
                         if let image = loader.image {
                             Image(decorative: image, scale: 1)
                                 .resizable()
-                                .scaledToFit()
+                                .scaledToFill()
                         }
                     }
                     .clipShape(.rect(cornerRadius: 8))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8).strokeBorder(.white.opacity(0.9), lineWidth: 1.5)
+                    }
             }
-            Text(TimeFormat.clock(target))
-                .font(.title3.bold())
-                .monospacedDigit()
-            Text(HUDFormat.seekDetail(delta: delta, duration: model.duration))
-                .font(.footnote)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
+            HStack(spacing: 0) {
+                Text(TimeFormat.clock(target))
+                Text(verbatim: " / \(TimeFormat.clock(model.duration))")
+                    .foregroundStyle(.white.opacity(0.7))
+            }
+            .font(.title3.bold())
+            .monospacedDigit()
         }
-        .padding(12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .foregroundStyle(.white)
+        // 没有玻璃底，亮画面上靠阴影保证可读。
+        .shadow(color: .black.opacity(0.5), radius: 6)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Seek to \(TimeFormat.clock(target))")
         .accessibilityValue(HUDFormat.seekDetail(delta: delta, duration: model.duration))
+    }
+
+    /// 按视频宽高比放进 `previewSize`，宽银幕和竖屏视频的帧都不留空。
+    private var previewFrameSize: CGSize {
+        let box = ScrubPreviewLoader.previewSize
+        guard let aspect = model.videoAspect, aspect > 0 else { return box }
+        return aspect > box.width / box.height
+            ? CGSize(width: box.width, height: (box.width / aspect).rounded())
+            : CGSize(width: (box.height * aspect).rounded(), height: box.height)
     }
 
     private var bottomProgress: some View {
@@ -179,6 +246,7 @@ struct PlayerHUDLayer: View {
             value: min(max(model.currentTime, 0), max(model.duration, 1)),
             total: max(model.duration, 1)
         )
+        .tint(.white)
         .padding(.horizontal)
         .frame(maxHeight: .infinity, alignment: .bottom)
         .accessibilityHidden(true)

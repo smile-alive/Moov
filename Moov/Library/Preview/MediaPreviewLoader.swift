@@ -87,14 +87,7 @@ import UIKit
         let info = MediaInfo(probe: probe)
         guard !Task.isCancelled else { return (nil, false) }
 
-        let extractor = FrameExtractor(url: url)
-        let outcome = await withTaskCancellationHandler {
-            await extractor.thumbnailOutcome(at: info.duration * 0.1, maxWidth: thumbnailWidth)
-        } onCancel: {
-            Task { await extractor.shutdown() }
-        }
-        await extractor.shutdown()
-
+        let outcome = await still(url, at: info.duration * 0.1, maxWidth: thumbnailWidth)
         let image: UIImage?
         switch outcome {
         case .image(let cgImage): image = UIImage(cgImage: cgImage)
@@ -106,5 +99,16 @@ import UIKit
         if image == nil { log.error("no thumbnail for \(url.lastPathComponent, privacy: .public)") }
         MediaCache.write(info, jpeg: image?.jpegData(compressionQuality: 0.8), key: video.cacheKey, in: cacheDirectory)
         return (MediaPreview(info: info, thumbnail: image.map { $0.preparingForDisplay() ?? $0 }), false)
+    }
+
+    @concurrent nonisolated static func still(_ url: URL, at seconds: Double, maxWidth: Int) async -> StillOutcome {
+        let extractor = FrameExtractor(url: url)
+        let outcome = await withTaskCancellationHandler {
+            await extractor.thumbnailOutcome(at: seconds, maxWidth: maxWidth)
+        } onCancel: {
+            Task { await extractor.shutdown() }
+        }
+        await extractor.shutdown()
+        return outcome
     }
 }
