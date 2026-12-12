@@ -851,16 +851,16 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "大小" } }
       }
     },
-    "Skip Back 10 Seconds" : {
-      "comment" : "VoiceOver label of the skip back button.",
+    "Skip Back %lld Seconds" : {
+      "comment" : "VoiceOver label of the skip back button. The number is the skip step in seconds.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "后退 10 秒" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "后退 %lld 秒" } }
       }
     },
-    "Skip Forward 10 Seconds" : {
-      "comment" : "VoiceOver label of the skip forward button.",
+    "Skip Forward %lld Seconds" : {
+      "comment" : "VoiceOver label of the skip forward button. The number is the skip step in seconds.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "前进 10 秒" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "前进 %lld 秒" } }
       }
     },
     "Small" : {
