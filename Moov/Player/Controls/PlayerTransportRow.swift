@@ -4,7 +4,8 @@ import SwiftUI
 struct PlayerTransportRow: View {
     let model: PlayerModel
 
-    /// 跳转按钮的步长；进度条的 VoiceOver 调节也用它。
+    /// 跳转按钮的步长；进度条的 VoiceOver 调节也用它。按钮图标按它取 `gobackward.N`，
+    /// SF Symbols 只有 5、10、15、30、45、60、75、90 这几档。
     static let skipSeconds = 10
 
     @State private var backTaps = 0
@@ -15,12 +16,12 @@ struct PlayerTransportRow: View {
             HStack(spacing: 40) {
                 // 和 Safari 播放器一样不弹秒数浮层，只让箭头转一圈。
                 Button(action: skipBack) {
-                    Image(systemName: "gobackward.10")
+                    Image(systemName: "gobackward.\(Self.skipSeconds)")
                         .symbolEffect(.rotate.counterClockwise.byLayer, value: backTaps)
                         .frame(minWidth: 36, minHeight: 36)
                 }
                 .disabled(!model.acceptsSkip(.backward))
-                .accessibilityLabel("Skip Back 10 Seconds")
+                .accessibilityLabel(Text("Skip Back \(Self.skipSeconds) Seconds"))
                 Button(action: model.togglePlayPause) {
                     if model.phase == .ended {
                         Label("Replay", systemImage: "arrow.counterclockwise").font(.body).frame(minHeight: 36)
@@ -36,12 +37,12 @@ struct PlayerTransportRow: View {
                 .accessibilityLabel(
                     model.phase == .ended ? Text("Replay") : (model.isPlaying ? Text("Pause") : Text("Play")))
                 Button(action: skipForward) {
-                    Image(systemName: "goforward.10")
+                    Image(systemName: "goforward.\(Self.skipSeconds)")
                         .symbolEffect(.rotate.clockwise.byLayer, value: forwardTaps)
                         .frame(minWidth: 36, minHeight: 36)
                 }
                 .disabled(!model.acceptsSkip(.forward))
-                .accessibilityLabel("Skip Forward 10 Seconds")
+                .accessibilityLabel(Text("Skip Forward \(Self.skipSeconds) Seconds"))
             }
             .font(.title3.weight(.medium))
             .buttonStyle(.glass)
