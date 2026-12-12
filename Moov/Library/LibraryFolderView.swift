@@ -81,7 +81,16 @@ struct LibraryFolderView: View {
                         HStack {
                             Text("All Videos")
                             Spacer()
-                            Text(sort.title)
+                            Menu {
+                                sortPicker
+                            } label: {
+                                HStack(spacing: 4) {
+                                    Text(sort.title)
+                                    Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                                }
+                            }
+                            .accessibilityLabel("Sort By")
+                            .accessibilityValue(Text(sort.title))
                         }
                     }
                 }
@@ -193,6 +202,14 @@ struct LibraryFolderView: View {
     }
 
     /// 目录读出来是空的，也没有「继续观看」时，显示引导页。
+    private var sortPicker: some View {
+        Picker("Sort By", selection: $sort) {
+            ForEach(LibrarySort.allCases) { option in
+                Text(option.title).tag(option)
+            }
+        }
+    }
+
     private var showsEmptyState: Bool {
         !isSearching && model.loadError == nil && model.listing?.isEmpty == true && model.continueWatching == nil
     }
@@ -236,12 +253,8 @@ struct LibraryFolderView: View {
                         Button("Import", systemImage: "square.and.arrow.down") { isImporting = true }
                     }
                     Section {
-                        Picker("Sort By", selection: $sort) {
-                            ForEach(LibrarySort.allCases) { option in
-                                Text(option.title).tag(option)
-                            }
-                        }
-                        .pickerStyle(.menu)
+                        sortPicker
+                            .pickerStyle(.menu)
                     }
                     Section {
                         Button("Settings", systemImage: "gearshape") { path.append(.settings) }
