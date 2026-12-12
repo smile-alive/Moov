@@ -31,6 +31,13 @@ enum PlayerSettings {
         static let hardwareDecoding = true
     }
 
+    /// 设置页可选的双击跳转秒数，必须包含 `Default.doubleTapSkipSeconds`。
+    static let doubleTapSkipOptions = [5, 10, 15]
+
+    /// 字号滑块的范围和步长，`SubtitleStyleSummary.Size` 按步长判断是否还在默认档。
+    static let subtitleFontScaleRange = 0.5...2.0
+    static let subtitleFontScaleStep = 0.1
+
     /// 启动时调用一次，这样直接读 `UserDefaults` 也能拿到默认值。
     static func registerDefaults(in defaults: UserDefaults = .standard) {
         defaults.register(defaults: [

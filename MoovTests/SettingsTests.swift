@@ -59,6 +59,11 @@ struct SettingsTests {
         #expect(LanguageOption.name(for: "ja", locale: Locale(identifier: "en")) == "Japanese")
     }
 
+    @Test func defaultsFallInsideTheirChoices() {
+        #expect(PlayerSettings.doubleTapSkipOptions.contains(PlayerSettings.Default.doubleTapSkipSeconds))
+        #expect(PlayerSettings.subtitleFontScaleRange.contains(PlayerSettings.Default.subtitleFontScale))
+    }
+
     @Test func subtitleSizeBuckets() {
         #expect(SubtitleStyleSummary.Size(fontScale: 0.5) == .small)
         #expect(SubtitleStyleSummary.Size(fontScale: 0.9) == .small)

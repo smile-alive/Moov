@@ -47,7 +47,7 @@ struct SettingsView: View {
     private var playbackSection: some View {
         Section {
             Picker("Double-Tap Skip", selection: $skipSeconds) {
-                ForEach([5, 10, 15], id: \.self) { seconds in
+                ForEach(PlayerSettings.doubleTapSkipOptions, id: \.self) { seconds in
                     Text("\(seconds) seconds").tag(seconds)
                 }
             }

@@ -13,11 +13,14 @@ struct SubtitleStyleControls: View {
         Toggle("Use System Style", isOn: $usesSystemStyle)
         Group {
             LabeledContent("Font Size") {
-                Slider(value: $fontScale, in: 0.5...2, step: 0.1)
-                    .accessibilityLabel("Font Size")
-                    // 默认会按范围百分比朗读（1.0 读成 33%），改读倍数。
-                    .accessibilityValue(
-                        Text(verbatim: fontScale.formatted(.number.precision(.fractionLength(1))) + "×"))
+                Slider(
+                    value: $fontScale, in: PlayerSettings.subtitleFontScaleRange,
+                    step: PlayerSettings.subtitleFontScaleStep
+                )
+                .accessibilityLabel("Font Size")
+                // 默认会按范围百分比朗读（1.0 读成 33%），改读倍数。
+                .accessibilityValue(
+                    Text(verbatim: fontScale.formatted(.number.precision(.fractionLength(1))) + "×"))
             }
             Toggle("Outline", isOn: $outline)
         }
