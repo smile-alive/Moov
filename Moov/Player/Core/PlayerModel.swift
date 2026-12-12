@@ -88,10 +88,6 @@ final class PlayerModel {
     @ObservationIgnored private var didSeekWhileScrubbing = false
     @ObservationIgnored private var pinchStartScale: CGFloat?
     @ObservationIgnored private var pinchSnap = PinchSnap(startingIn: .fit)
-    /// 首次加载时按宽高比定下，两指双击复位回到它。
-    @ObservationIgnored private var defaultPictureMode: PictureMode = .fit
-    /// 默认填充只在横屏应用，竖屏时（含播放中转回竖屏）挂起等下一次横屏，因为竖屏里铺满宽银幕要放大约 5 倍。
-    @ObservationIgnored private var defaultFillPending = false
     @ObservationIgnored private var leafSessionActive = false
     /// 最近一次精确 seek 的目标，直到引擎报告它结束；在那之前的时钟 tick 带的还是旧位置
     /// （时钟要等 seek 的头几个 await 过后才切成乐观值）。
@@ -219,14 +215,16 @@ final class PlayerModel {
         }
     }
 
-    /// `accumulatedTotal` 只用于 HUD 显示；每次调用都从 `currentTime` 起步进 `seconds`，
+    /// `accumulatedTotal` 只用于 HUD 显示，传 nil 不弹浮层；每次调用都从 `currentTime` 起步进 `seconds`，
     /// 上一次 skip 的 seek 还在进行时，`currentTime` 已经是它的目标位置。
-    func skip(_ direction: SkipDirection, seconds: Int, accumulatedTotal: Int) {
+    func skip(_ direction: SkipDirection, seconds: Int, accumulatedTotal: Int?) {
         guard acceptsSkip(direction) else { return }
         restartAutoHideIfVisible()
         let delta = Double(direction == .forward ? seconds : -seconds)
         commitSeek(to: PlaybackPolicy.skipTarget(from: currentTime, by: delta, duration: duration))
-        showHUD(.skip(direction: direction, totalSeconds: accumulatedTotal), clearAfter: Self.skipHUDDelay)
+        if let accumulatedTotal {
+            showHUD(.skip(direction: direction, totalSeconds: accumulatedTotal), clearAfter: Self.skipHUDDelay)
+        }
     }
 
     func selectAudioTrack(id: Int) {
@@ -336,7 +334,6 @@ final class PlayerModel {
         }
         let start = pinchStartScale ?? zoomScale
         pinchStartScale = start
-        defaultFillPending = false
         zoomScale = ZoomPolicy.clamped(start * scale, fillScale: fill)
         // 按松手后会吸附到的模式显示，捏进吸附范围就能看到「适应」或「填充」；松手后再淡出。
         let mode = pictureMode(of: ZoomPolicy.snapped(zoomScale, fillScale: fill), in: containerSize)
@@ -355,24 +352,20 @@ final class PlayerModel {
     /// 画中画启动前调用，画中画要求画面保持 fit。
     func resetZoom() {
         pinchStartScale = nil
-        defaultFillPending = false
         zoomScale = 1
     }
 
-    /// 两指双击时回到首次加载时按宽高比定下的默认模式。
+    /// 两指双击时回到默认的 fit。
     func restoreDefaultPictureMode() {
         guard !isLocked, !pictureInPicture.isActive else { return }
         pinchStartScale = nil
         zoomScale = 1
-        defaultFillPending = defaultPictureMode == .fill
-        applyPendingDefaultFill()
         showZoomHUD()
     }
 
     func setPictureMode(_ mode: PictureMode) {
         // 画中画按画面确定窗口大小，运行期间画面必须保持 fit。
         guard !pictureInPicture.isActive else { return }
-        defaultFillPending = false
         switch mode {
         case .fit: zoomScale = 1
         case .fill: zoomScale = fillScale(in: containerSize)
@@ -382,21 +375,10 @@ final class PlayerModel {
     }
 
     /// 旋转后让 "fill" 继续铺满；fit 和自由缩放比例保持不变。
-    /// 默认填充的片子转到竖屏时回到 fit，转回横屏再铺满，不区分 fill 是默认套用的还是用户选的。
     func containerResized(from old: CGSize, to new: CGSize) {
         containerSize = new
-        if defaultFillPending {
-            applyPendingDefaultFill()
-            return
-        }
         guard old != new, pictureMode(of: zoomScale, in: old) == .fill, pinchStartScale == nil else { return }
-        if defaultPictureMode == .fill {
-            zoomScale = 1
-            defaultFillPending = true
-            applyPendingDefaultFill()
-        } else {
-            zoomScale = fillScale(in: new)
-        }
+        zoomScale = fillScale(in: new)
     }
 
     // MARK: 界面控件
@@ -507,10 +489,7 @@ final class PlayerModel {
             phase = .ready
             if let pendingTarget { seekExactly(to: pendingTarget) }
             scheduleAutoHide()
-            // 重播、重试也走这里；默认模式只在首次拿到宽高比时定一次，不覆盖用户之后的选择。
-            let isFirstDescription = videoAspect == nil
             readVideoDescription()
-            if isFirstDescription, videoAspect != nil { adoptDefaultPictureMode() }
             if let record { subtitles.sessionDidLoad(file: file, record: record, store: store) }
             pictureInPicture.sessionDidLoad()
             leafSessionActive = true
@@ -545,20 +524,6 @@ final class PlayerModel {
             frameRate: engine.sourceVideoFrameRate,
             bitrate: engine.sourceVideoBitrate
         )
-    }
-
-    private func adoptDefaultPictureMode() {
-        defaultPictureMode = ZoomPolicy.defaultsToFill(videoAspect: videoAspect) ? .fill : .fit
-        defaultFillPending = defaultPictureMode == .fill
-        applyPendingDefaultFill()
-    }
-
-    private func applyPendingDefaultFill() {
-        guard defaultFillPending, pinchStartScale == nil, !pictureInPicture.isActive,
-            let scale = ZoomPolicy.defaultFillScale(videoAspect: videoAspect, container: containerSize)
-        else { return }
-        defaultFillPending = false
-        zoomScale = scale
     }
 
     /// 同一次失败既会让 `load` 抛错，又会让 `$state` 发布 `.error`，只报告并记录一次。

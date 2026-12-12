@@ -31,7 +31,7 @@ struct SubtitleOverlay: View {
 
     /// 横滑 seek 时 HUD 在安全区底边画进度条（见 PlayerHUDLayer.bottomProgress）。
     private var bottomProgressShown: Bool {
-        if case .seek = model.hud, !model.controlsVisible { return true }
+        if case .seek = model.hud, model.isScrubbing, !model.controlsVisible { return true }
         return false
     }
 

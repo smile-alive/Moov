@@ -5,6 +5,9 @@ import SwiftUI
 struct PlayerTopBar: View {
     let model: PlayerModel
     let onClose: () -> Void
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    private var isLandscape: Bool { verticalSizeClass == .compact }
 
     var body: some View {
         HStack {
@@ -28,16 +31,28 @@ struct PlayerTopBar: View {
             }
             Spacer()
             GlassEffectContainer {
-                Button(action: model.lock) {
-                    Image(systemName: "lock.open.fill").frame(minWidth: 30, minHeight: 30)
+                HStack {
+                    Button(action: toggleOrientation) {
+                        Image(systemName: isLandscape ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate")
+                            .frame(minWidth: 30, minHeight: 30)
+                    }
+                    .accessibilityLabel(isLandscape ? Text("Rotate to Portrait") : Text("Rotate to Landscape"))
+                    Button(action: model.lock) {
+                        Image(systemName: "lock.open.fill").frame(minWidth: 30, minHeight: 30)
+                    }
+                    .accessibilityLabel("Lock Screen")
+                    .sensoryFeedback(.impact(weight: .light), trigger: model.isLocked) { _, locked in locked }
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
-                .accessibilityLabel("Lock Screen")
-                .sensoryFeedback(.impact(weight: .light), trigger: model.isLocked) { _, locked in locked }
             }
         }
         .font(.title3.weight(.medium))
+    }
+
+    private func toggleOrientation() {
+        model.controlsInteracted()
+        PlayerOrientation.rotate(toLandscape: !isLandscape)
     }
 
     private func togglePictureInPicture() {

@@ -14,10 +14,33 @@ import UIKit
     /// 每次换方向目标都递增，避免旧请求的重试覆盖新请求。
     private static var generation = 0
 
-    /// `aspect` 是显示宽 / 高；大于 1 请求横屏，否则竖屏。
-    static func request(forAspect aspect: CGFloat) {
+    /// 只请求不收窄允许的方向，UIKit 会马上转回手机的方向；所以先收窄，等手机真的转到目标方向再恢复跟随。
+    static func rotate(toLandscape: Bool) {
+        guard let scene = activeScene() else { return }
+        let target: UIInterfaceOrientationMask = toLandscape ? .landscape : .portrait
+        setSupported(target, in: scene)
         generation += 1
-        apply(aspect > 1 ? .landscape : .portrait, generation: generation, retriesLeft: 5)
+        apply(target, generation: generation, retriesLeft: 5)
+        if let deviceObserver { NotificationCenter.default.removeObserver(deviceObserver) }
+        deviceObserver = NotificationCenter.default.addObserver(
+            forName: UIDevice.orientationDidChangeNotification, object: nil, queue: .main
+        ) { _ in
+            MainActor.assumeIsolated { deviceTurned(toward: target) }
+        }
+    }
+
+    private static var deviceObserver: (any NSObjectProtocol)?
+
+    /// 允许的方向已被锁定、解锁或离开播放页改掉时，只停止监听。
+    private static func deviceTurned(toward target: UIInterfaceOrientationMask) {
+        if supportedOrientations == target {
+            guard let device = mask(forDevice: UIDevice.current.orientation), target.contains(device) else {
+                return
+            }
+            unlock()
+        }
+        if let deviceObserver { NotificationCenter.default.removeObserver(deviceObserver) }
+        deviceObserver = nil
     }
 
     /// 锁定后允许的方向收成界面当前方向，转动手机不再旋转；还在重试的方向请求作废。
@@ -45,7 +68,7 @@ import UIKit
         apply(mask(forInterface: orientation), generation: generation, retriesLeft: 5)
     }
 
-    /// 离开播放页时解除锁定，再转到手机的物理方向。进入时可能按视频强制转过，手机却一直竖着拿。
+    /// 离开播放页时解除锁定，再转到手机的物理方向。播放时可能用切换按钮转过，手机却一直竖着拿。
     static func followDevice() {
         unlock()
         generation += 1

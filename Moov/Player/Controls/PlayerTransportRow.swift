@@ -7,11 +7,17 @@ struct PlayerTransportRow: View {
     /// 跳转按钮的步长；进度条的 VoiceOver 调节也用它。
     static let skipSeconds = 10
 
+    @State private var backTaps = 0
+    @State private var forwardTaps = 0
+
     var body: some View {
         GlassEffectContainer(spacing: 40) {
             HStack(spacing: 40) {
+                // 和 Safari 播放器一样不弹秒数浮层，只让箭头转一圈。
                 Button(action: skipBack) {
-                    Image(systemName: "gobackward.10").frame(minWidth: 36, minHeight: 36)
+                    Image(systemName: "gobackward.10")
+                        .symbolEffect(.rotate.counterClockwise.byLayer, value: backTaps)
+                        .frame(minWidth: 36, minHeight: 36)
                 }
                 .disabled(!model.acceptsSkip(.backward))
                 .accessibilityLabel("Skip Back 10 Seconds")
@@ -30,7 +36,9 @@ struct PlayerTransportRow: View {
                 .accessibilityLabel(
                     model.phase == .ended ? Text("Replay") : (model.isPlaying ? Text("Pause") : Text("Play")))
                 Button(action: skipForward) {
-                    Image(systemName: "goforward.10").frame(minWidth: 36, minHeight: 36)
+                    Image(systemName: "goforward.10")
+                        .symbolEffect(.rotate.clockwise.byLayer, value: forwardTaps)
+                        .frame(minWidth: 36, minHeight: 36)
                 }
                 .disabled(!model.acceptsSkip(.forward))
                 .accessibilityLabel("Skip Forward 10 Seconds")
@@ -42,10 +50,12 @@ struct PlayerTransportRow: View {
     }
 
     private func skipBack() {
-        model.skip(.backward, seconds: Self.skipSeconds, accumulatedTotal: Self.skipSeconds)
+        backTaps += 1
+        model.skip(.backward, seconds: Self.skipSeconds, accumulatedTotal: nil)
     }
 
     private func skipForward() {
-        model.skip(.forward, seconds: Self.skipSeconds, accumulatedTotal: Self.skipSeconds)
+        forwardTaps += 1
+        model.skip(.forward, seconds: Self.skipSeconds, accumulatedTotal: nil)
     }
 }

@@ -253,8 +253,10 @@ struct PlayerGestureOverlay: UIViewRepresentable {
         private func updatePan(_ mode: PanMode, translation: CGPoint) {
             let size = view.bounds.size
             let dx = translation.x - panLock.origin.x
-            // 向上拖是调高；拖满整个 view 高度覆盖 0...1 全范围。
-            let dy = size.height > 0 ? Double((translation.y - panLock.origin.y) / size.height) : 0
+            // 向上拖是调高。按整屏高度算的话竖屏要拖约 870pt 才走完 0...1，一次拖不完；
+            // 改按短边的 60% 算，横竖屏手感一致，一次拖动能从头拉到尾。
+            let levelSpan = min(size.width, size.height) * 0.6
+            let dy = levelSpan > 0 ? Double((translation.y - panLock.origin.y) / levelSpan) : 0
             switch mode {
             case .ignored:
                 break

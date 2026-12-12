@@ -785,6 +785,18 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重试" } }
       }
     },
+    "Rotate to Landscape" : {
+      "comment" : "VoiceOver label of the player button that turns the screen to landscape.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "转为横屏" } }
+      }
+    },
+    "Rotate to Portrait" : {
+      "comment" : "VoiceOver label of the player button that turns the screen to portrait.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "转为竖屏" } }
+      }
+    },
     "Sample Rate" : {
       "comment" : "Media info row label for the audio sample rate.",
       "localizations" : {
