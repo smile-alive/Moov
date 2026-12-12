@@ -71,13 +71,11 @@ struct LibraryEmptyState: View {
             RoundedRectangle(cornerRadius: artworkSide * 0.225, style: .continuous)
                 .fill(
                     LinearGradient(
-                        colors: [Color(red: 0.49, green: 0.72, blue: 1), Color(red: 0.29, green: 0.53, blue: 0.91)],
+                        colors: [Color("IconGradientTop"), Color("IconGradientBottom")],
                         startPoint: .top, endPoint: .bottom)
                 )
                 .overlay {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: artworkSide * 0.42))
-                        .foregroundStyle(.white.opacity(0.9))
+                    PlayGlyphShape().fill(.white.opacity(0.9))
                 }
                 .frame(width: artworkSide, height: artworkSide)
                 .shadow(color: .black.opacity(0.15), radius: 12, y: 6)

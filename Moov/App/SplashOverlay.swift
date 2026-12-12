@@ -17,7 +17,7 @@ struct SplashOverlay: View {
                     Rectangle()
                         .overlay {
                             PlayGlyphShape()
-                                .frame(width: PlayGlyphShape.canvas, height: PlayGlyphShape.canvas)
+                                .frame(width: PlayGlyphShape.launchCanvas, height: PlayGlyphShape.launchCanvas)
                                 .scaleEffect(scale)
                                 .blendMode(.destinationOut)
                         }
@@ -51,29 +51,5 @@ struct SplashOverlay: View {
         withAnimation(.easeOut(duration: 0.15)) { overlayOpacity = 0 }
         try? await Task.sleep(for: .seconds(0.15))
         onFinish()
-    }
-}
-
-/// design/app-icon/simple/play.svg 的同一个圆角三角形，画布 1024 缩放到启动图的 240 pt。
-private struct PlayGlyphShape: Shape {
-    static let canvas: CGFloat = 240
-
-    func path(in rect: CGRect) -> Path {
-        let unit = rect.width / 1024
-        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            CGPoint(x: rect.minX + x * unit, y: rect.minY + y * unit)
-        }
-        // 三条直边延长后的交点；SVG 里每个角是半径 66 的圆弧，和这三条边相切。
-        let top = point(352.5, 267.6)
-        let tip = point(775.9, 512)
-        let bottom = point(352.5, 756.4)
-        let radius = 66 * unit
-        var path = Path()
-        path.move(to: point(352.5, 512))
-        path.addArc(tangent1End: top, tangent2End: tip, radius: radius)
-        path.addArc(tangent1End: tip, tangent2End: bottom, radius: radius)
-        path.addArc(tangent1End: bottom, tangent2End: top, radius: radius)
-        path.closeSubpath()
-        return path
     }
 }
