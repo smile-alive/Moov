@@ -228,7 +228,7 @@ App 共三个页面：片库、播放页、设置。字幕面板和音轨面板�
 | `Other.srt` | 否 |
 | `Movie.2024.Part2.srt`（同目录有 `Movie.2024.Part2.mkv`） | 否，归 `Movie.2024.Part2.mkv` |
 
-- 支持格式：`.srt` `.ass` `.ssa` `.vtt` `.sup`。
+- 支持格式：`.srt` `.ass` `.ssa` `.vtt` `.sup`。以代码里的 `SubtitleMatcher.extensions` 为准，这里和两份 README 的列表由 `DocumentedFormatsTests` 核对。
 - 文本字幕的编码：UTF-8、UTF-16 和单字节 Windows 代码页由内核直接读取；GB18030（含 GBK）、Big5、Shift-JIS、EUC-KR 由 App 在加载时转成 UTF-8 临时副本再交给内核（`SubtitleTranscoder`），视频旁的原文件不改。
 - 内嵌字幕轨与外挂字幕同时出现在字幕列表中。
 - 多条字幕时，按设置中的「首选字幕语言」自动选中（`LoadOptions.preferredSubtitleLanguages`），无匹配时选第一条外挂字幕，再无则选第一条内嵌轨道。
