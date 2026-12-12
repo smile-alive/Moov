@@ -5,9 +5,11 @@ enum SubtitleStyleSummary {
     enum Size: Equatable {
         case small, medium, large
 
-        /// 滑块步长 0.1，默认 1.0 视为「中」。
+        /// 和默认字号相差不到半个滑块步长的视为「中」，滑块存下的浮点误差不会被归错档。
         init(fontScale: Double) {
-            self = fontScale < 0.95 ? .small : fontScale > 1.05 ? .large : .medium
+            let center = PlayerSettings.Default.subtitleFontScale
+            let tolerance = PlayerSettings.subtitleFontScaleStep / 2
+            self = fontScale < center - tolerance ? .small : fontScale > center + tolerance ? .large : .medium
         }
 
         var title: LocalizedStringResource {
