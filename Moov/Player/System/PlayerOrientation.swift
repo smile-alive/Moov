@@ -21,7 +21,7 @@ import UIKit
         setSupported(target, in: scene)
         generation += 1
         apply(target, generation: generation, retriesLeft: 5)
-        if let deviceObserver { NotificationCenter.default.removeObserver(deviceObserver) }
+        stopWatchingDevice()
         deviceObserver = NotificationCenter.default.addObserver(
             forName: UIDevice.orientationDidChangeNotification, object: nil, queue: .main
         ) { _ in
@@ -39,12 +39,19 @@ import UIKit
             }
             unlock()
         }
+        stopWatchingDevice()
+    }
+
+    /// 锁定和离开播放页后，旋转按钮留下的等待不再有效。锁定的方向可能恰好等于旋转目标，
+    /// 不停掉的话手机转到那个方向时会被当成旋转完成而解锁，界面却还显示已锁定。
+    private static func stopWatchingDevice() {
         if let deviceObserver { NotificationCenter.default.removeObserver(deviceObserver) }
         deviceObserver = nil
     }
 
     /// 锁定后允许的方向收成界面当前方向，转动手机不再旋转；还在重试的方向请求作废。
     static func lockToCurrent() {
+        stopWatchingDevice()
         generation += 1
         guard let scene = activeScene() else { return }
         setSupported(mask(forInterface: scene.effectiveGeometry.interfaceOrientation), in: scene)
@@ -70,6 +77,7 @@ import UIKit
 
     /// 离开播放页时解除锁定，再转到手机的物理方向。播放时可能用切换按钮转过，手机却一直竖着拿。
     static func followDevice() {
+        stopWatchingDevice()
         unlock()
         generation += 1
         guard let mask = mask(forDevice: UIDevice.current.orientation) else { return }
