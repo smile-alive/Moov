@@ -10,6 +10,8 @@ struct DeletionRequest {
     /// 发起删除的那一行；多选工具栏发起时为 nil。确认框挂在对应的视图上，见 `deletionConfirmation`。
     var anchor: URL? = nil
 
+    var counts: LibraryFiles.Counts { (videos, subtitles, folders) }
+
     func title(locale: Locale = .current) -> String {
         guard folders == 0 else { return String(localized: "Delete \(items.count) items?", in: locale) }
         return subtitles == 0

@@ -153,11 +153,7 @@ struct MoveSheet: View {
                 try LibraryFiles.ensureNotPlaying(items, playing: playing)
                 return try LibraryFiles.move(items, to: destination, onConflict: policy)
             }
-            for move in moves {
-                store.moved(from: move.from, to: move.to) {
-                    SubtitleTrackKey.afterMove($0, from: move.from, to: move.to)
-                }
-            }
+            store.moved(moves) { SubtitleTrackKey.afterMove($0, from: $1.from, to: $1.to) }
             onMoved()
             dismiss()
         } catch LibraryError.conflict {

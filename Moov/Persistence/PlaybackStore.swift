@@ -2,10 +2,8 @@ import Foundation
 import OSLog
 import SwiftData
 
-/// 在主 actor 上访问播放记录。由 `MoovApp` 创建一次，再显式向下传递。
 @MainActor final class PlaybackStore {
     private let container: ModelContainer
-    /// 记录 key 的相对起点，测试传临时目录。
     private let documents: URL
     private let log = Logger(subsystem: "dev.moov.app", category: "PlaybackStore")
 
@@ -14,8 +12,6 @@ import SwiftData
         self.documents = documents
     }
 
-    /// 返回或插入视频的播放记录，供播放页使用。片库列表只读值快照，应调用 `snapshots()`。
-    /// 同一路径上的文件大小变化时，说明已换成另一个文件，清空旧进度和字幕选择并按新文件对待。
     func record(for file: VideoFile) -> PlaybackRecord {
         let size = Self.fileSize(at: file.url)
         if let existing = existingRecord(for: file) {
@@ -41,14 +37,10 @@ import SwiftData
         return fetch(descriptor).first
     }
 
-    /// 全部记录，最近更新的在前。
     func allRecords() -> [PlaybackRecord] {
         fetch(FetchDescriptor(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]))
     }
 
-    /// 返回「继续观看」的视频和进度，规则见 PRD 4.2，即最近更新、打开会从断点续播且文件仍在的记录。
-    /// 和播放器共用 `ResumePolicy`，点进去会从头播放的记录不列出，包括看得太少、快看完或时长未知的情况。
-    /// 同一路径已换成另一个文件的记录跳过。
     func continueWatchingSnapshot() -> (file: VideoFile, snapshot: PlaybackSnapshot)? {
         for record in allRecords()
         where ResumePolicy.startPosition(saved: record.position, duration: record.duration) > 0 {
@@ -62,7 +54,6 @@ import SwiftData
         return nil
     }
 
-    /// 成功加载过的记录的值快照，key 是 `relativePath`。同一路径已换成另一个文件的记录不给出。
     /// 播放器打开时就插入记录，duration 要等加载成功后保存进度才写入，所以打不开或加载中就退出的视频不会算作「最近播放」。
     /// shortcut: 每条存了大小的记录在主线程 stat 一次，几百条以内无感；记录上千条卡顿时改成由调用方传入已知的文件大小。
     func snapshots() -> [String: PlaybackSnapshot] {
@@ -79,30 +70,42 @@ import SwiftData
         return result
     }
 
-    /// 视频或文件夹在 App 内被移动或改名后调用，`from` 是移动前的位置。文件夹下的记录按路径前缀一起改。
-    /// 路径正好是 `from` 的那条记录，字幕 key 换成 `renamedSubtitleKey` 算出的值。
-    /// 视频改名时外挂字幕跟着改名，改名规则由调用方给出，存储层不知道字幕怎么命名。
     func moved(from: URL, to: URL, renamedSubtitleKey: (String) -> String) {
-        let old = Self.relativePath(for: from, documents: documents)
-        let new = Self.relativePath(for: to, documents: documents)
-        guard old != new else { return }
+        moved([FileMove(from: from, to: to)]) { key, _ in renamedSubtitleKey(key) }
+    }
+
+    /// 一批移动只读一次全表。移动和改名从不覆盖已有文件，所以目标路径下的记录都是外部删掉的文件留下的，
+    /// 先删掉，否则从没播过的视频移过去会接上别人的进度。
+    func moved(_ moves: [FileMove], renamedSubtitleKey: (String, FileMove) -> String) {
+        let paths = moves.map {
+            (
+                move: $0, old: Self.relativePath(for: $0.from, documents: documents),
+                new: Self.relativePath(for: $0.to, documents: documents)
+            )
+        }
+        .filter { $0.old != $0.new }
+        guard !paths.isEmpty else { return }
         let records = allRecords()
         let renames = records.compactMap { record in
-            Self.replacingPrefix(old, with: new, in: record.relativePath).map { (record: record, path: $0) }
+            paths.lazy.compactMap { entry in
+                Self.replacingPrefix(entry.old, with: entry.new, in: record.relativePath)
+                    .map { (record: record, path: $0, entry: entry) }
+            }.first
         }
-        guard !renames.isEmpty else { return }
 
         // relativePath 是 unique，先把目标路径上的旧记录删掉并保存，再改 key，免得同一次保存里撞上约束。
-        let targets = Set(renames.map(\.path))
         let moving = Set(renames.map(\.record.relativePath))
-        for record in records where targets.contains(record.relativePath) && !moving.contains(record.relativePath) {
+        for record in records
+        where !moving.contains(record.relativePath)
+            && paths.contains(where: { Self.isAtOrUnder($0.new, record.relativePath) })
+        {
             container.mainContext.delete(record)
         }
         save()
 
-        for (record, path) in renames {
-            if record.relativePath == old, let key = record.subtitleKey {
-                let renamed = renamedSubtitleKey(key)
+        for (record, path, entry) in renames {
+            if record.relativePath == entry.old, let key = record.subtitleKey {
+                let renamed = renamedSubtitleKey(key, entry.move)
                 if renamed != key { record.subtitleKey = renamed }
             }
             record.relativePath = path
@@ -110,13 +113,18 @@ import SwiftData
         save()
     }
 
-    /// 视频或文件夹在 App 内被删除后调用。文件夹下的记录按路径前缀一起删。
-    func removed(_ url: URL) {
-        let path = Self.relativePath(for: url, documents: documents)
-        for record in allRecords() where record.relativePath == path || record.relativePath.hasPrefix(path + "/") {
+    /// 一批删除只读一次全表。
+    func removed(_ urls: [URL]) {
+        let paths = urls.map { Self.relativePath(for: $0, documents: documents) }
+        guard !paths.isEmpty else { return }
+        for record in allRecords() where paths.contains(where: { Self.isAtOrUnder($0, record.relativePath) }) {
             container.mainContext.delete(record)
         }
         save()
+    }
+
+    private static func isAtOrUnder(_ path: String, _ candidate: String) -> Bool {
+        candidate == path || candidate.hasPrefix(path + "/")
     }
 
     func save() {
@@ -129,7 +137,6 @@ import SwiftData
         }
     }
 
-    /// 计算记录的 key。文件在 `documents` 之下时返回相对路径，否则返回完整路径。
     /// 只解析父目录的 symlink，这样 `/private/var` 和 `/var` 得到同一个 key。
     /// 不存在的路径解析结果可能不同，只解析父目录也能保证文件移走或删掉后旧 URL 算出的 key 不变。
     nonisolated static func relativePath(for url: URL, documents: URL = .documentsDirectory) -> String {
@@ -141,18 +148,16 @@ import SwiftData
         return path.hasPrefix(root) ? String(path.dropFirst(root.count)) : path
     }
 
-    /// `relativePath(for:)` 的反向转换。完整路径原样使用，相对路径接在 `documents` 后。
     nonisolated static func url(forRelativePath path: String, documents: URL = .documentsDirectory) -> URL {
         path.hasPrefix("/") ? URL(filePath: path) : documents.appending(path: path)
     }
 
-    /// 判断记录和磁盘上的文件是不是同一个。加字段前的旧记录没存大小，或者现在读不到大小时，照常沿用。
     nonisolated static func isSameFile(recordedSize: Int64?, currentSize: Int64?) -> Bool {
         guard let recordedSize, let currentSize else { return true }
         return recordedSize == currentSize
     }
 
-    /// 直接读磁盘，不用 URL 上可能缓存着的 resource value。文件不在或读不到时返回 nil。
+    /// 直接读磁盘，不用 URL 上可能缓存着的 resource value。
     nonisolated static func fileSize(at url: URL) -> Int64? {
         let attributes = try? FileManager.default.attributesOfItem(atPath: url.path(percentEncoded: false))
         return (attributes?[.size] as? NSNumber)?.int64Value
@@ -162,7 +167,6 @@ import SwiftData
         PlaybackSnapshot(position: record.position, duration: record.duration, updatedAt: record.updatedAt)
     }
 
-    /// `path` 等于 `prefix` 或在它下面时，把开头换成 `replacement`；否则返回 nil。
     private nonisolated static func replacingPrefix(
         _ prefix: String, with replacement: String, in path: String
     ) -> String? {
