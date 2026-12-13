@@ -317,6 +317,29 @@ final class LibraryFilesTests {
         #expect(try names().isEmpty)
     }
 
+    @Test func folderWithASubtitleExtensionIsNotPartOfTheVideosGroup() throws {
+        try touch("Movie.mkv", "Movie.srt/Family.mp4", "Movie.zh.srt")
+
+        #expect(try LibraryFiles.subtitles(for: url("Movie.mkv")) == [url("Movie.zh.srt")])
+        let counts = try LibraryFiles.counts(for: [url("Movie.mkv")])
+        #expect(counts.videos == 1 && counts.subtitles == 1 && counts.folders == 0)
+        _ = try LibraryFiles.delete([url("Movie.mkv")])
+        #expect(try names() == ["Movie.srt"])
+        #expect(try names("Movie.srt") == ["Family.mp4"])
+    }
+
+    @Test func deleteRefusesWhenTheGroupChangedAfterConfirmation() throws {
+        try touch("Movie.mkv")
+        let confirmed = try LibraryFiles.counts(for: [url("Movie.mkv")])
+        try touch("Movie.srt")
+
+        #expect(throws: LibraryError.changedSinceConfirmation) {
+            try LibraryFiles.delete([self.url("Movie.mkv")], confirmed: confirmed)
+        }
+        #expect(try names() == ["Movie.mkv", "Movie.srt"])
+        #expect(try LibraryFiles.delete([url("Movie.mkv")], confirmed: (1, 1, 0)) == [url("Movie.mkv")])
+    }
+
     /// 中途失败时前面已删的不恢复，错误照样抛给调用方，由调用方按磁盘现状清理记录。
     @Test func deleteStopsAtTheFirstFailure() throws {
         try touch("A.mkv", "A.srt", "C.mkv")
@@ -472,6 +495,23 @@ final class LibraryFilesTests {
         #expect(try names("Library") == ["Old.mkv"])
         #expect(try names("Staging/Now").isEmpty)
         #expect(try names("Source") == ["A.mkv", "B.mkv"])
+    }
+
+    /// 拷完（进度到 1）才取消时，移进片库的阶段也要撤回整批。
+    @Test func importCancelledAfterCopyingLeavesNothingBehind() async throws {
+        try touch("Source/A.mkv", "Source/B.mkv", "Library/Old.mkv")
+        let (sources, library, staging) = (
+            [url("Source/A.mkv"), url("Source/B.mkv")], url("Library"), url("Staging/Now")
+        )
+
+        let task = Task {
+            try LibraryFiles.importFiles(sources, into: library, staging: staging) { progress in
+                if progress == 1 { withUnsafeCurrentTask { $0?.cancel() } }
+            }
+        }
+
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(try names("Library") == ["Old.mkv"])
     }
 
     // MARK: 按块拷贝

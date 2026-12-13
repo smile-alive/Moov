@@ -1,7 +1,6 @@
 import Foundation
 
-/// 片库（`Documents`）里文件和文件夹的管理，规则见 PRD 4.3。
-/// 视频和它名下的字幕（PRD 6.1）作为一组改名、移动、删除。任何操作都不覆盖已有文件。
+/// 视频和它名下的字幕作为一组改名、移动、删除；任何操作都不覆盖已有文件。
 enum LibraryFiles {
     /// 系统「用 App 打开」先把文件放进 `Documents/Inbox`，它不是用户的文件夹。
     /// 根目录里这个名字视为已占用，因为用户建出来的 Inbox 会被片库隐藏。
@@ -9,7 +8,6 @@ enum LibraryFiles {
 
     // MARK: 浏览
 
-    /// 目录下的子文件夹和视频，跳过隐藏文件；`documents` 根目录下的 Inbox 不列出。
     static func contents(
         of directory: URL, documents: URL = .documentsDirectory
     ) throws -> (folders: [URL], videos: [VideoFile]) {
@@ -29,18 +27,15 @@ enum LibraryFiles {
         return (folders.sorted(by: ascending), videos.sorted { ascending($0.url, $1.url) })
     }
 
-    /// 目录及其全部子文件夹里的视频（搜索用）。
     static func allVideos(under directory: URL, documents: URL = .documentsDirectory) throws -> [VideoFile] {
         let (folders, videos) = try contents(of: directory, documents: documents)
         return try videos + folders.flatMap { try allVideos(under: $0, documents: documents) }
     }
 
-    /// 文件夹行显示的视频数量，含子文件夹。
     static func videoCount(in folder: URL, documents: URL = .documentsDirectory) throws -> Int {
         try allVideos(under: folder, documents: documents).count
     }
 
-    /// 「移动到」页的目录树，按先序遍历，`root` 自身在最前，深度为 0。
     static func folderTree(
         under root: URL, documents: URL = .documentsDirectory
     ) throws -> [(url: URL, depth: Int)] {
@@ -53,14 +48,12 @@ enum LibraryFiles {
 
     // MARK: 命名
 
-    /// 去掉首尾空白后的名字；为空、含 "/" 或以 "." 开头（会变成隐藏文件）时抛 `LibraryError.invalidName`。
     static func validatedName(_ name: String) throws -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !trimmed.contains("/"), !trimmed.hasPrefix(".") else { throw LibraryError.invalidName }
         return trimmed
     }
 
-    /// 目录里还没被占用的名字：`名称`、`名称 2`、`名称 3`……扩展名不参与加序号。
     static func uniqueName(
         _ stem: String, pathExtension: String = "", in directory: URL, documents: URL = .documentsDirectory
     ) -> String {
@@ -72,7 +65,6 @@ enum LibraryFiles {
 
     // MARK: 操作
 
-    /// 新建文件夹，重名时自动加序号。
     static func createFolder(named name: String, in directory: URL, documents: URL = .documentsDirectory) throws -> URL
     {
         let url = directory.appending(path: uniqueName(try validatedName(name), in: directory, documents: documents))
@@ -84,7 +76,7 @@ enum LibraryFiles {
     /// 里时（`Movie.srt` 被 `Movie.mkv` 和 `Movie.mp4` 共用），它留在原地，不算进来。
     static func subtitles(for video: URL, scope: [URL] = []) throws -> [URL] {
         try subtitles(
-            for: video, among: children(of: video.deletingLastPathComponent()),
+            for: video, among: files(in: video.deletingLastPathComponent()),
             scopePaths: Set(scope.map(canonicalPath)))
     }
 
@@ -154,7 +146,6 @@ enum LibraryFiles {
         return result
     }
 
-    /// 正在播放的视频（`playing`）本身或包含它的文件夹在 `items` 里时抛 `LibraryError.playing`（PRD 4.3）。
     /// 删除、移动、改名前在执行的那一刻调用，因为片库页的确认框可能在外部打开文件、推入播放页之后才被确认。
     static func ensureNotPlaying(_ items: [URL], playing: URL?) throws {
         guard let playing else { return }
@@ -165,22 +156,29 @@ enum LibraryFiles {
         }
     }
 
-    /// 永久删除：视频连同字幕组，文件夹连同全部内容。返回被删除的视频和文件夹。
+    typealias Counts = (videos: Int, subtitles: Int, folders: Int)
+
     /// 中途失败时已删的项无法恢复，也不在返回值里；调用方按磁盘现状清理它们的播放记录。
-    static func delete(_ items: [URL]) throws -> [URL] {
+    /// `confirmed` 是确认框上展示的数量。确认框开着时文件 App 可能改了目录，删除范围和数量对不上时
+    /// 抛 `LibraryError.changedSinceConfirmation`，什么都不删。
+    static func delete(_ items: [URL], confirmed: Counts? = nil) throws -> [URL] {
         // 先把字幕组全部算好再删，因为删掉一个视频会改变剩下字幕的归属。
         let groups = try groups(items)
+        if let confirmed, try counts(of: groups) != confirmed { throw LibraryError.changedSinceConfirmation }
         for group in groups {
             for url in [group.item] + group.subtitles { try FileManager.default.removeItem(at: url) }
         }
         return groups.map(\.item)
     }
 
-    /// 确认框文案用的数量：视频（含所选文件夹内的）、会一起处理的字幕、所选文件夹。
-    /// 文件夹内的字幕不单独计数，删文件夹时 PRD 只要求写明视频数量。
-    static func counts(for items: [URL]) throws -> (videos: Int, subtitles: Int, folders: Int) {
+    /// 文件夹内的字幕不单独计数，删文件夹时只展示视频数量。
+    static func counts(for items: [URL]) throws -> Counts {
+        try counts(of: groups(items))
+    }
+
+    private static func counts(of groups: [(item: URL, subtitles: [URL])]) throws -> Counts {
         var counts = (videos: 0, subtitles: 0, folders: 0)
-        for group in try groups(items) {
+        for group in groups {
             if isDirectory(group.item) {
                 counts.folders += 1
                 counts.videos += try videoCount(in: group.item)
@@ -223,6 +221,7 @@ enum LibraryFiles {
         var placed: [URL] = []
         do {
             for (file, name) in zip(staged, names) {
+                try Task.checkCancellation()
                 let target = directory.appending(path: name)
                 // moveItem 在目标已存在时失败，不会覆盖。
                 try FileManager.default.moveItem(at: file, to: target)
@@ -235,7 +234,6 @@ enum LibraryFiles {
         return placed
     }
 
-    /// 删掉以前的启动留下的导入暂存（进程在导入中途被回收），本次启动的 `current` 不动。启动时调用。
     static func removeInterruptedImports(
         in parent: URL = LibraryFiles.importStaging.deletingLastPathComponent(),
         keeping current: URL = LibraryFiles.importStaging
@@ -248,7 +246,6 @@ enum LibraryFiles {
         }
     }
 
-    /// 把 `urls` 依次拷进 `batch`（文件名用序号，起名留到全部拷完），返回暂存位置，顺序同 `urls`。
     private static func stage(_ urls: [URL], in batch: URL, progress: (Double) -> Void) throws -> [URL] {
         let sizes = try urls.map { url in
             try accessing(url) { try Int64(url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) }
@@ -285,7 +282,6 @@ enum LibraryFiles {
         return try body()
     }
 
-    /// `importFiles` 的目标文件名，顺序同 `urls`。
     private static func importNames(_ urls: [URL], into directory: URL, documents: URL) throws -> [String] {
         let isSubtitle = urls.map(SubtitleMatcher.isSubtitle)
         let stems = urls.map { $0.deletingPathExtension().lastPathComponent }
@@ -360,7 +356,6 @@ enum LibraryFiles {
         }
     }
 
-    /// 把「用 App 打开」放进 `Documents/Inbox` 的文件移到 `documents` 根目录，重名加序号，返回新位置。
     static func moveFromInbox(_ url: URL, documents: URL = .documentsDirectory) throws -> URL {
         let target = documents.appending(
             path: uniqueName(
@@ -382,14 +377,13 @@ enum LibraryFiles {
         return try items.map { item in
             guard isVideo(item) else { return (item, []) }
             let directory = item.deletingLastPathComponent()
-            let among = try siblings[directory] ?? children(of: directory)
+            let among = try siblings[directory] ?? files(in: directory)
             siblings[directory] = among
             let own = subtitles(for: item, among: among, scopePaths: scopePaths).filter { claimed.insert($0).inserted }
             return (item, own)
         }
     }
 
-    /// 校验移动目标并去掉已在目标里的项。
     private static func plan(_ items: [URL], to destination: URL) throws -> [(item: URL, subtitles: [URL])] {
         let target = canonicalPath(destination)
         for item in items where isDirectory(item) {
@@ -399,7 +393,6 @@ enum LibraryFiles {
         return try groups(items.filter { !samePath($0.deletingLastPathComponent(), destination) })
     }
 
-    /// 每组在 `destination` 里的主文件名，和 `groups` 一一对应。磁盘上已有的、本批前面已分出去的名字都算占用。
     /// 同一源目录里主文件名相同的视频（`Movie.mkv` 和 `Movie.mp4` 共用 `Movie.srt`）用同一个序号，字幕才仍归它们。
     private static func assignedStems(
         _ groups: [(item: URL, subtitles: [URL])], in destination: URL, documents: URL
@@ -427,12 +420,10 @@ enum LibraryFiles {
         }
     }
 
-    /// 没能保留原名、要加序号的组。
     private static func conflicting(_ groups: [(item: URL, subtitles: [URL])], stems: [String]) -> [URL] {
         zip(groups, stems).filter { group, stem in stem != stemAndSuffix(of: group.item).stem }.map { $0.0.item }
     }
 
-    /// 整组以 `stem` 为名时占用的文件名。
     private static func targetNames(of group: (item: URL, subtitles: [URL]), stem: String) -> [String] {
         let (oldStem, suffix) = stemAndSuffix(of: group.item)
         return [stem + suffix] + group.subtitles.map { subtitleName($0, from: oldStem, to: stem) }
@@ -452,12 +443,10 @@ enum LibraryFiles {
         return name
     }
 
-    /// 目录里磁盘之外也不能用的名字：根目录的 Inbox。
     private static func reservedNames(in directory: URL, documents: URL) -> Set<String> {
         samePath(directory, documents) ? [inboxName] : []
     }
 
-    /// 第一个让 `names` 全部空闲（磁盘上不存在且不在 `reserved` 里）的 `stem`、`stem 2`、`stem 3`……
     private static func freeStem(
         _ stem: String, in directory: URL, reserved: Set<String>, names: (String) -> [String]
     ) -> String {
@@ -471,7 +460,6 @@ enum LibraryFiles {
         }
     }
 
-    /// 依次移动；中途失败时把已移动的按相反顺序移回去，再抛出原来的错误。
     private static func perform(_ moves: [(from: URL, to: URL)]) throws {
         var done: [(from: URL, to: URL)] = []
         do {
@@ -492,6 +480,11 @@ enum LibraryFiles {
         try FileManager.default.contentsOfDirectory(atPath: directory.path(percentEncoded: false))
             .filter { !$0.hasPrefix(".") }
             .map { directory.appending(path: $0) }
+    }
+
+    /// 字幕匹配的候选只能是文件：名为 `Movie.srt` 的文件夹按扩展名会被当成字幕，跟着视频被删、被移走。
+    private static func files(in directory: URL) throws -> [URL] {
+        try children(of: directory).filter { !isDirectory($0) }
     }
 
     private static func isDirectory(_ url: URL) -> Bool {
