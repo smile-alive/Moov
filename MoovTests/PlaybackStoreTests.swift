@@ -158,6 +158,35 @@ struct PlaybackStoreTests {
         }
     }
 
+    @Test func movingAnUnplayedVideoOntoAStaleRecordDropsIt() throws {
+        try withFiles(["A.mkv"]) { root in
+            let (store, container) = try makeStore()
+            addRecord(store, root.appending(path: "B.mkv"), position: 99, subtitleKey: "external:B.srt")
+
+            let move = try LibraryFiles.rename(root.appending(path: "A.mkv"), to: "B")
+            syncMove(store, from: move.from, to: move.to)
+
+            #expect(try container.mainContext.fetchCount(FetchDescriptor<PlaybackRecord>()) == 0)
+        }
+    }
+
+    @Test func batchMoveCarriesRecordsAndDropsStaleOnesUnderTheTargets() throws {
+        try withFiles(["a.mkv", "Films/b.mkv", "Films/c.mkv", "Archive/"]) { root in
+            let (store, _) = try makeStore()
+            addRecord(store, root.appending(path: "a.mkv"), position: 1, subtitleKey: "external:a.zh.srt")
+            addRecord(store, root.appending(path: "Films/b.mkv"), position: 2)
+            addRecord(store, root.appending(path: "Archive/Films/c.mkv"), position: 99)
+
+            let moves = try LibraryFiles.move(
+                [root.appending(path: "a.mkv"), root.appending(path: "Films")], to: root.appending(path: "Archive"),
+                onConflict: .fail)
+            store.moved(moves) { SubtitleTrackKey.afterMove($0, from: $1.from, to: $1.to) }
+
+            #expect(paths(store, under: root) == ["Archive/Films/b.mkv", "Archive/a.mkv"])
+            #expect(store.existingRecord(for: VideoFile(url: root.appending(path: "Archive/a.mkv")))?.position == 1)
+        }
+    }
+
     /// 面对 `/var` 与 `/private/var` 那样的 symlink，文件移走后，旧 URL 算出的 key 必须和移动前一样。
     @Test func keyIsStableThroughASymlinkAfterTheFileIsGone() throws {
         try withFiles(["real/Movie.mkv"]) { root in
@@ -185,10 +214,10 @@ struct PlaybackStoreTests {
                 addRecord(store, root.appending(path: path))
             }
 
-            for url in try LibraryFiles.delete([root.appending(path: "Films")]) { store.removed(url) }
+            store.removed(try LibraryFiles.delete([root.appending(path: "Films")]))
             #expect(paths(store, under: root) == ["Films 2/c.mkv", "Movie.mkv"])
 
-            for url in try LibraryFiles.delete([root.appending(path: "Movie.mkv")]) { store.removed(url) }
+            store.removed(try LibraryFiles.delete([root.appending(path: "Movie.mkv")]))
             #expect(paths(store, under: root) == ["Films 2/c.mkv"])
         }
     }
@@ -206,8 +235,7 @@ struct PlaybackStoreTests {
 
             #expect(store.continueWatchingSnapshot()?.file.url.lastPathComponent == "Older.mkv")
 
-            store.removed(root.appending(path: "Older.mkv"))
-            store.removed(root.appending(path: "Oldest.mkv"))
+            store.removed([root.appending(path: "Older.mkv"), root.appending(path: "Oldest.mkv")])
             #expect(store.continueWatchingSnapshot()?.file == nil)
         }
     }
@@ -231,7 +259,7 @@ struct PlaybackStoreTests {
             #expect(store.allRecords().first?.subtitleKey == "external:New.zh.srt")
             #expect(store.continueWatchingSnapshot()?.file.url == root.appending(path: "Movies/New.mkv"))
 
-            for url in try LibraryFiles.delete([root.appending(path: "Movies")]) { store.removed(url) }
+            store.removed(try LibraryFiles.delete([root.appending(path: "Movies")]))
             #expect(store.allRecords().map(\.relativePath) == ["b.mkv"])
             #expect(store.continueWatchingSnapshot()?.file.url == root.appending(path: "b.mkv"))
         }

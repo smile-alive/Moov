@@ -983,6 +983,12 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "视频还没加载好，请在加载完成后再试。" } }
       }
     },
+    "These items changed after you confirmed. Nothing was deleted. Try again." : {
+      "comment" : "Library delete error when files changed while the delete confirmation was open, so the confirmed counts no longer match.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "确认后这些项目有变动，未删除任何内容。请重试。" } }
+      }
+    },
     "This can't be undone." : {
       "comment" : "Delete confirmation message.",
       "localizations" : {

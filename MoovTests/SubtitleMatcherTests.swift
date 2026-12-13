@@ -205,6 +205,21 @@ struct SubtitleMatcherTests {
         #expect(try SubtitleMatcher.importDestination(for: picked, video: video).lastPathComponent == "Movie.mkv.srt")
     }
 
+    @Test func foldersWithASubtitleExtensionAreNotListed() throws {
+        let fileManager = FileManager.default
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try fileManager.createDirectory(at: root.appending(path: "Movie.srt"), withIntermediateDirectories: true)
+        defer { try? fileManager.removeItem(at: root) }
+        let video = root.appending(path: "Movie.mkv")
+        let source = root.appending(path: "Source.srt")
+        try Data().write(to: video)
+        try Data("text".utf8).write(to: source)
+
+        #expect(try SubtitleMatcher.matches(for: video).isEmpty)
+        #expect(
+            try SubtitleMatcher.importDestination(for: source, video: video).lastPathComponent == "Movie.2.srt")
+    }
+
     @Test func identicalSubtitlesAreListedOnce() throws {
         let fileManager = FileManager.default
         let root = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)

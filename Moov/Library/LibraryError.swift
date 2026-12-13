@@ -14,6 +14,7 @@ enum LibraryError: Error, Equatable {
     case conflict([URL])
     /// 待操作项是正在播放的视频（关联值）或包含它的文件夹（PRD 4.3）。
     case playing(URL)
+    case changedSinceConfirmation
 }
 
 extension LibraryError: LocalizedError {
@@ -30,6 +31,8 @@ extension LibraryError: LocalizedError {
                 localized:
                     "“\(DisplayName.truncated(url.lastPathComponent))” is playing and can't be deleted, moved, or renamed."
             )
+        case .changedSinceConfirmation:
+            String(localized: "These items changed after you confirmed. Nothing was deleted. Try again.")
         }
     }
 }

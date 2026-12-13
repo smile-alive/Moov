@@ -92,7 +92,7 @@ enum SubtitleMatcher {
         let directory = video.deletingLastPathComponent()
         let ext = source.pathExtension.lowercased()
         let fileManager = FileManager.default
-        let siblings = try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        let siblings = try files(in: directory, options: [])
         if let match = uniqueByContent(matches(for: video, among: siblings))
             .first(where: {
                 fileManager.contentsEqual(
@@ -122,12 +122,18 @@ enum SubtitleMatcher {
     }
 
     static func matches(for video: URL) throws -> [Match] {
-        let siblings = try FileManager.default.contentsOfDirectory(
-            at: video.deletingLastPathComponent(),
-            includingPropertiesForKeys: nil,
-            options: [.skipsHiddenFiles]
-        )
+        let siblings = try files(in: video.deletingLastPathComponent(), options: [.skipsHiddenFiles])
         return uniqueByContent(matches(for: video, among: siblings))
+    }
+
+    /// 候选只能是文件：名为 `Movie.srt` 的文件夹按扩展名会被当成字幕。
+    private static func files(
+        in directory: URL, options: FileManager.DirectoryEnumerationOptions
+    ) throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(
+            at: directory, includingPropertiesForKeys: [.isDirectoryKey], options: options
+        )
+        .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) != true }
     }
 
     /// 内容完全相同的字幕只留一份。同一字幕给两个同名视频各导入一次、之后删掉一个视频时，剩下的那个不该列出两次。

@@ -392,14 +392,15 @@ struct LibraryFolderView: View {
         }
     }
 
-    private func confirmDelete(_ items: [URL]) {
-        Task { await delete(items) }
+    private func confirmDelete(_ request: DeletionRequest) {
+        Task { await delete(request) }
     }
 
-    private func delete(_ items: [URL]) async {
+    private func delete(_ request: DeletionRequest) async {
         busy = "Deleting…"
         do {
-            try await model.delete(items, playing: LibraryRoute.playing(in: path))
+            try await model.delete(
+                request.items, confirmed: request.counts, playing: LibraryRoute.playing(in: path))
             endEditing()
         } catch {
             errorMessage = error.localizedDescription

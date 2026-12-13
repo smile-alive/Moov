@@ -2,8 +2,6 @@ import Foundation
 import OSLog
 import Observation
 
-/// 片库一页的数据和规则：读取列表、进度和「继续观看」，全树搜索，删除、改名后的本地清理。
-/// 编辑模式、Sheet、Alert、搜索框文字等界面状态留在 `LibraryFolderView`。
 @Observable @MainActor final class LibraryFolderModel {
     let directory: URL
     let isRoot: Bool
@@ -16,7 +14,6 @@ import Observation
     private(set) var appliedQuery = ""
     /// 当前目录及子目录的全部视频，第一次搜索时读取；重新加载时不在搜索就作废，在搜索就换成新枚举的结果。
     private(set) var searchPool: [LibraryVideo]?
-    /// 全树枚举失败的说明，和「没有结果」分开显示。
     private(set) var searchError: String?
 
     @ObservationIgnored private let store: PlaybackStore
@@ -51,7 +48,6 @@ import Observation
 
     // MARK: 加载
 
-    /// 重新读取列表、进度和「继续观看」，搜索中还重新枚举全树。
     /// `leaveDirectory` 在这一层文件夹已不存在时调用，返回 true 表示已经退回上一层，这次加载到此为止。
     func reload(leaveDirectory: () -> Bool) async {
         let generation = beginLoad()
@@ -161,7 +157,6 @@ import Observation
 
     // MARK: 文件操作
 
-    /// 视频只改不含扩展名的部分，名下字幕跟着改。之后由调用方重新读取。
     func rename(_ url: URL, to name: String, playing: URL?) async throws {
         let (move, video) = try await OffMain.run {
             try LibraryFiles.ensureNotPlaying([url], playing: playing)
@@ -190,14 +185,13 @@ import Observation
         if let resume { continueWatching = (video, resume) }
     }
 
-    /// 删除后清掉已不在磁盘上的项的播放记录和行；中途失败时清理完再抛出原来的错误。之后由调用方重新读取。
-    func delete(_ items: [URL], playing: URL?) async throws {
+    func delete(_ items: [URL], confirmed: LibraryFiles.Counts? = nil, playing: URL?) async throws {
         let gone: [URL]
         var failure: (any Error)?
         do {
             gone = try await OffMain.run {
                 try LibraryFiles.ensureNotPlaying(items, playing: playing)
-                return try LibraryFiles.delete(items)
+                return try LibraryFiles.delete(items, confirmed: confirmed)
             }
         } catch {
             // 中途失败时前面的项已经删掉了，按磁盘现状清掉它们的记录，免得同名文件以后接上旧进度。
@@ -207,7 +201,7 @@ import Observation
                 }) ?? []
             failure = error
         }
-        for url in gone { store.removed(url) }
+        store.removed(gone)
         forget(gone)
         if let failure { throw failure }
     }
