@@ -64,9 +64,10 @@ struct PlayerControlsLayer: View {
             }
         }
         .environment(\.colorScheme, .dark)
-        .animation(.easeInOut(duration: 0.2), value: chromeShown)
-        .animation(.easeInOut(duration: 0.2), value: othersShown)
-        .animation(.easeInOut(duration: 0.2), value: model.unlockHintVisible)
+        // 系统播放器（iOS 27 实测）控件显隐是 0.15s 线性淡入淡出，拖进度条时其余控件同样淡出。
+        .animation(.linear(duration: 0.15), value: chromeShown)
+        .animation(.linear(duration: 0.15), value: othersShown)
+        .animation(.linear(duration: 0.15), value: model.unlockHintVisible)
         // slider 交互被取消（系统手势、来电、view 销毁）时，不能让 scrub 一直处于打开状态。
         .onDisappear {
             if model.isScrubbing { model.scrubEnded(commit: false) }

@@ -67,13 +67,19 @@ struct PlayerScrubber: View {
                     Capsule().fill(.white).offset(x: -proxy.size.width * (1 - fraction))
                 }
                 .clipShape(.capsule)
-                .frame(height: isDragging ? 10 : 6)
+                .frame(height: isDragging ? 8 : 6)
                 .frame(maxHeight: .infinity)
                 .contentShape(.rect)
                 .gesture(drag(width: proxy.size.width))
         }
         .frame(height: 44)
-        .animation(.snappy(duration: 0.2), value: isDragging)
+        // 系统播放器（iOS 27 实测）按下加粗 2pt 不回弹，松手恢复时带一点回弹。
+        .animation(
+            isDragging
+                ? .spring(response: 0.37, dampingFraction: 0.78)
+                : .spring(response: 0.397, dampingFraction: 0.632),
+            value: isDragging
+        )
         .opacity(model.canSeek ? 1 : 0.5)
         .disabled(!model.canSeek)
         // 系统手势或来电打断时 onEnded 不会来，按最后看到的位置提交，和松手一样。
