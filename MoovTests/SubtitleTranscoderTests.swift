@@ -21,7 +21,7 @@ struct SubtitleTranscoderTests {
     ])
     private static let japanese = srt(["こんにちは、これは日本語の字幕です。", "明日の朝八時に駅で会いましょう。"])
     private static let korean = srt(["안녕하세요, 이것은 한국어 자막입니다.", "내일 아침 여덟 시에 역에서 만나요."])
-    /// 和真实 ASS 文件一样以 ASCII 为主，文件头比对白长。
+    /// 真实 ASS 文件的头部常比对白长，ASCII 字符占多数。
     private static let ass = """
         [Script Info]
         ScriptType: v4.00+
@@ -52,7 +52,7 @@ struct SubtitleTranscoderTests {
         #expect(SubtitleTranscoder.utf8Text(from: data) == text)
     }
 
-    /// 引擎自己能读这些编码，转成 CJK 文本反而会弄坏现在能正常显示的字幕。
+    /// 引擎能直接读取这些编码，误转码会破坏原文。
     @Test(arguments: [
         (simplified, String.Encoding.utf8),
         (simplified, .utf16),
@@ -130,7 +130,7 @@ struct SubtitleTranscoderTests {
         try original.write(to: bitmap)
 
         let copy = SubtitleTranscoder.playableURL(for: gbk)
-        // 副本写在共享的 SubtitleTranscoder.directory 里，不在上面的临时目录。
+        // 转码副本在共享目录中，清理测试目录时不会删除它。
         defer { try? FileManager.default.removeItem(at: copy) }
         let missing = directory.appending(path: "Missing.srt")
 

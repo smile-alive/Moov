@@ -63,7 +63,6 @@ struct SubtitleOffsetTests {
     }
 
     @Test func positiveOffsetShowsCuesLater() {
-        // Cue 10...12 加 +2 s 偏移后，在源时间 12...14 显示。
         #expect(!SubtitleOffset.isActive(start: 10, end: 12, sourceTime: 11, offset: 2))
         #expect(SubtitleOffset.isActive(start: 10, end: 12, sourceTime: 12, offset: 2))
         #expect(SubtitleOffset.isActive(start: 10, end: 12, sourceTime: 13.9, offset: 2))

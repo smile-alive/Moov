@@ -35,7 +35,6 @@ struct SubtitleTrackKeyTests {
         #expect(SubtitleTrackKey.afterMove("external:Other.srt", from: from, to: to) == "external:Other.srt")
         #expect(SubtitleTrackKey.afterMove("embedded:2", from: from, to: to) == "embedded:2")
         #expect(SubtitleTrackKey.afterMove("off", from: from, to: to) == "off")
-        // 只换了目录、没改名时 key 不变。
         #expect(
             SubtitleTrackKey.afterMove("external:Movie.srt", from: from, to: URL(filePath: "/Shows/Movie.mkv"))
                 == "external:Movie.srt")
@@ -50,7 +49,6 @@ struct SubtitleTrackKeyTests {
         #expect(SubtitleSelectionPolicy.persistedKey(forTrackID: 1, tracks: tracks) == .embedded(streamIndex: 1))
         #expect(
             SubtitleSelectionPolicy.persistedKey(forTrackID: 100_000, tracks: tracks) == .external(fileName: "A.srt"))
-        // 会话刚切换导致轨道已经不在列表里时，什么都不保存。
         #expect(SubtitleSelectionPolicy.persistedKey(forTrackID: 7, tracks: tracks) == nil)
     }
 
@@ -69,7 +67,7 @@ struct SubtitleTrackKeyTests {
         #expect(SubtitleCodec.label("mov_text") == "MOV_TEXT")
     }
 
-    /// 选择存进 `PlaybackRecord.subtitleKey`，下次加载时读回；外挂轨道的 id 每次加载都会变。
+    /// 同一份外挂字幕在下次加载时可能分到不同的轨道 ID。
     @Test func savedSelectionComesBackInTheNextSession() throws {
         let first = [
             track(1, key: .embedded(streamIndex: 1), external: false),

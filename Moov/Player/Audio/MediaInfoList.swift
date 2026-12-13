@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// 只读的片源信息，放在音轨 sheet 的下一级，不出现在播放页上。
 struct MediaInfoList: View {
     let model: PlayerModel
 

@@ -4,15 +4,13 @@ import Testing
 @testable import Moov
 
 struct ZoomPolicyTests {
-    private let landscape = CGSize(width: 852, height: 393)  // 约 2.17:1
+    private let landscape = CGSize(width: 852, height: 393)
     private let portrait = CGSize(width: 393, height: 852)
 
     @Test func fillScaleCoversContainer() {
-        // 16:9 放进更宽的容器会左右留黑边，放大到宽度填满为止。
         let wide = ZoomPolicy.fillScale(videoAspect: 16.0 / 9.0, container: landscape)
         #expect(abs(wide - (852.0 / 393.0) / (16.0 / 9.0)) < 0.0001)
 
-        // 2.39:1 放进竖屏容器会上下留黑边，放大到高度填满为止。
         let scope = ZoomPolicy.fillScale(videoAspect: 2.39, container: portrait)
         #expect(abs(scope - 2.39 / (393.0 / 852.0)) < 0.0001)
     }

@@ -3,7 +3,6 @@ import Testing
 
 @testable import Moov
 
-/// 每个测试在自己的临时目录里操作真实文件，`root` 同时充当 Documents。
 final class LibraryFilesTests {
     private let root = FileManager.default.temporaryDirectory.appending(path: "LibraryFilesTests-\(UUID().uuidString)")
 
@@ -87,7 +86,7 @@ final class LibraryFilesTests {
         #expect(throws: LibraryError.invalidName) { try LibraryFiles.createFolder(named: "a/b", in: root) }
     }
 
-    /// 根目录的 Inbox 会被片库隐藏，用户不能在根目录造出这个名字；子文件夹里照常可用。
+    /// 片库会隐藏根目录下的 Inbox。
     @Test func rootInboxNameIsReserved() throws {
         try touch("Films/A.mkv", "Shows/Inbox/B.mkv")
 
@@ -162,7 +161,7 @@ final class LibraryFilesTests {
                 == FileMove(from: url("Movie.mkv"), to: url("Movie.mkv")))
     }
 
-    /// 字幕因名字超过 255 字节而改名失败时，已经改名的视频要移回去。
+    /// 250 个字母加上 `.mkv` 未超出 255 字节，换成 `.zh.srt` 就会超限。
     @Test func failedRenameRollsBackTheVideo() throws {
         try touch("Movie.mkv", "Movie.zh.srt")
         let long = String(repeating: "a", count: 250)
@@ -242,7 +241,6 @@ final class LibraryFilesTests {
         #expect(try names("Films").isEmpty)
     }
 
-    /// 同一批里先分出去的名字也算占用。`Movie 2.mkv` 不能和被改成 `Movie 2` 的 `Movie.mkv` 撞上。
     @Test func keepBothSkipsNamesTakenEarlierInTheBatch() throws {
         try touch("Movie.mkv", "Movie.srt", "Movie 2.mkv", "Films/Movie.mkv")
         try mkdir("Series/Films")
@@ -259,13 +257,11 @@ final class LibraryFilesTests {
         #expect(moves.map(\.to) == [url("Films/Movie 2.mkv"), url("Films/Movie 2 2.mkv")])
         #expect(try names("Films") == ["Movie 2 2.mkv", "Movie 2.mkv", "Movie 2.srt", "Movie.mkv"])
 
-        // 文件夹同理，来自不同文件夹的同名项也一样。
         let folders = try LibraryFiles.move(
             [url("Series/Films"), url("Shows/Films"), url("Films 2")], to: url("Films"), onConflict: .keepBoth)
         #expect(folders.map(\.to.lastPathComponent) == ["Films", "Films 2", "Films 2 2"])
     }
 
-    /// 同目录同名不同扩展名的视频共用 `Movie.srt`，整体用同一个序号，字幕仍归它们。
     @Test func keepBothNumbersTwinVideosTogether() throws {
         try touch("Movie.mkv", "Movie.mp4", "Movie.srt", "Films/Movie.mp4")
 
@@ -307,7 +303,6 @@ final class LibraryFilesTests {
         #expect(try names().isEmpty)
     }
 
-    /// 同时选了文件夹和它里面的视频时，只按文件夹计数和删除，不重复计数，也不因视频已随文件夹删掉而报错。
     @Test func itemsInsideASelectedFolderAreHandledWithTheFolder() throws {
         try touch("Films/a.mkv", "Films/a.srt", "Films/b.mkv")
 
@@ -340,7 +335,6 @@ final class LibraryFilesTests {
         #expect(try LibraryFiles.delete([url("Movie.mkv")], confirmed: (1, 1, 0)) == [url("Movie.mkv")])
     }
 
-    /// 中途失败时前面已删的不恢复，错误照样抛给调用方，由调用方按磁盘现状清理记录。
     @Test func deleteStopsAtTheFirstFailure() throws {
         try touch("A.mkv", "A.srt", "C.mkv")
 
@@ -350,7 +344,6 @@ final class LibraryFilesTests {
         #expect(try names() == ["C.mkv"])
     }
 
-    /// 字幕分组只跑和视频名相关的那几个视频；300 集的目录里选一半也要很快算完。
     @Test(.timeLimit(.minutes(1))) func groupingScalesWithUnrelatedVideos() throws {
         let episodes = (1...300).map { String(format: "Show E%03d", $0) }
         try touch("Show.mkv", "Show.mp4", "Show.srt", "Show.E001.srt")
@@ -359,7 +352,7 @@ final class LibraryFilesTests {
         let selected = episodes.prefix(150).map { url("\($0).mkv") }
         let counts = try LibraryFiles.counts(for: selected + [url("Show.mkv")])
 
-        // `Show.mkv` 的两个字幕都和没选的 `Show.mp4` 共用，留在原地。
+        // 未选中的 `Show.mp4` 也使用这两份字幕，因此不计入移走的字幕数。
         #expect(counts.videos == 151 && counts.subtitles == 150)
         #expect(
             try LibraryFiles.subtitles(for: url("Show.mkv"), scope: [url("Show.mp4")]).map(\.lastPathComponent)
@@ -394,7 +387,7 @@ final class LibraryFilesTests {
             ])
     }
 
-    /// 单独导入撞名的字幕编成 `名称.N`。纯数字 tag 不算语言，仍归原视频，不会落到 `Movie 2.mkv` 名下。
+    /// 纯数字后缀能让重名字幕仍归原视频，避免误配到 `Movie 2.mkv`。
     @Test func lonelySubtitleCollisionStaysWithItsVideo() throws {
         try touch("Library/Movie.mkv", "Library/Movie.srt", "Library/Movie 2.mkv")
         try touch("Source/Movie.srt", contents: "new")
@@ -408,7 +401,6 @@ final class LibraryFilesTests {
         #expect(try SubtitleMatcher.matches(for: url("Library/Movie 2.mkv")).isEmpty)
     }
 
-    /// 从不同文件夹选了同名文件时，第二份照常编号，不让整批失败。
     @Test func importNumbersSameNamedSourcesFromDifferentFolders() throws {
         try touch("A/Movie.mkv", "A/Movie.zh.srt", "B/Movie.mkv", "B/Movie.zh.srt", "C/Movie.zh.srt")
         try mkdir("Library")
@@ -423,7 +415,6 @@ final class LibraryFilesTests {
             ])
     }
 
-    /// 同名视频来自不同文件夹时，字幕跟同一个源文件夹里的视频编号，不管选择顺序、字幕 tag 是否相同。
     @Test func importKeepsSubtitlesWithTheVideoFromTheSameFolder() throws {
         try touch("A/Movie.mkv", "A/Movie.zh.srt", "A/Movie.srt", "B/Movie.mkv", "B/Movie.en.srt", "B/Movie.srt")
         try mkdir("Library")
@@ -478,7 +469,6 @@ final class LibraryFilesTests {
         #expect(reports.last == 1)
     }
 
-    /// 拷完第一个文件时取消，本批在片库里和暂存目录里都什么都不留下。
     @Test func cancelledImportLeavesNothingBehind() async throws {
         try touch("Source/A.mkv", "Source/B.mkv", "Library/Old.mkv")
         let (sources, library, staging) = (
@@ -497,7 +487,7 @@ final class LibraryFilesTests {
         #expect(try names("Source") == ["A.mkv", "B.mkv"])
     }
 
-    /// 拷完（进度到 1）才取消时，移进片库的阶段也要撤回整批。
+    /// 进度达到 1 只表示复制结束，文件还没移入片库。
     @Test func importCancelledAfterCopyingLeavesNothingBehind() async throws {
         try touch("Source/A.mkv", "Source/B.mkv", "Library/Old.mkv")
         let (sources, library, staging) = (
@@ -516,7 +506,7 @@ final class LibraryFilesTests {
 
     // MARK: 按块拷贝
 
-    /// 测试的源和目标在同一个卷上，带 COPYFILE_CLONE 会 clone、不回调；去掉它才走到跨卷时的按块拷贝。
+    /// 测试文件在同一卷上，启用 `COPYFILE_CLONE` 会跳过分块复制和进度回调。
     private static let chunked = COPYFILE_DATA | COPYFILE_EXCL
 
     private func writeLargeSource() throws -> (URL, Int) {
@@ -565,7 +555,6 @@ final class LibraryFilesTests {
 
         try LibraryFiles.removeInterruptedImports(in: url("Staging"), keeping: url("Staging/Now"))
         #expect(try names("Staging") == ["Now"])
-        // 从没导入过、暂存目录不存在时什么都不做。
         try LibraryFiles.removeInterruptedImports(in: url("Missing"), keeping: url("Missing/Now"))
     }
 
@@ -600,7 +589,6 @@ final class LibraryFilesTests {
                 try LibraryFiles.ensureNotPlaying([self.url("Films 2/Other.mkv"), self.url(locked)], playing: playing)
             }
         }
-        // 只是名字以它开头的兄弟不受影响。
         try LibraryFiles.ensureNotPlaying([url("Films 2"), url("Films/2024/Movie 2.mkv")], playing: playing)
         try LibraryFiles.ensureNotPlaying([url("Films")], playing: nil)
     }

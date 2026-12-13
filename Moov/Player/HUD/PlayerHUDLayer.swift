@@ -5,7 +5,6 @@ struct PlayerHUDLayer: View {
     @State private var loader: ScrubPreviewLoader
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    /// 竖屏时快进提示会和跳转按钮叠在一起，上移到按钮行上方。
     private static let portraitSkipLift: CGFloat = 64
 
     init(model: PlayerModel) {
@@ -19,13 +18,12 @@ struct PlayerHUDLayer: View {
                 content(for: hud)
                     .transition(.opacity)
             }
-            // 只在拖动进行中显示；松手后 seek 浮层还要淡出 0.5 秒，这时控件恰好隐藏会闪出这条线。
+            // 松手后预览仍在淡出，底部进度条不能跟着重新出现。
             if case .seek = model.hud, model.isScrubbing, !model.controlsVisible {
                 bottomProgress
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // 只用 opacity 动画，Reduce Motion 就不需要单独处理。
         .animation(.easeInOut(duration: 0.2), value: kind)
         .allowsHitTesting(false)
         .onChange(of: model.hud) { old, new in
@@ -37,7 +35,7 @@ struct PlayerHUDLayer: View {
         }
     }
 
-    /// 只标识 HUD 是哪一种，同一个 HUD 内的数值变化不会重新触发淡入淡出。
+    /// 只在提示类型变化时播放动画，数值更新不触发淡入淡出。
     private var kind: Int {
         switch model.hud {
         case nil: 0
@@ -85,11 +83,11 @@ struct PlayerHUDLayer: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .glassEffect(.regular, in: .capsule)
-            // 竖屏列只有按钮宽，不按理想尺寸排会把文字截断。
+            // 按钮所在列可能容不下完整的提示文字。
             .fixedSize()
             Group {
                 if verticalSizeClass == .regular {
-                    // 三等分列在竖屏会让提示贴边，改为对准跳转按钮，尺寸同 PlayerTransportRow。
+                    // 竖屏时按跳转按钮的位置对齐，三等分会使提示贴近屏幕边缘。
                     HStack(spacing: 40) {
                         skipColumn(direction == .backward) { capsule }.frame(width: 50)
                         Color.clear.frame(width: 54)
@@ -116,7 +114,6 @@ struct PlayerHUDLayer: View {
                 .glassEffect(.regular, in: .circle)
                 .accessibilityLabel(isPlaying ? Text("Play") : Text("Pause"))
         case .zoom(let mode, let scale):
-            // 已经本地化；倍数是数字，不翻译。
             let label = HUDFormat.zoomLabel(mode, scale: scale)
             topCapsule {
                 Label {
@@ -137,7 +134,6 @@ struct PlayerHUDLayer: View {
         }
     }
 
-    /// 三等分列之一；只有被点击的那一列放 capsule，这样它正好居中在那一份里。
     private func skipColumn<Content: View>(_ active: Bool, @ViewBuilder _ content: () -> Content) -> some View {
         Group {
             if active { content() } else { Color.clear }
@@ -201,7 +197,6 @@ struct PlayerHUDLayer: View {
     private func seekCard(target: Double, delta: Double) -> some View {
         VStack(spacing: 10) {
             if loader.isAvailable {
-                // 固定占位，帧还在加载或没有帧时，尺寸不变。
                 Color.black.opacity(0.25)
                     .frame(width: previewFrameSize.width, height: previewFrameSize.height)
                     .overlay {
@@ -225,14 +220,12 @@ struct PlayerHUDLayer: View {
             .monospacedDigit()
         }
         .foregroundStyle(.white)
-        // 没有玻璃底，亮画面上靠阴影保证可读。
         .shadow(color: .black.opacity(0.5), radius: 6)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Seek to \(TimeFormat.clock(target))")
         .accessibilityValue(HUDFormat.seekDetail(delta: delta, duration: model.duration))
     }
 
-    /// 按视频宽高比放进 `previewSize`，宽银幕和竖屏视频的帧都不留空。
     private var previewFrameSize: CGSize {
         let box = ScrubPreviewLoader.previewSize
         guard let aspect = model.videoAspect, aspect > 0 else { return box }

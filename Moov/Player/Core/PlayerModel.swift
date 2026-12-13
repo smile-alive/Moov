@@ -3,14 +3,10 @@ import Combine
 import OSLog
 import SwiftUI
 
-/// 一个播放页的引擎与界面状态。全 app 共用一个引擎，每个页面一个 model。
-///
-/// `init` 不能有副作用。SwiftUI 可能构建并丢弃多个 model，`@State` 只保留第一个，
-/// 所以订阅、record 读取和计时器都放在 `start()` 里启动。
+/// SwiftUI 可能丢弃刚创建的实例，因此在 `start()` 中订阅事件、启动计时器。
 @Observable @MainActor
 final class PlayerModel {
     enum Phase: Equatable { case idle, loading, ready, ended, failed(Failure) }
-    /// 失败页只区分这两种；引擎的报错细节只进日志。
     enum Failure: Equatable { case fileMissing, unplayable }
     enum Panel: String, Identifiable { case subtitles, audio; var id: String { rawValue } }
     enum SkipDirection { case backward, forward }
@@ -21,7 +17,7 @@ final class PlayerModel {
         case skip(direction: SkipDirection, totalSeconds: Int)
         case seek(target: Double, delta: Double)  // 秒
         case playPause(isPlaying: Bool)  // 切换后的状态，仅在控件隐藏时显示
-        case zoom(PictureMode, scale: CGFloat)  // 捏合中、松手后或两指双击复位后的画面模式
+        case zoom(PictureMode, scale: CGFloat)
     }
     enum PictureMode { case fit, fill, custom }
 
@@ -31,14 +27,11 @@ final class PlayerModel {
     let pictureInPicture: PictureInPictureController
 
     private(set) var phase: Phase = .idle
-    /// 所有停止播放的路径（暂停、结束、失败、加载、关闭）都会把它置为 false，屏幕才能重新休眠。
     private(set) var isPlaying = false {
         didSet { UIApplication.shared.isIdleTimerDisabled = isPlaying }
     }
     private(set) var isBuffering = false
-    /// 还在加载或缓冲，画面上要有转圈提示。
     var isWaiting: Bool { phase == .idle || phase == .loading || isBuffering }
-    /// 中间一排播放按钮正显示着；这时转圈画在播放按钮里，不在它上面再叠一个。
     var transportShown: Bool { controlsVisible && !isLocked && !isScrubbing }
     private(set) var duration: Double = 0
     private(set) var currentTime: Double = 0
@@ -48,7 +41,6 @@ final class PlayerModel {
     private(set) var activeAudioTrackID: Int?
     private(set) var isScrubbing = false
     private(set) var isSpeedBoosted = false
-    /// 进度能拖动或跳转。结束后引擎不接受 seek，改用结束那一刻记下的结果，落点早于结尾时重新加载。
     var canSeek: Bool {
         switch phase {
         case .ready: engine.canSeek
@@ -64,19 +56,16 @@ final class PlayerModel {
         didSet { presentedPanel == nil ? scheduleAutoHide() : autoHideTask?.cancel() }
     }
     private(set) var hud: HUD?
-    /// 手势拖到头（进度两端、亮度或音量的 0% 和 100%）或捏合吸附到位时加一，只用来触发轻触感。
     private(set) var boundaryBumps = 0
-    /// 每次进入失败页加一，只用来触发失败触感。不直接用 `phase` 触发，因为
-    /// 重试立刻又失败时，`phase` 在同一轮更新里从失败回到失败，看不出变化。
+    /// 重试可能在一次界面更新内再次失败。用计数触发反馈，`phase` 相同也能振动。
     private(set) var playbackFailures = 0
     private(set) var zoomScale: CGFloat = 1
-    /// 底部控件区（文件名行 + 进度条行）的实测高度，由 PlayerControlsLayer 上报，字幕按它上移避让。
     var bottomControlsHeight: CGFloat = 0
 
     @ObservationIgnored private let store: PlaybackStore
     @ObservationIgnored private var record: PlaybackRecord?
     @ObservationIgnored private var subscriptions = Set<AnyCancellable>()
-    /// 每次开始加载和关闭时递增，迟到的加载就不会改动新会话。
+    /// 加载或关闭时递增，防止旧任务操作共享引擎。
     @ObservationIgnored private var loadGeneration = 0
     @ObservationIgnored private var autoHideTask: Task<Void, Never>?
     @ObservationIgnored private var hudTask: Task<Void, Never>?
@@ -89,25 +78,20 @@ final class PlayerModel {
     @ObservationIgnored private var pinchStartScale: CGFloat?
     @ObservationIgnored private var pinchSnap = PinchSnap(startingIn: .fit)
     @ObservationIgnored private var leafSessionActive = false
-    /// 最近一次精确 seek 的目标，直到引擎报告它结束；在那之前的时钟 tick 带的还是旧位置
-    /// （时钟要等 seek 的头几个 await 过后才切成乐观值）。
+    /// 精确 seek 完成前，时钟仍可能报告旧位置。
     @ObservationIgnored private var landingTarget: Double?
-    /// 画面布局所用的全屏尺寸，fit 和 fill 都以它为基准。
     private var containerSize: CGSize = .zero
-    /// 引擎自己报告 `.loading` 时为 true，包括它内部的重载（切音轨、回前台恢复），
-    /// 这期间引擎的时钟和 duration 读数为 0。
+    /// 切换音轨或回到前台时，页面仍处于 `.ready`，引擎会短暂把进度和时长置零。
     @ObservationIgnored private var engineIsLoading = false
-    /// 结束前能否 seek；结束后引擎的 `canSeek` 恒为 false。
     @ObservationIgnored private var seekableAtEnd = false
-    /// 结束后从某处重新加载期间为 true，进度条停在落点，不显示 `stop()` 发布的 0。
+    /// 片尾跳转重载时保持目标位置，忽略 `stop()` 发布的零值。
     @ObservationIgnored private var holdsTimeline = false
-    /// 用户在音轨面板选的音轨（本地文件上 `TrackInfo.id` 就是容器的 stream index）。
-    /// `stop()` 会清掉引擎的当前音轨，重播、结束后跳转、重试重新加载时靠它沿用；没选过时交给语言偏好。
+    /// `stop()` 会清除用户选中的音轨，重载时按流索引恢复。
     @ObservationIgnored private var chosenAudioTrackID: Int?
 
     private let log = Logger(subsystem: "dev.moov.app", category: "Player")
 
-    /// shortcut: 0.15 s 是按引擎文档估的，真机上实测每秒能完成多少次 seek 后再调。
+    /// 150 毫秒是估算值。调整间隔前先在真机测量每秒能完成的 seek 次数。
     private static let scrubSeekInterval: Duration = .milliseconds(150)
     private static let autoHideDelay: Duration = .seconds(3)
     private static let hudFadeDelay: Duration = .milliseconds(500)
@@ -127,10 +111,8 @@ final class PlayerModel {
 
     var pictureMode: PictureMode { pictureMode(of: zoomScale, in: containerSize) }
 
-    /// 拖动进度会被接受的状态。横滑和进度条共用；某个方向的 skip 看 `acceptsSkip`。
     var canSkip: Bool { canSeek && !isLocked }
 
-    /// 这个方向的 `skip` 会真正跳转。结束后往后跳没有去处；结束后重新加载期间仍接受，连续双击才能累加。
     func acceptsSkip(_ direction: SkipDirection) -> Bool {
         !isLocked
             && PlaybackPolicy.acceptsSkip(direction, phase: phase, canSeek: canSeek, reloadingAfterEnd: holdsTimeline)
@@ -201,7 +183,7 @@ final class PlayerModel {
         case .ended:
             Task { await replay() }
         case .ready:
-            // 引擎在 seek 途中会忽略切换；这时闪 HUD 会显示一个没发生的变化。
+            // 引擎在 seek 期间忽略切换，不能提前显示 HUD。
             guard engine.state != .seeking else { return }
             if !controlsVisible {
                 showHUD(.playPause(isPlaying: !isPlaying), clearAfter: Self.hudFadeDelay)
@@ -215,8 +197,7 @@ final class PlayerModel {
         }
     }
 
-    /// `accumulatedTotal` 只用于 HUD 显示，传 nil 不弹浮层；每次调用都从 `currentTime` 起步进 `seconds`，
-    /// 上一次 skip 的 seek 还在进行时，`currentTime` 已经是它的目标位置。
+    /// 连续跳转从上次目标继续累加，`accumulatedTotal` 只用于显示。
     func skip(_ direction: SkipDirection, seconds: Int, accumulatedTotal: Int?) {
         guard acceptsSkip(direction) else { return }
         restartAutoHideIfVisible()
@@ -249,9 +230,8 @@ final class PlayerModel {
         let clamped = min(max(target, 0), duration)
         currentTime = clamped
         showHUD(.seek(target: clamped, delta: clamped - scrubOrigin))
-        // 结束后引擎不接受 seek，松手时再按落点重新加载。
         guard phase == .ready else { return }
-        // 按下时零位移的那次回调也会走到这里，没离开起点就不 seek，否则轻点进度条会 seek 两次、画面顿一下。
+        // 按下时也会收到零位移回调，轻点不应触发 seek。
         guard PlaybackPolicy.scrubCommits(origin: scrubOrigin, target: clamped, didSeek: didSeekWhileScrubbing)
         else { return }
         let now = ContinuousClock.now
@@ -260,7 +240,6 @@ final class PlayerModel {
         didSeekWhileScrubbing = true
         let generation = loadGeneration
         Task {
-            // close() 或重新加载之后才轮到执行时，不能再动共享引擎。
             guard generation == loadGeneration else { return }
             await engine.seek(to: clamped)
         }
@@ -270,14 +249,11 @@ final class PlayerModel {
         guard isScrubbing else { return }
         isScrubbing = false
         if commit {
-            // 轻点进度条也会成对收到开始和结束，没移动过不提交。结束后提交会从片尾重新加载、被引擎倒回 0，
-            // 播放中提交会精确 seek 回按下时的位置。
             if PlaybackPolicy.scrubCommits(origin: scrubOrigin, target: currentTime, didSeek: didSeekWhileScrubbing) {
                 commitSeek(to: currentTime)
             }
         } else {
             currentTime = scrubOrigin
-            // 节流的拖动 seek 已经移动了播放位置，取消时必须 seek 回去。
             if let target = PlaybackPolicy.scrubCancelSeek(origin: scrubOrigin, didSeek: didSeekWhileScrubbing) {
                 seekExactly(to: target)
             }
@@ -319,15 +295,12 @@ final class PlayerModel {
         scheduleHUDClear(after: Self.hudFadeDelay)
     }
 
-    /// 手势拖到了范围的一端。
     func boundaryReached() {
         boundaryBumps += 1
     }
 
-    /// 物理音量键改了系统音量。窗口里的 MPVolumeView 压住了系统音量 HUD，由这里代替；
-    /// 锁定时也显示，连续按键时计时重新开始。
     func systemVolumeChanged(to level: Double) {
-        // 拖进度条时浮层是 seek 预览，换成音量后手指不动就回不来。手势层的拖动由 Coordinator 自己挡。
+        // 拖动进度条不经过手势层。音量提示一旦盖住预览，手指不动就不会恢复。
         guard !isScrubbing else { return }
         showHUD(.volume(min(max(level, 0), 1)), clearAfter: Self.volumeKeyHUDDelay)
     }
@@ -335,7 +308,7 @@ final class PlayerModel {
     // MARK: 缩放
 
     func pinchChanged(scale: CGFloat) {
-        // 画中画按画面确定窗口大小，运行期间画面必须保持 fit。
+        // 画中画根据画面尺寸确定窗口大小，启动和播放期间都要保持 fit。
         guard !isLocked, !pictureInPicture.isActive else { return }
         let fill = fillScale(in: containerSize)
         if pinchStartScale == nil {
@@ -345,27 +318,23 @@ final class PlayerModel {
         let start = pinchStartScale ?? zoomScale
         pinchStartScale = start
         zoomScale = ZoomPolicy.clamped(start * scale, fillScale: fill)
-        // 按松手后会吸附到的模式显示，捏进吸附范围就能看到「适应」或「填充」；松手后再淡出。
         let mode = pictureMode(of: ZoomPolicy.snapped(zoomScale, fillScale: fill), in: containerSize)
         if pinchSnap.entered(mode) { boundaryBumps += 1 }
         showHUD(.zoom(mode, scale: zoomScale))
     }
 
     func pinchEnded() {
-        // pinchChanged 被拒绝（画中画运行中）时没有缩放发生，不显示浮层。
         let wasPinching = pinchStartScale != nil
         pinchStartScale = nil
         zoomScale = ZoomPolicy.snapped(zoomScale, fillScale: fillScale(in: containerSize))
         if wasPinching { showZoomHUD() }
     }
 
-    /// 画中画启动前调用，画中画要求画面保持 fit。
     func resetZoom() {
         pinchStartScale = nil
         zoomScale = 1
     }
 
-    /// 两指双击时回到默认的 fit。
     func restoreDefaultPictureMode() {
         guard !isLocked, !pictureInPicture.isActive else { return }
         pinchStartScale = nil
@@ -374,7 +343,6 @@ final class PlayerModel {
     }
 
     func setPictureMode(_ mode: PictureMode) {
-        // 画中画按画面确定窗口大小，运行期间画面必须保持 fit。
         guard !pictureInPicture.isActive else { return }
         switch mode {
         case .fit: zoomScale = 1
@@ -384,7 +352,6 @@ final class PlayerModel {
         restartAutoHideIfVisible()
     }
 
-    /// 旋转后让 "fill" 继续铺满；fit 和自由缩放比例保持不变。
     func containerResized(from old: CGSize, to new: CGSize) {
         containerSize = new
         guard old != new, pictureMode(of: zoomScale, in: old) == .fill, pinchStartScale == nil else { return }
@@ -403,7 +370,6 @@ final class PlayerModel {
         }
     }
 
-    /// 锁定时不显示控件；这时 VoiceOver 开着（含锁定期间才打开）就改为给出常驻的解锁按钮。
     func showControls() {
         guard !isLocked else {
             if UIAccessibility.isVoiceOverRunning { showUnlockHint() }
@@ -417,7 +383,6 @@ final class PlayerModel {
         restartAutoHideIfVisible()
     }
 
-    /// VoiceOver 下控件和解锁按钮都不自动隐藏，关掉后要补上各自的计时。
     func voiceOverEnded() {
         if isLocked {
             if unlockHintVisible { showUnlockHint() }
@@ -445,7 +410,7 @@ final class PlayerModel {
     private func showUnlockHint() {
         unlockHintVisible = true
         unlockHintTask?.cancel()
-        // 和 autoHides 一样，VoiceOver 下不自动隐藏，因为读屏用户要先轻扫找到按钮，3 秒常常不够。
+        // VoiceOver 用户需要时间轻扫到解锁按钮。
         guard !UIAccessibility.isVoiceOverRunning else { return }
         unlockHintTask = after(Self.unlockHintDuration) { [weak self] in self?.unlockHintVisible = false }
     }
@@ -456,19 +421,17 @@ final class PlayerModel {
         loadGeneration += 1
         let generation = loadGeneration
         endLeafSessions()
-        // 必须在 stop() 之前，否则 stop() 发布的 0 会被当成进度显示或保存。
+        // 先切换阶段，避免把 `stop()` 发布的零值当作播放进度。
         phase = .loading
         holdsTimeline = holdingTimeline
         isPlaying = false
-        // 手势被打断、没收到对应的 ...Ended 调用时，新会话不能因此一直忽略时钟。
+        // 手势中断时可能没有结束回调。若不重置拖动状态，新视频会忽略时钟更新。
         isScrubbing = false
         pinchStartScale = nil
-        // 结束后跳转触发的重新加载要留着刚显示的跳转浮层，它按自己的计时淡出。
         if !holdingTimeline { hud = nil }
         landingTarget = nil
         speedBoostEnded()
         engine.stop()
-        // stop() 会清掉 Now Playing 信息，所以要在它之后再布置。
         NowPlayingMetadata.stage(for: file, on: engine)
 
         var options = LoadOptions()
@@ -477,7 +440,6 @@ final class PlayerModel {
         do {
             try subtitles.prepareLoad(for: file, options: &options)
         } catch {
-            // 外挂字幕发现失败不能阻塞视频；字幕面板会显示已加载的内容。
             log.error("subtitle preparation failed: \(error, privacy: .public)")
         }
 
@@ -485,12 +447,10 @@ final class PlayerModel {
             try await engine.load(
                 url: file.url, startPosition: startPosition > 0 ? startPosition : nil, options: options,
                 audioSourceStreamIndex: chosenAudioTrackID.map { Int32($0) })
-            // 加载期间引擎已报告失败（fail 置了 .failed）时不再开播，也不建立叶子会话。
             guard generation == loadGeneration, phase == .loading else { return }
-            // 重新加载期间又跳转过（连续双击），currentTime 是最后的落点，补一次 seek。
             var pendingTarget: Double?
             if holdsTimeline {
-                // 加载期间 duration 的发布被挡掉了，这里补读一次；没有补 seek 时位置交给接下来的时钟 tick。
+                // 重载期间忽略了时长更新，需要重新读取。
                 holdsTimeline = false
                 duration = engine.duration
                 if currentTime != startPosition { pendingTarget = currentTime }
@@ -511,7 +471,6 @@ final class PlayerModel {
         }
     }
 
-    /// 保证每个 `sessionDidLoad` 恰好配一个 `sessionWillEnd`。
     private func endLeafSessions() {
         guard leafSessionActive else { return }
         leafSessionActive = false
@@ -536,7 +495,7 @@ final class PlayerModel {
         )
     }
 
-    /// 同一次失败既会让 `load` 抛错，又会让 `$state` 发布 `.error`，只报告并记录一次。
+    /// `load` 抛错和引擎发布的 `.error` 可能来自同一次失败。
     private func fail(_ message: String) {
         if case .failed = phase { return }
         log.error("playback failed: \(message, privacy: .public)")
@@ -548,13 +507,12 @@ final class PlayerModel {
     }
 
     private func restoreAfterBackgroundTeardown() {
-        // 引擎会释放没有理由保留的后台视频（暂停超过宽限期，或关闭后台音频时仍在播放），宿主必须重建。
         guard phase == .ready, engine.needsForegroundVideoRestore else { return }
         let generation = loadGeneration
         restoreTask?.cancel()
         restoreTask = Task {
             do {
-                // 引擎把已释放的会话报告为暂停，并要求以暂停状态重建；只有这次重建会读取 mount 的 autoplay 标志。
+                // 引擎释放后台视频后要求以暂停状态重建。
                 try await engine.reloadAtCurrentPosition { $0.autoplay = false }
             } catch is CancellationError {
                 return
@@ -567,7 +525,7 @@ final class PlayerModel {
 
     // MARK: 引擎观察
 
-    /// `@Published` 在 willSet 时触发，每个 sink 都用收到的值，不读引擎属性。
+    /// `@Published` 在 `willSet` 时通知，读取引擎属性会拿到旧值。
     private func subscribe() {
         guard subscriptions.isEmpty else { return }
         engine.$state
@@ -606,7 +564,7 @@ final class PlayerModel {
                 guard let self, let target = self.landingTarget, PlaybackPolicy.endsLanding(event, target: target)
                 else { return }
                 self.landingTarget = nil
-                // 暂停的会话不走时钟，所以直接取落点位置。
+                // 暂停时没有后续时钟更新，直接使用引擎报告的落点。
                 if case .landed(let rendered) = event.outcome, !self.isScrubbing { self.currentTime = rendered }
             }
             .store(in: &subscriptions)
@@ -618,14 +576,13 @@ final class PlayerModel {
             .store(in: &subscriptions)
     }
 
-    /// 引擎内部重建一个已经播放过的会话，这时读到的 0 不是真实位置。
     private var isEngineReloading: Bool { engineIsLoading && phase == .ready }
 
     private func engineStateChanged(_ state: PlaybackState) {
         if state != .seeking {
             let wasReloading = isEngineReloading
             engineIsLoading = state == .loading
-            // 重建期间被跳过的时钟 tick 可能不会再来（暂停的会话不走时钟）。
+            // 暂停时重建会话后，时钟不会再主动更新。
             if wasReloading, !engineIsLoading, !isScrubbing { currentTime = engine.currentTime }
         }
         switch state {
@@ -638,20 +595,18 @@ final class PlayerModel {
             autoHideTask?.cancel()
         case .ended:
             guard phase == .ready else { return }
-            // sink 在 willSet 时触发，这时 engine.state 还是结束前的状态，canSeek 读到的是结束前能否 seek。
+            // `willSet` 仍能读到结束前的 `canSeek`。播放结束后它恒为 false。
             seekableAtEnd = engine.canSeek
             phase = .ended
             isPlaying = false
             speedBoostEnded()
             savePosition(duration)
-            // 重播按钮在控件里，所以结束时控件保持显示（锁定时则在解锁后显示）。
             autoHideTask?.cancel()
             if !isLocked { controlsVisible = true }
         case .error(let message):
             guard phase == .loading || phase == .ready else { return }
             fail(engine.errorInfo?.message ?? message)
         case .idle, .loading, .seeking:
-            // ready 之后的 .loading 是切音轨或重载，不是重新打开；.seeking 是瞬态。
             break
         }
     }
@@ -707,8 +662,7 @@ final class PlayerModel {
         if let delay { scheduleHUDClear(after: delay) }
     }
 
-    /// VoiceOver 播报和发起 HUD 的动作放在一起，只播报每次手势出现一次的 HUD（加速、播放暂停、缩放）；
-    /// 音量、亮度和 seek 连续变化，不播报。捏合中浮层数值连续变化，缩放只在这里（松手或两指双击后）播报一次。
+    /// 只在缩放定格后播报，避免捏合过程中连续打断 VoiceOver。
     private func showZoomHUD() {
         showHUD(.zoom(pictureMode, scale: zoomScale), clearAfter: Self.hudFadeDelay)
         AccessibilityNotification.Announcement(HUDFormat.zoomLabel(pictureMode, scale: zoomScale)).post()
@@ -716,15 +670,12 @@ final class PlayerModel {
 
     private func scheduleHUDClear(after delay: Duration) {
         hudTask?.cancel()
-        // 加速期间显示的临时 HUD 消失后，把画面还给加速提示。
         hudTask = after(delay) { [weak self] in
             guard let self else { return }
             self.hud = self.isSpeedBoosted ? .speed : nil
         }
     }
 
-    /// 提交一次跳转。结束后引擎不接受 seek，落点早于结尾就从那里重新加载接着播，否则停在结尾；
-    /// 重新加载期间的跳转只更新 `currentTime`（holdsTimeline 挡住了时钟），加载完成后补 seek。
     private func commitSeek(to target: Double) {
         currentTime = target
         switch PlaybackPolicy.seekAction(
@@ -747,7 +698,7 @@ final class PlayerModel {
         Task {
             guard generation == loadGeneration else { return }
             await engine.seek(to: target, exact: true)
-            // 没有收到匹配的事件（seek 被延后或被截断）时兜底，时钟这时已经在目标位置。
+            // 引擎延后或截断 seek 时，可能不会发出匹配的结束事件。
             if landingTarget == target { landingTarget = nil }
         }
     }

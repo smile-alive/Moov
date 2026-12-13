@@ -4,7 +4,6 @@ import Testing
 
 @testable import Moov
 
-/// 片库页的加载、搜索和删除清理。文件操作用临时目录里的真实文件，播放记录用内存容器。
 @MainActor
 struct LibraryFolderModelTests {
     private func makeStore() throws -> PlaybackStore {
@@ -15,7 +14,6 @@ struct LibraryFolderModelTests {
         return PlaybackStore(container: container)
     }
 
-    /// 在新的临时目录里建好 `paths` 对应的文件，把目录交给 `body`，结束后删掉。
     private func withFiles(_ paths: [String], _ body: (URL) async throws -> Void) async throws {
         let root = FileManager.default.temporaryDirectory.appending(
             path: "LibraryFolderModelTests-\(UUID().uuidString)")
@@ -30,7 +28,6 @@ struct LibraryFolderModelTests {
         try Data().write(to: url)
     }
 
-    /// 有时长和进度的记录，`snapshots()` 才会给出。
     private func addRecord(_ store: PlaybackStore, _ url: URL) {
         let record = store.record(for: VideoFile(url: url))
         record.position = 10
@@ -41,8 +38,6 @@ struct LibraryFolderModelTests {
     private func names(_ videos: [LibraryVideo]?) -> [String]? {
         videos?.map(\.file.name).sorted()
     }
-
-    // MARK: 加载
 
     @Test func staleLoadDoesNotOverwriteNewerResult() async throws {
         let directory = URL(filePath: "/Library", directoryHint: .isDirectory)
@@ -56,7 +51,6 @@ struct LibraryFolderModelTests {
         let newer = model.beginLoad()
         await model.finishLoad(.success(listing("New")), generation: newer, leaveDirectory: { false })
         await model.finishLoad(.success(listing("Old")), generation: older, leaveDirectory: { false })
-        // 过期的失败既不覆盖列表，也不退回上一层。
         await model.finishLoad(.failure(CocoaError(.fileReadNoSuchFile)), generation: older) {
             Issue.record("过期的加载不应退回上一层")
             return true
@@ -65,8 +59,6 @@ struct LibraryFolderModelTests {
         #expect(model.listing?.folders.map(\.name) == ["New"])
         #expect(model.loadError == nil)
     }
-
-    // MARK: 搜索
 
     @Test func failedSearchEnumerationIsRetriedWhenQueryChanges() async throws {
         try await withFiles([]) { root in
@@ -85,8 +77,6 @@ struct LibraryFolderModelTests {
         }
     }
 
-    // MARK: 删除
-
     @Test func partialDeleteForgetsOnlyItemsGoneFromDisk() async throws {
         try await withFiles(["a.mkv", "b.mkv", "c.mkv"]) { root in
             let store = try makeStore()
@@ -95,7 +85,7 @@ struct LibraryFolderModelTests {
             let videos = try #require(model.listing?.videos)
             #expect(videos.map(\.file.name) == ["a", "b", "c"])
             for video in videos { addRecord(store, video.file.url) }
-            // b 在 App 外被删。删除进行到 b 时失败，a 已删，c 还在。
+            // 模拟第二个视频在 App 外被删除，让批量删除在中途失败。
             try FileManager.default.removeItem(at: videos[1].file.url)
 
             await #expect(throws: (any Error).self) { try await model.delete(videos.map(\.file.url), playing: nil) }
@@ -126,7 +116,6 @@ struct LibraryFolderModelTests {
         }
     }
 
-    /// 不用等重新读取，被删的行和被删文件夹里的行在 `delete` 返回时已经不在列表和搜索池里。
     @Test func deletedRowsDisappearBeforeReload() async throws {
         try await withFiles(["Films/Clip 1.mkv", "Films/Sub/Clip 2.mkv", "Clip 3.mkv", "Clip 4.mkv"]) { root in
             let store = try makeStore()
@@ -145,7 +134,7 @@ struct LibraryFolderModelTests {
             #expect(names(model.listing?.videos) == ["Clip 4"])
             #expect(names(model.searchPool) == ["Clip 4"])
             #expect(names(model.searchResults(sort: .dateAdded)) == ["Clip 4"])
-            // 文件夹里的视频的记录随文件夹一起清掉。用 allRecords 而不是按旧路径查，因为父目录已删，旧路径的 key 可能解析得不同。
+            // 父目录已删除，旧路径可能解析出不同的键。按旧路径查询会漏掉残留记录。
             #expect(store.allRecords().isEmpty)
         }
     }
@@ -165,13 +154,11 @@ struct LibraryFolderModelTests {
             try await model.rename(video.file.url, to: "Clip 9", playing: nil)
             try await model.rename(folder.url, to: "Shows", playing: nil)
 
-            // 还没重新读取时，行数不变，改名的行留在原位，进度跟到新名字上。
             #expect(model.listing?.videos.count == listing.videos.count)
             let renamed = try #require(model.listing?.videos[index])
             #expect(renamed.file.name == "Clip 9")
             #expect(model.progress(of: renamed) == 0.1)
             #expect(model.listing?.folders.map(\.name) == ["Shows"])
-            // 文件夹里的视频路径已变，搜索池里先拿掉，等重新读取。
             #expect(names(model.searchPool) == ["Clip 3", "Clip 9"])
         }
     }

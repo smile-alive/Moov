@@ -1,7 +1,6 @@
 import AetherEngine
 import Foundation
 
-/// 引擎没有上报的值不生成行。
 enum MediaInfoFormatter {
     static func videoRows(
         containerFormat: String?,
@@ -14,7 +13,7 @@ enum MediaInfoFormatter {
         bitrate: Int64,
         locale: Locale = .current
     ) -> [MediaInfoRow] {
-        // 数字先转成文本再插值，因为直接插值整数会带上 locale 的分组符（"3,840"）。
+        // 直接插入整数会给分辨率加上千位分隔符。
         let resolution = resolutionLabel(width: width, height: height).map {
             String(localized: "\(String(width)) × \(String(height)) (\($0))", in: locale)
         }
@@ -45,7 +44,6 @@ enum MediaInfoFormatter {
         ])
     }
 
-    /// 音轨列表里一条音轨的说明，如 "AAC · 立体声 · 英语"。
     static func audioTrackSummary(_ track: TrackInfo, locale: Locale = .current) -> String {
         var parts = [track.codec.uppercased()]
         if let channels = channelLabel(track.channels, locale: locale) { parts.append(channels) }
@@ -57,7 +55,6 @@ enum MediaInfoFormatter {
         pairs.compactMap { label, value in value.map { MediaInfoRow(label: label, value: $0) } }
     }
 
-    /// 固定 locale，数字写法不随设备地区变化。
     private static func decimal(_ value: Double, maxFraction: Int) -> String {
         value.formatted(
             .number.precision(.fractionLength(0...maxFraction)).grouping(.never).locale(
@@ -65,7 +62,6 @@ enum MediaInfoFormatter {
         )
     }
 
-    /// 单位是 bit/s；0 表示容器没有声明码率。
     static func bitrateLabel(_ bitsPerSecond: Int64) -> String? {
         guard bitsPerSecond > 0 else { return nil }
         let value = Double(bitsPerSecond)
@@ -85,8 +81,7 @@ enum MediaInfoFormatter {
         }
     }
 
-    /// `containerFormat` 是 libavformat 的名字（"matroska,webm"、"mov,mp4,m4a,3gp,3g2,mj2"、"mpegts"）。
-    /// 一个族对应多个扩展名时，按扩展名选标签。
+    /// libavformat 的容器名可能对应多种格式，需用扩展名区分。
     static func containerLabel(_ containerFormat: String?, fileExtension: String) -> String? {
         let ext = fileExtension.lowercased()
         let extLabel = ext.isEmpty ? nil : ext.uppercased()
@@ -104,8 +99,7 @@ enum MediaInfoFormatter {
         }
     }
 
-    /// 长边和短边各算一档，取较高的一档，所以裁成 3840×1608 的宽银幕片子仍然显示 4K。
-    /// 竖屏片源按长短边当横屏分档：1080×1920 是 1080p。
+    /// 按长短边分别分档后取较高档，竖屏和裁去黑边的片源仍能匹配原分辨率。
     static func resolutionLabel(width: Int, height: Int) -> String? {
         guard width > 0, height > 0 else { return nil }
         switch (max(width, height), min(width, height)) {
@@ -117,7 +111,6 @@ enum MediaInfoFormatter {
         }
     }
 
-    /// `codecName` 是 libavcodec 的名字（"hevc"、"h264"、"av1"）。
     static func codecLabel(_ codecName: String) -> String {
         switch codecName.lowercased() {
         case "hevc", "h265": "HEVC"

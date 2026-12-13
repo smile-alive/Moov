@@ -1,14 +1,11 @@
 import SwiftUI
 
-/// 视频行长按菜单的预览：缩略图、文件名、「时长 · 分辨率 编码 HDR · 文件大小 · 字幕数」。
 struct VideoMenuPreview: View {
     let video: LibraryVideo
-    /// 缩略图在这里读，不由列表传入，理由同 `VideoRow.previews`。
     let previews: MediaPreviewLoader
 
-    /// 打开时会自动加载的字幕数（和播放器同一套匹配和去重），打开预览时在后台读目录；读不到时不显示这一项。
     @State private var subtitleCount: Int?
-    /// 列表缩略图只有 480 px 宽，放大会糊，所以按卡片尺寸重取同一帧。
+    /// 列表缩略图放大会模糊，预览按卡片尺寸重新取帧。
     @State private var sharpThumbnail: UIImage?
     @Environment(\.displayScale) private var displayScale
 
@@ -35,7 +32,6 @@ struct VideoMenuPreview: View {
             let url = video.file.url
             subtitleCount = try? await OffMain.run { try SubtitleMatcher.matches(for: url).count }
         }
-        // 等列表那张生成后再取，保证是同一位置的帧。
         .task(id: preview?.thumbnail != nil) {
             guard let info = preview?.info, preview?.thumbnail != nil, sharpThumbnail == nil else { return }
             let outcome = await MediaPreviewLoader.still(

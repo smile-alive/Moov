@@ -45,7 +45,6 @@ import SwiftData
         for record in allRecords()
         where ResumePolicy.startPosition(saved: record.position, duration: record.duration) > 0 {
             let url = Self.url(forRelativePath: record.relativePath, documents: documents)
-            // 文件不在时读不到大小，同时充当存在检查。
             guard let size = Self.fileSize(at: url),
                 Self.isSameFile(recordedSize: record.fileSize, currentSize: size)
             else { continue }
@@ -54,8 +53,8 @@ import SwiftData
         return nil
     }
 
-    /// 播放器打开时就插入记录，duration 要等加载成功后保存进度才写入，所以打不开或加载中就退出的视频不会算作「最近播放」。
-    /// shortcut: 每条存了大小的记录在主线程 stat 一次，几百条以内无感；记录上千条卡顿时改成由调用方传入已知的文件大小。
+    /// 加载失败也会留下播放记录，用时长排除这些记录。
+    /// 主线程逐条校验文件大小。若片库刷新变慢，改用枚举目录时读到的大小。
     func snapshots() -> [String: PlaybackSnapshot] {
         var result: [String: PlaybackSnapshot] = [:]
         for record in allRecords() where record.duration > 0 {
@@ -74,8 +73,7 @@ import SwiftData
         moved([FileMove(from: from, to: to)]) { key, _ in renamedSubtitleKey(key) }
     }
 
-    /// 一批移动只读一次全表。移动和改名从不覆盖已有文件，所以目标路径下的记录都是外部删掉的文件留下的，
-    /// 先删掉，否则从没播过的视频移过去会接上别人的进度。
+    /// 移动不会覆盖文件。即使源文件没有播放记录，也要清除目标路径残留的进度。
     func moved(_ moves: [FileMove], renamedSubtitleKey: (String, FileMove) -> String) {
         let paths = moves.map {
             (
@@ -93,7 +91,7 @@ import SwiftData
             }.first
         }
 
-        // relativePath 是 unique，先把目标路径上的旧记录删掉并保存，再改 key，免得同一次保存里撞上约束。
+        // 先保存删除结果，再更新路径，否则会违反 `relativePath` 的唯一约束。
         let moving = Set(renames.map(\.record.relativePath))
         for record in records
         where !moving.contains(record.relativePath)
@@ -113,7 +111,6 @@ import SwiftData
         save()
     }
 
-    /// 一批删除只读一次全表。
     func removed(_ urls: [URL]) {
         let paths = urls.map { Self.relativePath(for: $0, documents: documents) }
         guard !paths.isEmpty else { return }
@@ -132,13 +129,12 @@ import SwiftData
         do {
             try container.mainContext.save()
         } catch {
-            // 磁盘满等 I/O 失败是环境问题，不能让播放中断，改动留在 context 里等下一次 save 重试。
+            // 保存失败时保留未提交的改动，等下次保存一起重试。
             log.error("save failed: \(error, privacy: .public)")
         }
     }
 
-    /// 只解析父目录的 symlink，这样 `/private/var` 和 `/var` 得到同一个 key。
-    /// 不存在的路径解析结果可能不同，只解析父目录也能保证文件移走或删掉后旧 URL 算出的 key 不变。
+    /// 只解析父目录的符号链接，让 `/var` 和 `/private/var` 共用同一个键，文件移走后键也不变。
     nonisolated static func relativePath(for url: URL, documents: URL = .documentsDirectory) -> String {
         let file = url.standardizedFileURL
         let path = file.deletingLastPathComponent().resolvingSymlinksInPath()
@@ -157,7 +153,7 @@ import SwiftData
         return recordedSize == currentSize
     }
 
-    /// 直接读磁盘，不用 URL 上可能缓存着的 resource value。
+    /// 直接读盘，绕过 URL 缓存的文件大小。
     nonisolated static func fileSize(at url: URL) -> Int64? {
         let attributes = try? FileManager.default.attributesOfItem(atPath: url.path(percentEncoded: false))
         return (attributes?[.size] as? NSNumber)?.int64Value
@@ -178,7 +174,6 @@ import SwiftData
         do {
             return try container.mainContext.fetch(descriptor)
         } catch {
-            // 读不出来是磁盘或存储的问题，按没有记录处理；Debug 安装包也不该因此在播放中崩溃。
             log.error("fetch records failed: \(error, privacy: .public)")
             return []
         }

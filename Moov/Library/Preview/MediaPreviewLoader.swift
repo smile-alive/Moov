@@ -3,20 +3,16 @@ import OSLog
 import Observation
 import UIKit
 
-/// 片库缩略图和媒体信息的后台生成（PRD 4.3 末段）。行出现时排队，一次只生成一个，低优先级，
-/// 结果落盘缓存。播放时暂停，并打断正在生成的那个，不和播放器抢解码器。
 @Observable @MainActor final class MediaPreviewLoader {
-    /// key 是 `LibraryVideo.cacheKey`。
-    /// shortcut: 解码好的缩略图一直留在内存里（每张约 0.5 MB），片库到上千个视频时改成按可见行淘汰的 LRU。
+    /// 缩略图常驻内存，每张约 0.5 MB。片库达到上千个视频时改用 LRU 缓存。
     private(set) var previews: [String: MediaPreview] = [:]
-    /// 生成期间发现文件还在变（拷贝进行中）时递增。目录监听看不到拷贝完成，页面据此过一会儿重新加载，用新的 key 再生成。
+    /// 目录通知不报告拷贝完成。文件仍在写入时，通知片库稍后重读。
     private(set) var changedFileCount = 0
 
     @ObservationIgnored private var queue = MediaPreviewQueue()
     @ObservationIgnored private var worker: Task<Void, Never>?
 
     private nonisolated static let log = Logger(subsystem: "dev.moov.app", category: "MediaPreview")
-    /// 像素宽度，够列表里最大的缩略图在 3x 屏上用。
     private nonisolated static let thumbnailWidth = 480
 
     func request(_ video: LibraryVideo) {
@@ -39,7 +35,6 @@ import UIKit
         startNext()
     }
 
-    /// 过热（`.serious`、`.critical`）时暂停并打断正在生成的那个，回落后继续（PRD 2.1）。
     func setThermalState(_ state: ProcessInfo.ThermalState) {
         let throttled = state == .serious || state == .critical
         guard throttled != queue.isThermallyThrottled else { return }
@@ -53,15 +48,13 @@ import UIKit
             let (preview, fileChanged) = await Self.generate(video)
             if let preview { previews[video.cacheKey] = preview }
             if fileChanged { changedFileCount += 1 }
-            // 只有被暂停打断的才放回队列；其他没结果的情况留到行下次出现时再排。
             queue.finished(requeue: preview == nil && Task.isCancelled)
             worker = nil
             startNext()
         }
     }
 
-    /// 先查磁盘缓存，没有就探测并取 10% 位置的帧。被取消、或文件在生成期间变了（还在拷贝，`fileChanged`）时
-    /// 不返回结果也不写缓存，免得把写到一半的文件记成失败。`cacheDirectory` 只有测试会换。
+    /// 文件仍在写入时不缓存探测结果，否则残缺文件的失败记录会阻止重试。
     @concurrent nonisolated static func generate(
         _ video: LibraryVideo, cacheDirectory: URL = MediaCache.directory
     ) async -> (preview: MediaPreview?, fileChanged: Bool) {
@@ -71,7 +64,7 @@ import UIKit
         let cancellation = ProbeCancellation()
         let probe: SourceProbe
         do {
-            // probe 同步阻塞，取消只能通过它自己的 token 传进去。
+            // 同步探测不会响应 Task 取消，必须通过 `ProbeCancellation` 中断。
             probe = try await withTaskCancellationHandler {
                 try AetherEngine.probe(url: url, cancellation: cancellation)
             } onCancel: {

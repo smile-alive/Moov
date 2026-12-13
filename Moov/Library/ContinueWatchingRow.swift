@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// 「继续观看」行：缩略图、文件名、剩余时间和播放图标。整行是一个导航链接，播放页自己从断点继续。
 struct ContinueWatchingRow: View {
     let video: LibraryVideo
-    /// 缩略图在行自己的 body 里读，理由同 `VideoRow.previews`。
     let previews: MediaPreviewLoader
     let position: Double
     let duration: Double
@@ -12,7 +10,6 @@ struct ContinueWatchingRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        // 辅助功能字号下缩略图跟着放大会把文字挤没，改成缩略图在上、占满行宽。
         let isStacked = dynamicTypeSize.isAccessibilitySize
         let layout = isStacked ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
         layout {
