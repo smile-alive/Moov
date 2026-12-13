@@ -11,15 +11,12 @@ struct LibraryManageTests {
 
     private func url(_ path: String) -> URL { documents.appending(path: path) }
 
-    // MARK: 移动目标
-
     @Test func moveDestinationMarksCurrentAndMovedSubtree() {
         let items = [url("Films"), url("Movie.mkv")]
         let source = MoveDestination.source(of: items)
         #expect(MoveDestination.status(of: documents, moving: items, from: source) == .current)
         #expect(MoveDestination.status(of: url("Films"), moving: items, from: source) == .insideMovedFolder)
         #expect(MoveDestination.status(of: url("Films/2024"), moving: items, from: source) == .insideMovedFolder)
-        // 只是名字以它开头的兄弟文件夹不算子孙。
         #expect(MoveDestination.status(of: url("Films 2"), moving: items, from: source) == .available)
         #expect(MoveDestination.status(of: url("Shows/Films"), moving: items, from: source) == .available)
     }
@@ -30,13 +27,10 @@ struct LibraryManageTests {
         #expect(source.map { MoveDestination.status(of: url("A"), moving: [], from: $0) } == .current)
     }
 
-    // MARK: 导入
-
-    /// 进度卡片的「取消」取消的是调用方的 Task，要靠 ImportRunner 转给在主线程之外跑的拷贝。
     @MainActor @Test func cancellingTheCallerCancelsTheImportWork() async {
         let task = Task { @MainActor in
             try await ImportRunner.run(onProgress: { _ in }) { _ in
-                // 等待有上限，取消没传过来时拷贝照常结束，测试失败而不是一直等。
+                // 限制等待次数，避免取消信号丢失时测试一直挂起。
                 for _ in 0..<5_000 {
                     if Task.isCancelled { break }
                     usleep(1_000)
@@ -48,8 +42,6 @@ struct LibraryManageTests {
 
         await #expect(throws: CancellationError.self) { try await task.value }
     }
-
-    // MARK: 删除确认
 
     @Test func deletionTextForVideos() {
         let one = DeletionRequest(items: [url("a.mkv")], videos: 1, subtitles: 0, folders: 0)
@@ -74,8 +66,6 @@ struct LibraryManageTests {
         let empty = DeletionRequest(items: [url("Empty")], videos: 0, subtitles: 0, folders: 1)
         #expect(empty.message(locale: chinese) == "删除后无法恢复。")
     }
-
-    // MARK: 用 Moov 打开
 
     @Test func incomingFileLocation() {
         #expect(IncomingFile.location(of: url("Inbox/Movie.mkv"), documents: documents) == .inbox)
@@ -112,7 +102,6 @@ struct LibraryManageTests {
         #expect(try IncomingFile.place(inPlace, documents: library) == inPlace)
     }
 
-    /// 重复「用 Moov 打开」同一个文件时，根目录已有同名同大小的就直接用它，不再多复制一份；大小不同才加序号。
     @Test func incomingFileReusesTheSameFileAlreadyInTheRoot() throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "IncomingFileTests-\(UUID().uuidString)")
         let library = root.appending(path: "Documents")
@@ -151,9 +140,7 @@ struct LibraryManageTests {
             try IncomingFile.place(outside.appending(path: "B.mp4"), documents: library).lastPathComponent == "B 2.mp4")
     }
 
-    // MARK: 导入类型
-
-    /// 依赖 Info.plist 的 `UTImportedTypeDeclarations`。测试以 App 为宿主运行，读的是 App 的声明。
+    /// 测试依赖宿主 App 在 Info.plist 中声明的文件类型。
     @Test func everyVideoExtensionHasDeclaredMovieType() {
         for ext in VideoFile.extensions {
             let type = UTType(filenameExtension: ext)
@@ -163,7 +150,7 @@ struct LibraryManageTests {
         #expect(ImportTypes.all.count == VideoFile.extensions.count + SubtitleMatcher.extensions.count)
     }
 
-    /// 「用 Moov 打开」声明的类型要正好覆盖 `VideoFile.extensions`，多了的话被拒的文件会留在 Inbox。
+    /// 声明不支持的类型会让系统把无法导入的文件留在 Inbox。
     @Test func openInDocumentTypesMatchSupportedExtensions() throws {
         let documentTypes = try #require(Bundle.main.infoDictionary?["CFBundleDocumentTypes"] as? [[String: Any]])
         let declared = documentTypes.flatMap { $0["LSItemContentTypes"] as? [String] ?? [] }.compactMap { UTType($0) }
@@ -176,8 +163,6 @@ struct LibraryManageTests {
             #expect(!declared.contains { type.conforms(to: $0) }, "\(ext) maps to \(type.identifier)")
         }
     }
-
-    // MARK: 预览详情
 
     @Test func menuDetailShowsWhatIsKnown() {
         let info = MediaInfo(

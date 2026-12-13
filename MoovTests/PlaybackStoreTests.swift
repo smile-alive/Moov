@@ -37,7 +37,6 @@ struct PlaybackStoreTests {
     }
 
     // MARK: 文件管理后的同步
-    // 以下测试使用临时目录里的真实文件，除注明外 key 是完整路径。
 
     private func makeStore(documents: URL = .documentsDirectory) throws -> (PlaybackStore, ModelContainer) {
         let container = try ModelContainer(
@@ -47,7 +46,6 @@ struct PlaybackStoreTests {
         return (PlaybackStore(container: container, documents: documents), container)
     }
 
-    /// 在新的临时目录里建好 `paths`，以 "/" 结尾的建为文件夹，把目录交给 `body`，结束后删掉。
     private func withFiles(_ paths: [String], _ body: (URL) throws -> Void) throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "PlaybackStoreTests-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
@@ -78,7 +76,6 @@ struct PlaybackStoreTests {
         return record
     }
 
-    /// 和片库调用点一样，把字幕改名规则交给 store。
     private func syncMove(_ store: PlaybackStore, from: URL, to: URL) {
         store.moved(from: from, to: to) { SubtitleTrackKey.afterMove($0, from: from, to: to) }
     }
@@ -187,7 +184,6 @@ struct PlaybackStoreTests {
         }
     }
 
-    /// 面对 `/var` 与 `/private/var` 那样的 symlink，文件移走后，旧 URL 算出的 key 必须和移动前一样。
     @Test func keyIsStableThroughASymlinkAfterTheFileIsGone() throws {
         try withFiles(["real/Movie.mkv"]) { root in
             let alias = root.appending(path: "alias")
@@ -240,7 +236,6 @@ struct PlaybackStoreTests {
         }
     }
 
-    /// 生产环境的 key 是 `documents` 下的相对路径，同步和「继续观看」都要按相对路径工作。
     @Test func syncWorksWithRelativeKeys() throws {
         try withFiles(["Films/a.mkv", "Films/a.zh.srt", "b.mkv"]) { root in
             let (store, _) = try makeStore(documents: root)
@@ -265,8 +260,7 @@ struct PlaybackStoreTests {
         }
     }
 
-    /// 设备上 Documents 在 `/var` 下，系统送来的 URL 可能以 `/private/var` 开头，反过来也一样。
-    /// documents 本身经过 symlink 时 key 仍然是相对路径。
+    /// 设备上的 Documents 路径可能以 `/var` 或 `/private/var` 开头。
     @Test func documentsBehindASymlinkStillGiveRelativeKeys() throws {
         try withFiles(["real/Films/a.mkv"]) { root in
             let real = root.appending(path: "real")
@@ -279,7 +273,7 @@ struct PlaybackStoreTests {
         }
     }
 
-    /// 播放器一打开就插入记录；打不开或加载中就退出的视频没写过 duration，不能排进「最近播放」。
+    /// 播放器打开时就会插入记录，即使随后加载失败。
     @Test func openedButNeverLoadedIsNotInSnapshots() throws {
         try withFiles(["Broken.mkv", "Played.mkv"]) { root in
             let (store, _) = try makeStore()
@@ -303,7 +297,6 @@ struct PlaybackStoreTests {
         #expect(store.allRecords().map(\.relativePath) == ["a.mkv", "b.mkv", "c.mkv"])
     }
 
-    /// 与续播采用同一条规则，看了不到 5 秒的从头播放，不进「继续观看」；剩余正好 30 秒仍算没看完。
     @Test func continueWatchingFollowsResumePolicy() throws {
         try withFiles(["Barely.mkv", "Edge.mkv"]) { root in
             let (store, _) = try makeStore()
@@ -323,7 +316,6 @@ struct PlaybackStoreTests {
         #expect(!PlaybackStore.isSameFile(recordedSize: 5, currentSize: 6))
     }
 
-    /// 同一路径换成了另一个文件时，不进「继续观看」和快照，再打开时进度和字幕选择清零。
     @Test func replacedFileStartsOver() throws {
         try withFiles(["Movie.mkv"]) { root in
             let (store, _) = try makeStore()
@@ -349,7 +341,6 @@ struct PlaybackStoreTests {
         }
     }
 
-    /// 加字段之前写下的记录没有大小，照常沿用，再打开时补上大小。
     @Test func recordsWithoutASizeAreKept() throws {
         try withFiles(["Movie.mkv"]) { root in
             let (store, _) = try makeStore()

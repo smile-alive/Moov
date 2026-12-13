@@ -70,7 +70,6 @@ struct MediaInfoFormatterTests {
         #expect(MediaInfoFormatter.resolutionLabel(width: 0, height: 0) == nil)
     }
 
-    /// 录屏和下载的竖屏视频以竖向尺寸编码，按长短边分档。
     @Test func labelsPortraitSourcesLikeLandscape() {
         #expect(MediaInfoFormatter.resolutionLabel(width: 1080, height: 1920) == "1080p")
         #expect(MediaInfoFormatter.resolutionLabel(width: 720, height: 1280) == "720p")

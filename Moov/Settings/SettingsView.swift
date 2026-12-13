@@ -1,7 +1,6 @@
 import AetherEngine
 import SwiftUI
 
-/// 推入式设置页。片库的 NavigationStack 按 `LibraryRoute.settings` 推入，下一级字幕样式页也走 `LibraryRoute`。
 struct SettingsView: View {
     let engine: AetherEngine
 
@@ -16,7 +15,7 @@ struct SettingsView: View {
     @AppStorage(PlayerSettings.Key.subtitleOutline) private var outline = PlayerSettings.Default.subtitleOutline
     @AppStorage(PlayerSettings.Key.subtitleUsesSystemStyle) private var usesSystemStyle =
         PlayerSettings.Default.subtitleUsesSystemStyle
-    // 语言偏好存的是 [String]，@AppStorage 不支持，用 @State 镜像并在变化时写回。
+    // `@AppStorage` 不支持 `[String]`，语言偏好单独写回。
     @State private var subtitleLanguage = LanguageOption.selection(from: PlayerSettings.preferredSubtitleLanguages())
     @State private var audioLanguage = LanguageOption.selection(from: PlayerSettings.preferredAudioLanguages())
 

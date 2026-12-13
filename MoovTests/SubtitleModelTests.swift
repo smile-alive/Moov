@@ -5,7 +5,6 @@ import Testing
 
 @testable import Moov
 
-/// 字幕选择和偏移的保存时机。引擎不加载视频，只当作接收选轨和偏移的对象；播放记录用内存容器。
 @MainActor
 struct SubtitleModelTests {
     private let container: ModelContainer
@@ -36,7 +35,6 @@ struct SubtitleModelTests {
 
         model.setOffset(0.5)
         model.setOffset(1.5)
-        // 内存里立即生效，落盘要等停手。
         #expect(model.offset == 1.5)
         #expect(record.subtitleOffset == 1.5)
         #expect(hasUnsavedChanges)

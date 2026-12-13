@@ -4,7 +4,6 @@ import UIKit
 @testable import Moov
 
 struct PlayerOrientationTests {
-    /// 设备向左横放时界面是 landscapeRight，反过来也一样。
     @Test func deviceLandscapeIsMirroredInTheInterface() {
         #expect(PlayerOrientation.mask(forDevice: .landscapeLeft) == .landscapeRight)
         #expect(PlayerOrientation.mask(forDevice: .landscapeRight) == .landscapeLeft)

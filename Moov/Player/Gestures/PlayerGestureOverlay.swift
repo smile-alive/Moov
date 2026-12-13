@@ -1,8 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// 一个 UIView 承载所有播放器手势 recognizer，共用一个 delegate。
-/// 单击要等双击失败后才触发（控制栏切换约有 0.3 s 延迟，和系统播放器一致）。
 struct PlayerGestureOverlay: UIViewRepresentable {
     let model: PlayerModel
 
@@ -40,7 +38,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
 
         private let singleTap = UITapGestureRecognizer()
         private let doubleTap = UITapGestureRecognizer()
-        /// 双击跳过后的累加窗口内，同一侧的点击只交给它，不等双击识别，抬手就再加一档。
+        /// 连续跳转期间，同侧单击直接累加，不等双击识别。
         private let skipTap = UITapGestureRecognizer()
         private let twoFingerDoubleTap = UITapGestureRecognizer()
         private let longPress = UILongPressGestureRecognizer()
@@ -49,11 +47,9 @@ struct PlayerGestureOverlay: UIViewRepresentable {
 
         private var panLock = PanAxisLock()
         private var panMode: PanMode?
-        /// 这次拖动有没有碰到范围两端（进度的开头或结尾、亮度或音量的 0% 或 100%）。
         private var panEdge: GestureEdge?
         private var volumeGestureEndedAt: TimeInterval?
         private var skipAccumulator = SkipAccumulator()
-        /// 最近一次交给 skipTap 的触点；skipTap 触发时它正是这次点击自己的触点。
         private var skipTapTouch: (time: TimeInterval, direction: PlayerModel.SkipDirection)?
         private var backgroundObserver: Task<Void, Never>?
 
@@ -88,7 +84,6 @@ struct PlayerGestureOverlay: UIViewRepresentable {
 
             volume.onChange = { [weak self] level in self?.systemVolumeChanged(level) }
 
-            // 亮度是系统级设置，App 不在前台时不能保持被改过的值。
             backgroundObserver = Task { [weak self] in
                 for await _ in NotificationCenter.default.notifications(
                     named: UIApplication.didEnterBackgroundNotification)
@@ -104,8 +99,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
             brightness.restore()
         }
 
-        /// 物理音量键等外部变化。连续手势进行中浮层归手势管，音量手势自己 set 的值会从这里回来，
-        /// 拖进度、亮度、捏合的浮层只在手指移动时刷新，被音量浮层换掉后不会自己回来。
+        /// 拖动和捏合只在手指移动时刷新提示，音量变化不能覆盖它们。
         private func systemVolumeChanged(_ level: Double) {
             if isActive(pinch) { return }
             switch panMode {
@@ -114,7 +108,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
             case .ignored, nil:
                 break
             }
-            // 音量手势最后一次 set 的回声可能在松手后才到，会把 0.5 秒的淡出重排成 1 秒。
+            // 松手后仍可能收到音量滑动的最后一次回调，不能让它重设淡出时间。
             if let endedAt = volumeGestureEndedAt, ProcessInfo.processInfo.systemUptime - endedAt < 0.3 { return }
             model.systemVolumeChanged(to: level)
         }
@@ -136,8 +130,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
             return true
         }
 
-        /// 长按和 pan 互斥，谁先开始，触点就归谁。
-        /// model 会拒绝的长按（暂停、加载中、已结束）直接失败，触点留给 pan。
+        /// 暂停或加载时让长按识别失败，以便手指停留后仍能滑动。
         func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
             if recognizer === pan { return !isActive(longPress) }
             if recognizer === longPress { return !isActive(pan) && model.phase == .ready && model.isPlaying }
@@ -170,11 +163,11 @@ struct PlayerGestureOverlay: UIViewRepresentable {
             }
         }
 
-        /// `time` 用系统 uptime 时钟，和 `UITouch.timestamp` 一致。
+        /// 计时基准须与 `UITouch.timestamp` 一致。
         private func skip(
             _ direction: PlayerModel.SkipDirection, at time: TimeInterval = ProcessInfo.processInfo.systemUptime
         ) {
-            // model 会拒绝时不能累加，因为打开的累加窗口会把之后 0.6 秒内同侧的单击都交给 skipTap。
+            // 无效跳转不能开始累加，否则同侧单击将无法切换控件。
             guard model.acceptsSkip(direction) else { return }
             let step = PlayerSettings.doubleTapSkipSeconds()
             let total = skipAccumulator.register(direction, step: step, at: time)
@@ -212,7 +205,6 @@ struct PlayerGestureOverlay: UIViewRepresentable {
                     guard let axis = panLock.update(translation: translation) else { return }
                     let mode = beginPan(axis, at: recognizer.location(in: view))
                     panMode = mode
-                    // 回差取整个拖动范围的 2%（整屏宽度对应的进度跨度、亮度音量的 0...1）。
                     switch mode {
                     case .scrub(let start):
                         panEdge = GestureEdge(
@@ -253,8 +245,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
         private func updatePan(_ mode: PanMode, translation: CGPoint) {
             let size = view.bounds.size
             let dx = translation.x - panLock.origin.x
-            // 向上拖是调高。按整屏高度算的话竖屏要拖约 870pt 才走完 0...1，一次拖不完；
-            // 改按短边的 60% 算，横竖屏手感一致，一次拖动能从头拉到尾。
+            // 按屏幕短边计算行程，竖屏时单次滑动也能调完整个范围。
             let levelSpan = min(size.width, size.height) * 0.6
             let dy = levelSpan > 0 ? Double((translation.y - panLock.origin.y) / levelSpan) : 0
             switch mode {
@@ -280,8 +271,6 @@ struct PlayerGestureOverlay: UIViewRepresentable {
             }
         }
 
-        /// 拖到头（进度的开头或结尾、亮度或音量的 0% 或 100%）时轻震一下，过程中不震。
-        /// 只有手势走这里，进度条和物理音量键有系统自己的反馈。
         private func noteEdge(_ value: Double, max upper: Double) {
             if panEdge?.reached(value, max: upper) == true { model.boundaryReached() }
         }

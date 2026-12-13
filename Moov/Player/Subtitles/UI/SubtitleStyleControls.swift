@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// 字号、描边、底部边距三项控件，字幕面板和设置页共用同一组存储 key。
 struct SubtitleStyleControls: View {
     @AppStorage(PlayerSettings.Key.subtitleFontScale) private var fontScale = PlayerSettings.Default.subtitleFontScale
     @AppStorage(PlayerSettings.Key.subtitleOutline) private var outline = PlayerSettings.Default.subtitleOutline
@@ -18,7 +17,7 @@ struct SubtitleStyleControls: View {
                     step: PlayerSettings.subtitleFontScaleStep
                 )
                 .accessibilityLabel("Font Size")
-                // 默认会按范围百分比朗读（1.0 读成 33%），改读倍数。
+                // VoiceOver 默认按范围读百分比，会把 1.0 倍读成 33%。
                 .accessibilityValue(
                     Text(verbatim: fontScale.formatted(.number.precision(.fractionLength(1))) + "×"))
             }

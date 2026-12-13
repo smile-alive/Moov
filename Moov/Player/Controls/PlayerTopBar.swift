@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// 符号为 title3 medium，标签最小 30 pt；加上 glass 样式自带的 padding，每个圆钮 44 pt，
-/// 与系统 bar button 一样大。
 struct PlayerTopBar: View {
     let model: PlayerModel
     let onClose: () -> Void

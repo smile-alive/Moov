@@ -6,7 +6,6 @@ struct PlayerView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
-    /// 离开前台时的界面方向，回到前台后转回去。
     @State private var departedOrientation: UIInterfaceOrientation?
 
     init(engine: AetherEngine, file: VideoFile, store: PlaybackStore) {
@@ -18,7 +17,6 @@ struct PlayerView: View {
             Color.black
                 .ignoresSafeArea()
             GeometryReader { proxy in
-                // 缩放在宿主侧完成，surface 放大布局并居中，engine 保持 aspect-fit。
                 AetherPlayerSurface(engine: model.engine)
                     .frame(width: proxy.size.width * model.zoomScale, height: proxy.size.height * model.zoomScale)
                     .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
@@ -31,7 +29,7 @@ struct PlayerView: View {
                 .ignoresSafeArea()
                 .sensoryFeedback(.impact(weight: .light), trigger: model.isSpeedBoosted) { _, boosted in boosted }
                 .sensoryFeedback(.impact(weight: .light), trigger: model.boundaryBumps)
-                // VoiceOver 下 UIKit 手势收不到点击，整个手势层是一个元素，激活等于单击（显示或隐藏控件）。
+                // VoiceOver 会接管点击，手势层需提供等效的激活动作。
                 .accessibilityElement()
                 .accessibilityLabel(Text(verbatim: model.file.name))
                 .accessibilityHint(
@@ -47,15 +45,14 @@ struct PlayerView: View {
             PlayerControlsLayer(model: model, onClose: close)
             PlayerStatusLayer(model: model, onClose: close)
         }
-        // 这两个动作从焦点元素沿祖先往上找，挂在最外层，焦点在控件上时也能收到。
+        // 把动作挂在共同祖先上，焦点落在任一控件时都能触发。
         .accessibilityAction(.magicTap) { model.togglePlayPause() }
         .accessibilityAction(.escape, close)
         .toolbarVisibility(.hidden, for: .navigationBar)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
-        // 锁定后，第一次边缘滑动只显示系统提示，不会退出页面。
         .defersSystemGestures(on: model.isLocked ? .all : [])
-        // 隐藏返回按钮会连带关掉交互式返回，锁定时误触左边缘右滑不会退出播放页。
+        // 隐藏返回按钮也会禁用侧滑返回。
         .navigationBarBackButtonHidden(model.isLocked)
         .sheet(item: $model.presentedPanel) { panel in
             Group {
@@ -64,7 +61,6 @@ struct PlayerView: View {
                 case .audio: AudioTrackPanel(model: model)
                 }
             }
-            // 背后的页面始终是深色，亮色 sheet 盖在上面在暗处会刺眼。
             .preferredColorScheme(.dark)
             .presentationDetents([.medium, .large])
             .presentationCompactAdaptation(horizontal: .sheet, vertical: .sheet)
@@ -76,7 +72,7 @@ struct PlayerView: View {
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             model.scenePhaseChanged(newPhase)
-            // 只在刚离开 active 时记方向，因为从后台回来途中的 inactive 已经是系统给的方向。
+            // 回到前台也会经过 `inactive`，此时系统可能已重设方向。
             if oldPhase == .active {
                 departedOrientation = PlayerOrientation.interfaceOrientation
             } else if newPhase == .active, let departed = departedOrientation {
@@ -84,18 +80,14 @@ struct PlayerView: View {
                 PlayerOrientation.restore(departed)
             }
         }
-        // 锁定除了防误触，也把界面固定在锁定时的方向。
         .onChange(of: model.isLocked) { _, locked in
             if locked { PlayerOrientation.lockToCurrent() } else { PlayerOrientation.unlock() }
         }
-        // 隐藏的控件不在无障碍树里；VoiceOver 开着时控件一直显示，自动隐藏也会跳过。
-        // 关掉 VoiceOver 后没有别的路径重新排自动隐藏，这里重新开始计时。
         .onChange(of: voiceOverEnabled, initial: true) { _, enabled in
             if enabled { model.showControls() } else { model.voiceOverEnded() }
         }
     }
 
-    /// 退出只有离开页面这一条路，之后由 `onDisappear` 关闭 model。
     private func close() {
         dismiss()
     }

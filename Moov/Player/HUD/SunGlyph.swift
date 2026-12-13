@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// 亮度图标。`sun.max.fill` 没有可变图层，光芒长短不能随数值变，
-/// 所以照控制中心的样子自己画：亮度越高光芒越长，0 时只剩圆点。
+/// `sun.max.fill` 没有可变图层，无法按亮度调整光芒长度。
 struct SunGlyph: Shape {
     var level: Double
 

@@ -32,7 +32,6 @@ struct MediaPreviewTests {
 
     // MARK: 生成
 
-    /// 临时目录里内容不是任何容器的「视频」，probe 一定失败。属性按这个目录读，key 和磁盘上的文件一致。
     private func brokenVideo(in directory: URL) throws -> LibraryVideo {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appending(path: "broken.mkv")
@@ -55,7 +54,7 @@ struct MediaPreviewTests {
         #expect(MediaCache.read(video.cacheKey, in: cache)?.info == .unknown)
     }
 
-    /// 读完属性后文件在拷贝中又被写入，不把写到一半的文件记成失败。
+    /// 文件可能仍在写入，不能把这次预览失败记入缓存。
     @Test func fileChangedDuringGenerationIsNotCached() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(
             path: "MediaPreviewGenerate-\(UUID().uuidString)")
@@ -92,21 +91,18 @@ struct MediaPreviewTests {
 
     // MARK: 排队
 
-    /// `file` 默认按 key 取名；同一个文件还在拷贝中换了 key 时传同一个 `file`。
     private func video(_ key: String, file: String? = nil) -> LibraryVideo {
         let name = file ?? key
         return LibraryVideo(
             file: VideoFile(url: URL(filePath: "/\(name).mkv")), relativePath: name, added: .distantPast, cacheKey: key)
     }
 
-    /// 文件还在拷贝时同一行换了 key，旧 key 排着的请求作废，正在生成的跑完后不放回队列。
     @Test func newKeyForTheSameFileDropsTheStaleRequest() {
         var queue = MediaPreviewQueue()
         queue.request(video("a1", file: "a"))
         queue.request(video("b"))
         queue.request(video("a2", file: "a"))
         #expect(queue.pending.map(\.cacheKey) == ["b", "a2"])
-        // 旧 key 的请求方已经清掉，最后一次撤销新 key 就移出队列。
         queue.cancel(video("a2", file: "a"))
         #expect(queue.pending.map(\.cacheKey) == ["b"])
 
@@ -144,7 +140,7 @@ struct MediaPreviewTests {
         #expect(queue.pending.isEmpty)
     }
 
-    /// 同一视频在「继续观看」和列表里各请求一次时，一行滚出屏幕不撤掉另一行的请求。
+    /// 同一视频可能同时出现在继续观看区和列表中。
     @Test func cancelOnlyDropsTheRequestWhenEveryRequesterLeft() {
         var queue = MediaPreviewQueue()
         queue.request(video("a"))
@@ -154,7 +150,6 @@ struct MediaPreviewTests {
         #expect(queue.pending.map(\.cacheKey) == ["a"])
         queue.cancel(video("a"))
         #expect(queue.pending.isEmpty)
-        // 没有对应请求的撤销不影响计数。
         queue.cancel(video("a"))
         queue.request(video("a"))
         #expect(queue.pending.map(\.cacheKey) == ["a"])

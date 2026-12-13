@@ -33,8 +33,7 @@ targets:
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UIBackgroundModes: [audio]
-        # 分享面板、AirDrop、文件 App「用 Moov 打开」（PRD 4.1）。只列 VideoFile.extensions 对应的类型。
-        # 写 public.movie 会连 mpg、3gp 也交给 Moov，被拒的文件留在 Inbox。测试核对两边一致。
+        # 只列 VideoFile.extensions 对应的类型；写 public.movie 会连 mpg、3gp 也交给 Moov，被拒的文件留在 Inbox。测试核对两边一致。
         CFBundleDocumentTypes:
           - CFBundleTypeName: Video
             CFBundleTypeRole: Viewer
