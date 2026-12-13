@@ -251,11 +251,19 @@ final class PlayerModel {
         showHUD(.seek(target: clamped, delta: clamped - scrubOrigin))
         // 结束后引擎不接受 seek，松手时再按落点重新加载。
         guard phase == .ready else { return }
+        // 按下时零位移的那次回调也会走到这里，没离开起点就不 seek，否则轻点进度条会 seek 两次、画面顿一下。
+        guard PlaybackPolicy.scrubCommits(origin: scrubOrigin, target: clamped, didSeek: didSeekWhileScrubbing)
+        else { return }
         let now = ContinuousClock.now
         if let lastScrubSeek, now - lastScrubSeek < Self.scrubSeekInterval { return }
         lastScrubSeek = now
         didSeekWhileScrubbing = true
-        Task { await engine.seek(to: clamped) }
+        let generation = loadGeneration
+        Task {
+            // close() 或重新加载之后才轮到执行时，不能再动共享引擎。
+            guard generation == loadGeneration else { return }
+            await engine.seek(to: clamped)
+        }
     }
 
     func scrubEnded(commit: Bool) {
@@ -319,6 +327,8 @@ final class PlayerModel {
     /// 物理音量键改了系统音量。窗口里的 MPVolumeView 压住了系统音量 HUD，由这里代替；
     /// 锁定时也显示，连续按键时计时重新开始。
     func systemVolumeChanged(to level: Double) {
+        // 拖进度条时浮层是 seek 预览，换成音量后手指不动就回不来。手势层的拖动由 Coordinator 自己挡。
+        guard !isScrubbing else { return }
         showHUD(.volume(min(max(level, 0), 1)), clearAfter: Self.volumeKeyHUDDelay)
     }
 
@@ -721,14 +731,21 @@ final class PlayerModel {
             phase: phase, reloadingAfterEnd: holdsTimeline, target: target, duration: duration)
         {
         case .seek: seekExactly(to: target)
-        case .reload: Task { await load(from: target, holdingTimeline: true) }
+        case .reload:
+            let generation = loadGeneration
+            Task {
+                guard generation == loadGeneration else { return }
+                await load(from: target, holdingTimeline: true)
+            }
         case .deferUntilLoaded, .ignore: break
         }
     }
 
     private func seekExactly(to target: Double) {
         landingTarget = target
+        let generation = loadGeneration
         Task {
+            guard generation == loadGeneration else { return }
             await engine.seek(to: target, exact: true)
             // 没有收到匹配的事件（seek 被延后或被截断）时兜底，时钟这时已经在目标位置。
             if landingTarget == target { landingTarget = nil }
