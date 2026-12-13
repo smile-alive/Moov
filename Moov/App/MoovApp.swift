@@ -5,7 +5,6 @@ import SwiftUI
 @main
 struct MoovApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    // 整个 App 生命周期只用一个 engine，AetherEngine 本来就设计成跨多次 load 复用。
     private let engine: AetherEngine
     private let store: PlaybackStore
     @State private var showsSplash = true
@@ -14,9 +13,9 @@ struct MoovApp: App {
         PlayerSettings.registerDefaults()
         do {
             let engine = try AetherEngine()
-            // 没有 AVPlayerViewController 承载 layer，所以由 engine 自己激活 audio session。
+            // 播放器没有 AVPlayerViewController，音频会话由引擎激活。
             engine.nativeAudioSessionActivationEnabled = true
-            // 裸 layer 在 AVKit 里不会有 Now Playing 卡片；这些开关在建立 route 时读取，所以在这里一次设好。
+            // AVKit 不会为独立的播放图层创建 Now Playing 卡片。引擎在建立播放会话时读取这些开关。
             engine.ownsVideoNowPlayingSession = true
             engine.ownsVideoNowPlayingCommands = true
             engine.ownsSoftwareNowPlaying = true

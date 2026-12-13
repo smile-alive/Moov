@@ -1,18 +1,11 @@
 import Foundation
 
-/// 片库文件管理拒绝执行或没能完成的操作。文件系统本身的失败直接抛 `FileManager` 的错误。
 enum LibraryError: Error, Equatable {
-    /// 导入、打开在后台时被系统中止（后台时间用完），本批已全部撤回。用户取消抛的是 `CancellationError`。
     case importInterrupted
-    /// 去首尾空白后为空、含 "/" 或以 "." 开头。
     case invalidName
-    /// 重命名的目标已被占用（视频本身或它的某个字幕）。
     case nameTaken(URL)
-    /// 把文件夹移到它自身或它的子孙里。
     case moveIntoItself(URL)
-    /// 冲突策略为 `.fail` 时，目标文件夹里已有同名项的待移动项。
     case conflict([URL])
-    /// 待操作项是正在播放的视频（关联值）或包含它的文件夹（PRD 4.3）。
     case playing(URL)
     case changedSinceConfirmation
 }

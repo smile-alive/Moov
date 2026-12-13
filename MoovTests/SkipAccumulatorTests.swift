@@ -7,13 +7,11 @@ struct SkipAccumulatorTests {
         var accumulator = SkipAccumulator()
         #expect(accumulator.register(.forward, step: 10, at: 0) == 10)
         #expect(accumulator.register(.forward, step: 10, at: 0.5) == 20)
-        // 窗口从最近一次点击起算，不是从第一次。
         #expect(accumulator.register(.forward, step: 10, at: 1.0) == 30)
     }
 
     @Test func everyTapAfterADoubleTapAddsAStep() {
         var accumulator = SkipAccumulator()
-        // 第一下点击不在窗口内，交给双击识别；双击触发后第 3、4、5 下各加一档。
         #expect(accumulator.continuation(in: .right, at: 0) == nil)
         #expect(accumulator.register(.forward, step: 10, at: 0.2) == 10)
         var totals: [Int] = []

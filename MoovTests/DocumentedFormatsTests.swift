@@ -3,7 +3,6 @@ import Testing
 
 @testable import Moov
 
-/// PRD 和两份 README 都抄了一份字幕扩展名列表，以 `SubtitleMatcher.extensions` 为准。
 struct DocumentedFormatsTests {
     private static let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 

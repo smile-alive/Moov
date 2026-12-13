@@ -1,9 +1,9 @@
 import AetherEngine
 import MediaPlayer
 
-/// 设置锁屏信息；`stop()` 会清掉它，所以每次 load 前都要调用。
+/// `stop()` 会清空锁屏信息，每次加载前都要重新设置。
 enum NowPlayingMetadata {
-    // shortcut: 只放标题，引擎在 load 前没有低成本取帧的办法，有海报来源后再升级。
+    // 加载前取帧开销大，有现成海报时再添加封面。
     @MainActor static func stage(for file: VideoFile, on engine: AetherEngine) {
         engine.setNowPlayingInfo([MPMediaItemPropertyTitle: file.name])
     }

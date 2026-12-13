@@ -24,7 +24,6 @@ struct SubtitleImportTests {
         #expect(try Data(contentsOf: first) == Data("picked".utf8))
         #expect(fileManager.fileExists(atPath: picked.path(percentEncoded: false)))
 
-        // 再导入同一份字幕时，复用已有副本，不因目标已存在而报错。
         #expect(try SubtitleModel.placeImport(picked, besideVideo: video).lastPathComponent == "Movie.srt")
         #expect(
             try fileManager.contentsOfDirectory(atPath: library.path(percentEncoded: false)).sorted() == [

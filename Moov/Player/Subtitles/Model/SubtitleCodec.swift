@@ -1,6 +1,6 @@
 import Foundation
 
-/// 引擎自带的位图判断是 internal 的，这里重复实现一份。
+/// 引擎没有公开判断位图字幕的方法。
 enum SubtitleCodec {
     private static let bitmapMarkers = ["pgs", "hdmv", "dvb_sub", "dvbsub", "dvd_sub", "dvdsub", "vobsub", "xsub"]
 
@@ -9,7 +9,7 @@ enum SubtitleCodec {
         return bitmapMarkers.contains { name.contains($0) }
     }
 
-    /// 外挂的 ASS 和 SSA 文件都报 "ass"，内嵌的 SSA 轨道可能报 "ssa"。
+    /// 引擎把外挂 SSA 标为 `ass`，内嵌 SSA 则可能标为 `ssa`。
     static func isASS(_ codec: String) -> Bool {
         let name = codec.lowercased()
         return name == "ass" || name == "ssa"

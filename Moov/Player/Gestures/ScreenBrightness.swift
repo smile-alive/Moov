@@ -1,10 +1,9 @@
 import UIKit
 
-/// 滑动手势用的屏幕亮度。记住页面开始时的值，`restore()` 时还原。
 @MainActor
 final class ScreenBrightness {
     private weak var view: UIView?
-    /// 连同原始值一起保存，因为 `restore()` 运行时 view 可能已经离开 window。
+    /// 恢复亮度时视图可能已离开窗口，因此要保留原来的屏幕。
     private var changed: (screen: UIScreen, original: CGFloat)?
 
     init(view: UIView) {

@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// 冷启动时盖在片库上的开场动画：播放三角先回弹，再放大成镂空，片库从三角里露出来。
-/// 首帧必须和系统启动屏（project.yml 的 UILaunchScreen）逐像素一致，否则切换时会闪一下。
+/// 首帧与 `UILaunchScreen` 不一致时，切换会闪烁。
 struct SplashOverlay: View {
     let onFinish: () -> Void
 
@@ -44,7 +43,7 @@ struct SplashOverlay: View {
         try? await Task.sleep(for: .seconds(0.15))
         withAnimation(.easeInOut(duration: 0.2)) { scale = 0.85 }
         try? await Task.sleep(for: .seconds(0.2))
-        // 三角形的斜边要放到很大才能盖住屏幕右侧两个角，所以末段再淡出收尾，不让蓝色残角停留。
+        // 三角形最后才覆盖右侧两角，淡出可以提前消除残留的底色。
         withAnimation(.easeIn(duration: 0.45)) { scale = 60 }
         withAnimation(.easeOut(duration: 0.12)) { glyphOpacity = 0 }
         try? await Task.sleep(for: .seconds(0.3))

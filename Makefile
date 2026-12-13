@@ -27,7 +27,6 @@ test:
 		-clonedSourcePackagesDirPath .build/spm -derivedDataPath .build/dd \
 		CODE_SIGNING_ALLOWED=NO
 
-# 签名团队不写进 project.yml，每次从命令行传入：make device TEAM=XXXXXXXXXX DEVICE=<udid>
 device:
 	@test -n "$(TEAM)" || { echo "usage: make device TEAM=<team id> DEVICE=<device udid>"; exit 1; }
 	@test -n "$(DEVICE)" || { echo "usage: make device TEAM=<team id> DEVICE=<device udid>"; exit 1; }

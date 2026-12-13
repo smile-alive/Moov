@@ -32,7 +32,6 @@ struct SubtitleStyleSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    // 和 SubtitleOverlay 的文字样式保持一致，预览才可信。
     private var preview: some View {
         SystemCaptionStyleReader { system in
             SubtitleText(

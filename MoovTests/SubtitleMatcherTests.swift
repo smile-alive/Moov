@@ -123,7 +123,6 @@ struct SubtitleMatcherTests {
 
         #expect(try SubtitleMatcher.importDestination(for: picked, video: video).lastPathComponent == "Movie.2024.srt")
 
-        // 已有不同字幕占了原名，第二个名字也被占后，依次递增序号。
         try Data("other".utf8).write(to: library.appending(path: "Movie.2024.srt"))
         #expect(
             try SubtitleMatcher.importDestination(for: picked, video: video).lastPathComponent == "Movie.2024.2.srt")
@@ -131,7 +130,6 @@ struct SubtitleMatcherTests {
         #expect(
             try SubtitleMatcher.importDestination(for: picked, video: video).lastPathComponent == "Movie.2024.3.srt")
 
-        // 已导入过的文件直接复用，不再复制。
         try fileManager.copyItem(at: picked, to: library.appending(path: "Movie.2024.3.srt"))
         #expect(
             try SubtitleMatcher.importDestination(for: picked, video: video).lastPathComponent == "Movie.2024.3.srt")
@@ -199,7 +197,7 @@ struct SubtitleMatcherTests {
 
         #expect(try SubtitleMatcher.importDestination(for: picked, video: video).lastPathComponent == "Movie.zh.srt")
 
-        // 同名视频自己的字幕不算这个视频已有的，内容相同也要另存一份。
+        // `Movie.mp4.srt` 只属于 `Movie.mp4`，即使内容相同也不能复用。
         try fileManager.removeItem(at: root.appending(path: "Movie.zh.srt"))
         try Data("same".utf8).write(to: root.appending(path: "Movie.mp4.srt"))
         #expect(try SubtitleMatcher.importDestination(for: picked, video: video).lastPathComponent == "Movie.mkv.srt")
@@ -237,12 +235,12 @@ struct SubtitleMatcherTests {
             try SubtitleMatcher.matches(for: root.appending(path: video)).map(\.url.lastPathComponent)
         }
 
-        // 两个同名视频各导入过一次、其中一个已删时，留自己名下的那份。
+        // 另一个同名视频已删除，留下了内容相同的字幕。
         try write("same", to: "Movie.mkv.srt", "Movie.mp4.srt")
         #expect(try listed(for: "Movie.mkv") == ["Movie.mkv.srt"])
         #expect(try listed(for: "Movie.mp4") == ["Movie.mp4.srt"])
 
-        // 导入被隐藏的那份或它在别处的副本，得到的是列出来的那份。
+        // 即使选中隐藏的副本，导入后也要能在列表中选中对应字幕。
         let copy = outside.appending(path: "copy.srt")
         try Data("same".utf8).write(to: copy)
         for source in [root.appending(path: "Movie.mp4.srt"), copy] {
@@ -254,12 +252,11 @@ struct SubtitleMatcherTests {
             try SubtitleMatcher.importDestination(for: copy, video: root.appending(path: "Movie.mp4"))
                 .lastPathComponent == "Movie.mp4.srt")
 
-        // 带语言的优先于不带的；内容不同的都留着。
         try write("tagged", to: "Movie.srt", "Movie.zh.srt")
         try write("other", to: "Movie.en.srt")
         #expect(try listed(for: "Movie.mkv") == ["Movie.en.srt", "Movie.mkv.srt", "Movie.zh.srt"])
 
-        // 自己名下不带语言的那份留下，沿用被隐藏那份的语言 tag。
+        // 优先保留本视频的字幕文件，语言标签取自内容相同的副本。
         try write("inherit", to: "Movie.mkv.2.srt", "Movie.mp4.chs.srt")
         let kept = try SubtitleMatcher.matches(for: root.appending(path: "Movie.mkv"))
         #expect(

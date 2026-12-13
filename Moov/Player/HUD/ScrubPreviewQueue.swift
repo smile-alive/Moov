@@ -1,10 +1,8 @@
-/// 同一时间只解码一帧，后面只记最新的目标。拖动时每次 pan 更新都会请求一帧，
-/// 每次都取消正在进行的解码，就一帧也解不完。
+/// 每次手指移动都取消解码会导致取不到帧。等当前帧完成后只处理最新位置。
 struct ScrubPreviewQueue {
     private var isDecoding = false
     private var pending: Double?
 
-    /// 需要立即开始解码时，返回要解码的目标。
     mutating func request(_ seconds: Double) -> Double? {
         guard isDecoding else {
             isDecoding = true
@@ -14,7 +12,6 @@ struct ScrubPreviewQueue {
         return nil
     }
 
-    /// 解码期间若有新目标到达，返回下一个要解码的目标。
     mutating func finished() -> Double? {
         let next = pending
         pending = nil

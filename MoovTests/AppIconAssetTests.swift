@@ -3,8 +3,7 @@ import Testing
 
 @testable import Moov
 
-/// 图标的三角形以 `design/app-icon/simple/play.svg` 为准，配色以 `Moov/AppIcon.icon/icon.json` 为准，
-/// 这里核对 App 里从它们派生的副本。测试在模拟器里运行，能直接读仓库里的源文件。
+/// 模拟器能通过 `#filePath` 直接读取仓库里的设计文件。
 struct AppIconAssetTests {
     private static let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 
@@ -40,11 +39,11 @@ struct AppIconAssetTests {
         }
     }
 
-    /// SVG 里每段直线的两端就是圆角的切点，用 `PlayGlyphShape` 的顶点和半径算出切点，应和它们重合。
+    /// SVG 里每段直线的端点也是圆角的切点。
     @Test func shapeReproducesDesignPath() throws {
         let d = try Self.attribute("d", in: Self.text(Self.designSVG))
         let numbers = d.split(whereSeparator: { !"0123456789.-".contains($0) }).compactMap { Double($0) }
-        // M x y, A r r 0 0 1 x y, L x y, A ..., L x y, A ...：取每段的终点。
+        // 路径从 M 开始，随后交替出现圆弧 A 和直线 L。圆弧终点前有 5 个参数。
         var endpoints = [CGPoint(x: numbers[0], y: numbers[1])]
         var index = 2
         var radii: [Double] = []
@@ -76,14 +75,11 @@ struct AppIconAssetTests {
             }
         }
         for point in endpoints {
-            // SVG 的切点坐标取了一位小数，右尖附近和理论值差约 0.7（1024 画布），所以容差取 1。
+            // 右侧圆角的切点与理论值相差约 0.7，容差取 1。
             #expect(tangents.contains { abs($0.x - point.x) < 1 && abs($0.y - point.y) < 1 }, "\(point)")
         }
     }
 
-    // MARK: 配色
-
-    /// `srgb:0.49020,0.72157,1.00000,1.00000` 转成 0~255 的 RGB。
     private static func rgb(iconColor: String) -> [Int] {
         iconColor.dropFirst("srgb:".count).split(separator: ",").prefix(3).map { Int((Double($0)! * 255).rounded()) }
     }

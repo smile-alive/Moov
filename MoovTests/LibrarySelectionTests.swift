@@ -8,7 +8,6 @@ struct LibrarySelectionTests {
 
     private func url(_ path: String) -> URL { documents.appending(path: path) }
 
-    /// 搜索词或目录内容变了以后，看不见的项从选择里去掉，免得被移动或删除。
     @Test func prunesItemsThatAreNoLongerSelectable() {
         let selection: Set = [url("Films/a.mkv"), url("b.mkv"), url("Shows")]
         let selectable: Set = [url("b.mkv"), url("Shows"), url("c.mkv")]
@@ -31,7 +30,6 @@ struct LibrarySelectionTests {
         #expect(LibrarySelection.removingDescendants(items) == [url("b.mkv"), items[2]])
     }
 
-    /// 删除、改名后先从列表里拿掉被删的项本身和被删文件夹里的项，同名前缀的兄弟文件夹不受影响。
     @Test func removingDropsRemovedItemsAndEverythingInsideRemovedFolders() {
         let rows = [url("a.mkv"), url("Films/b.mkv"), url("Films/2024/c.mkv"), url("Films 2/d.mkv"), url("Films")]
         let removed = [url("a.mkv"), URL(filePath: "/Documents/Films/", directoryHint: .isDirectory)]

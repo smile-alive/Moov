@@ -32,7 +32,6 @@ struct SubtitlePanel: View {
             }
             .sensoryFeedback(.success, trigger: subtitles.importSuccesses)
             .sensoryFeedback(.error, trigger: subtitles.importFailures)
-            // model 在复制期间自己打开 security scope。
             .fileImporter(isPresented: $isImporting, allowedContentTypes: Self.importTypes) { result in
                 switch result {
                 case .success(let url): Task { await subtitles.importSubtitle(from: url) }
@@ -60,7 +59,7 @@ struct SubtitlePanel: View {
                 Text(error).foregroundStyle(.red)
             }
         }
-        // 加载完成前选择存不下来，不让用户做一个不生效的操作。
+        // 加载完成前无法保存选轨结果。
         .disabled(!subtitles.isSessionLoaded)
     }
 
@@ -115,7 +114,6 @@ struct SubtitlePanel: View {
         Button(action: action) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    // 外挂字幕的标题是文件名，可能很长。
                     Text(title)
                         .foregroundStyle(.primary)
                         .lineLimit(2)

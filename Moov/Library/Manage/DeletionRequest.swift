@@ -1,13 +1,11 @@
 import Foundation
 
-/// 待确认的删除和确认框文案（PRD 4.3）。数量来自 `LibraryFiles.counts(for:)`：
-/// `videos` 含所选文件夹里的视频，`subtitles` 只算所选视频名下一起删除的字幕。
 struct DeletionRequest {
     let items: [URL]
     let videos: Int
     let subtitles: Int
     let folders: Int
-    /// 发起删除的那一行；多选工具栏发起时为 nil。确认框挂在对应的视图上，见 `deletionConfirmation`。
+    /// 多选从工具栏发起，`anchor` 为 nil。
     var anchor: URL? = nil
 
     var counts: LibraryFiles.Counts { (videos, subtitles, folders) }

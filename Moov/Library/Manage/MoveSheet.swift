@@ -1,12 +1,9 @@
 import SwiftUI
 
-/// 「移动到」Sheet（PRD 4.3），按目录树选目标文件夹，可在其中新建文件夹。目标里有同名项时让用户选「保留两者」或取消。
 struct MoveSheet: View {
     let items: [URL]
     let store: PlaybackStore
-    /// 点「移动」那一刻正在播放的视频，见 `LibraryFiles.ensureNotPlaying`。
     let playing: () -> URL?
-    /// 移动成功、Sheet 关闭前调用。
     let onMoved: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -63,7 +60,6 @@ struct MoveSheet: View {
             } message: {
                 Text($0)
             }
-            // 同名冲突是移动没完成、要用户做决定，用警告触感；只在提示弹出时震。
             .sensoryFeedback(.warning, trigger: isConfirmingConflict) { _, confirming in confirming }
             .errorFeedback(for: errorMessage)
             .task { await load() }
@@ -85,7 +81,7 @@ struct MoveSheet: View {
                 } icon: {
                     Image(systemName: "folder")
                 }
-                // 辅助功能字号下缩进封顶，深层文件夹的名字才放得下；层级由 accessibilityValue 的路径补足。
+                // 大字号下限制缩进，完整层级由 VoiceOver 朗读。
                 .padding(.leading, Double(dynamicTypeSize.isAccessibilitySize ? min(depth, 2) : depth) * indent)
                 Spacer()
                 if status == .current {
@@ -103,7 +99,6 @@ struct MoveSheet: View {
         .foregroundStyle(.primary)
         .disabled(status != .available)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        // 缩进只是视觉层级，读出所在路径，同名文件夹才分得清。
         .accessibilityValue(
             LibraryVideo.subfolderPath(of: url, in: .documentsDirectory).map { Text(verbatim: $0) }
                 ?? Text(verbatim: "")
@@ -123,10 +118,8 @@ struct MoveSheet: View {
         }
     }
 
-    /// 新文件夹建在选中的目标里，建好后直接选中它。没选时建在被移动项所在的文件夹（在 Show/ 里多选后新建得到
-    /// Show/Season 1）；被移动项分散在不同文件夹（搜索结果多选）时建在片库根目录。
     private func requestNewFolder() {
-        // 当前位置取目录树里那一行的 URL，不用 `source`，因为它由规范化路径重建，和行的 URL、`.documentsDirectory` 不一定相等。
+        // 用目录树里的原始 URL。规范化后的 `source` 可能与列表行的 URL 不相等。
         let current = tree.first { MoveDestination.status(of: $0.url, moving: items, from: source) == .current }?.url
         let parent = destination ?? current ?? .documentsDirectory
         let parentName =

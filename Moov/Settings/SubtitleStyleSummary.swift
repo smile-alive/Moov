@@ -1,11 +1,10 @@
 import Foundation
 
-/// 设置页「字幕样式」一行的摘要，例如「中 · 描边」。
 enum SubtitleStyleSummary {
     enum Size: Equatable {
         case small, medium, large
 
-        /// 和默认字号相差不到半个滑块步长的视为「中」，滑块存下的浮点误差不会被归错档。
+        /// 用半个步长容纳滑块的浮点误差，防止默认字号分错档。
         init(fontScale: Double) {
             let center = PlayerSettings.Default.subtitleFontScale
             let tolerance = PlayerSettings.subtitleFontScaleStep / 2

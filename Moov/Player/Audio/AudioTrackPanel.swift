@@ -2,7 +2,6 @@ import AetherEngine
 import SwiftUI
 
 struct AudioTrackPanel: View {
-    /// sheet 自己这个 NavigationStack 里的下一级页面。
     private enum Destination: Hashable { case mediaInfo }
 
     let model: PlayerModel
@@ -53,7 +52,6 @@ struct AudioTrackPanel: View {
             }
             .overlay {
                 if model.audioTracks.isEmpty {
-                    // 加载期间引擎的音轨列表是空的，不能说成文件没有音轨。
                     if model.phase == .idle || model.phase == .loading {
                         ProgressView()
                     } else {

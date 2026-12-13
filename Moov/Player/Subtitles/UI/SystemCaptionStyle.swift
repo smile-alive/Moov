@@ -2,8 +2,6 @@ import MediaAccessibility
 import SwiftUI
 import UIKit
 
-/// 用户在系统「辅助功能」的「字幕与隐藏式字幕」样式里选中的样式。
-/// 引擎只交出字幕文字，绘制在 SwiftUI 里完成，所以要自己把这些偏好翻译成 SwiftUI 样式。
 struct SystemCaptionStyle: Equatable {
     enum Edge: Equatable {
         case none, raised, depressed, uniform, dropShadow
@@ -31,7 +29,7 @@ struct SystemCaptionStyle: Equatable {
             case .raised: .raised
             case .depressed: .depressed
             case .dropShadow: .dropShadow
-            // 未定义时按 Moov 原来的描边画，保证白字在亮画面上也能看清。
+            // 亮色画面上的白字需要描边。
             default: .uniform
             }
         return SystemCaptionStyle(

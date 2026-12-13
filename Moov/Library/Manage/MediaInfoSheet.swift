@@ -1,7 +1,6 @@
 import AetherEngine
 import SwiftUI
 
-/// 片库里查看的片源信息：文件、视频参数、全部音轨和字幕。打开时探测一次文件，不经过播放内核。
 struct MediaInfoSheet: View {
     let video: LibraryVideo
 
@@ -119,11 +118,9 @@ struct MediaInfoSheet: View {
         let url = video.file.url
         let cancellation = ProbeCancellation()
         do {
-            // probe 同步阻塞，取消只能通过它自己的 token 传进去。
             details = try await withTaskCancellationHandler {
                 try await OffMain.run {
                     let probe = try AetherEngine.probe(url: url, cancellation: cancellation)
-                    // 和播放器同一套匹配和去重，列出的就是打开时会加载的外挂字幕。
                     return Details.loaded(probe, sidecars: (try? SubtitleMatcher.matches(for: url)) ?? [])
                 }
             } onCancel: {

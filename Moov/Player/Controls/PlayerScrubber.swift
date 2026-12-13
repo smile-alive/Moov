@@ -1,8 +1,6 @@
 import SwiftUI
 
-/// 无 thumb 的进度条，两端是已播放和剩余时间。拖动是相对的，所以可以从线上任意位置开始拖。
-/// 不用系统 Slider：iOS 26 的无 thumb slider 快速拖动后会带惯性继续走，快速轻扫时还可能不回调开始编辑，
-/// 控件的自动隐藏计时就没被停掉。
+/// iOS 26 的无滑块 Slider 在快速拖动后仍有惯性，轻扫还可能漏掉编辑开始回调。
 struct PlayerScrubber: View {
     let model: PlayerModel
 
@@ -14,7 +12,6 @@ struct PlayerScrubber: View {
 
     var body: some View {
         Group {
-            // 辅助功能字号下两段时间能占掉大半行宽，把它们放到 slider 上方一行。
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: 4) {
                     HStack {
@@ -36,9 +33,7 @@ struct PlayerScrubber: View {
         .monospacedDigit()
     }
 
-    // slider 的 accessibilityValue 已经读出时间，两端的文字不再单独朗读。
-    // 位数变化（9:59 到 10:00）会改变文字宽度，进度条跟着伸缩抖动；按本片最长的写法占好宽度。
-    // 刚打开时 duration 还是 0，至少按「0:00:00」占位，加载完不再变宽。
+    // 预留最长时间文本的宽度，防止时间位数变化时进度条伸缩。
     private var widestTime: Double { max(model.duration, 3600) }
 
     private var elapsed: some View {
@@ -60,7 +55,7 @@ struct PlayerScrubber: View {
     private var slider: some View {
         GeometryReader { proxy in
             let fraction = min(max(model.currentTime, 0), upperBound) / upperBound
-            // 已播部分是整条长度的胶囊往左平移，再裁进底条：右端始终是圆头，接近 0 时也不会挤成一条竖线。
+            // 平移再裁剪，进度接近零时也能保留圆头。
             Capsule()
                 .fill(.white.opacity(0.3))
                 .overlay {
@@ -73,7 +68,6 @@ struct PlayerScrubber: View {
                 .gesture(drag(width: proxy.size.width))
         }
         .frame(height: 44)
-        // 系统播放器（iOS 27 实测）按下加粗 2pt 不回弹，松手恢复时带一点回弹。
         .animation(
             isDragging
                 ? .spring(response: 0.37, dampingFraction: 0.78)
@@ -82,7 +76,7 @@ struct PlayerScrubber: View {
         )
         .opacity(model.canSeek ? 1 : 0.5)
         .disabled(!model.canSeek)
-        // 系统手势或来电打断时 onEnded 不会来，按最后看到的位置提交，和松手一样。
+        // 系统手势或来电可能中断拖动，导致 `onEnded` 不触发。
         .onChange(of: isDragging) { _, dragging in
             if !dragging, dragStartTime != nil { endDrag() }
         }
@@ -91,7 +85,6 @@ struct PlayerScrubber: View {
         .accessibilityValue(
             Text(verbatim: HUDFormat.spokenPosition(current: model.currentTime, duration: model.duration))
         )
-        // VoiceOver 上下轻扫不走拖动状态机，按跳转按钮的步长跳。
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: skip(.forward)
@@ -109,7 +102,7 @@ struct PlayerScrubber: View {
                 guard width > 0 else { return }
                 let offset = Double(value.translation.width / width) * model.duration
                 let target = min(max(start + offset, 0), model.duration)
-                // 拖过两端后把起点挪过来，手指一回头进度就跟着走，不用先退回多拖的那段。
+                // 越过端点后重设起点，手指反向移动时进度才会立即跟随。
                 if target != start + offset { dragStartTime = target - offset }
                 model.scrubChanged(to: target)
             }

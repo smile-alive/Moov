@@ -1,9 +1,6 @@
 import Foundation
 
-/// 目录里有条目增删、改名时发出事件，从文件 App 或 Finder 拖入后片库据此自动刷新。
-/// 缓冲只留最新一个，消费方处理期间到达的多个事件合并成一次。
-/// shortcut: 只看这一层目录的条目变化，看不到子文件夹里的变化和大文件拷贝的写入进度（拷贝完成不会再触发）；
-/// 要覆盖这些情况时改用 NSFilePresenter 或对子目录逐个监听。
+/// 当前目录的通知不包含子目录变化和文件写入完成事件。需要跟踪写入时改用 `NSFilePresenter`。
 enum DirectoryEvents {
     static func stream(for directory: URL) -> AsyncStream<Void> {
         let descriptor = open(directory.path(percentEncoded: false), O_EVTONLY)

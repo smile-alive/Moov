@@ -1,21 +1,16 @@
 import Foundation
 
-/// 按文件名找出属于某个视频的字幕，规则见 PRD 6.1：
-/// `Movie.srt` 和 `Movie.<tag>.ass` 都属于 `Movie.mkv`。
 enum SubtitleMatcher {
     static let extensions: Set<String> = ["srt", "ass", "ssa", "vtt", "sup"]
 
-    /// 只看扩展名，不分大小写，不检查文件是否存在。
     static func isSubtitle(_ url: URL) -> Bool {
         extensions.contains(url.pathExtension.lowercased())
     }
 
     struct Match: Equatable {
         let url: URL
-        /// 视频名之后的 tag，如 `zh`、`chs`，不含紧跟视频名的视频扩展名；没有 tag 时为 nil。
-        /// 按内容去重后，没有语言的那份会沿用被隐藏那份的 tag。
         let tag: String?
-        /// 名字里带的是别的视频扩展名，例如 `Movie.mkv.srt` 归了 `Movie.mp4`。那个视频已经不在，字幕是接过来的。
+        /// 原视频移走后，`Movie.mp4` 仍可使用 `Movie.mkv.srt`。
         var isAdopted = false
     }
 
@@ -35,8 +30,7 @@ enum SubtitleMatcher {
                 !others.longerNames.contains(where: { stem == $0 || stem.hasPrefix($0 + ".") })
             else { return nil }
             var tag = stem.dropFirst(base.count + 1)
-            // 紧跟视频名的视频扩展名不算 tag，例如 `Movie.mkv.zh.srt`。同目录有那个扩展名的同名视频时只归它，
-            // 没有时说明视频被删或改了封装，归剩下的同名视频。扩展名比较和 `VideoFile` 一样不分大小写。
+            // `Movie.mkv.zh.srt` 中的 `mkv` 指定视频扩展名，只有 `zh` 是语言标签。
             let head = tag.prefix { $0 != "." }
             let headExtension = head.lowercased()
             let isOwn = headExtension == ownExtension
@@ -52,8 +46,6 @@ enum SubtitleMatcher {
         .sorted { $0.url.lastPathComponent < $1.url.lastPathComponent }
     }
 
-    /// 返回同目录的其他视频。名字更长的如 `Movie.Part2.mkv` 占住 `Movie.Part2.*`，
-    /// 同名不同扩展名的如 `Movie.mp4` 占住 `Movie.mp4.*`。
     private static func rivals(
         of video: URL, among siblings: [URL]
     ) -> (longerNames: [String], twinExtensions: [String]) {
@@ -68,8 +60,7 @@ enum SubtitleMatcher {
         )
     }
 
-    /// 常见的中文发布 tag 不是语言代码，引擎会把 `sc` 当成撒丁语，所以转成 BCP 47，其余 tag 原样返回。
-    /// 纯数字是 `importDestination` 生成的导入序号，不是语言。
+    /// 引擎会把 `sc` 当成撒丁语。中文发布标签要转换成语言代码，纯数字只是导入序号。
     static func language(forTag tag: String?) -> String? {
         switch tag?.lowercased() {
         case "chs", "sc", "gb", "zh-cn": "zh-Hans"
@@ -79,15 +70,10 @@ enum SubtitleMatcher {
         }
     }
 
-    /// 返回视频从 `oldStem` 改名为 `newStem` 后名下字幕的新文件名，视频名之后的部分原样保留，
-    /// 例如 `Movie.zh.srt` 改为 `New.zh.srt`，`Movie.mkv.srt` 改为 `New.mkv.srt`。不以 `oldStem.` 开头时返回 nil。
     static func renamedSubtitle(_ fileName: String, from oldStem: String, to newStem: String) -> String? {
         fileName.hasPrefix(oldStem + ".") ? newStem + fileName.dropFirst(oldStem.count) : nil
     }
 
-    /// 这个视频已有内容完全相同的字幕时直接复用，避免复制后重复列出。
-    /// 否则按 PRD 6.2 依次尝试 `Movie.srt`、`Movie.2.srt` 等，不覆盖已有文件，
-    /// 并跳过会被归到另一个视频名下的序号，例如已有 `Movie.2.mkv` 时不用 `Movie.2.srt`。
     static func importDestination(for source: URL, video: URL) throws -> URL {
         let directory = video.deletingLastPathComponent()
         let ext = source.pathExtension.lowercased()
@@ -102,8 +88,7 @@ enum SubtitleMatcher {
             return match.url
         }
         let others = rivals(of: video, among: siblings)
-        // 有同名不同扩展名的视频时用视频全名，例如 `Movie.mkv.srt`。否则 `Movie.srt` 会被它们共用，
-        // 给这个视频导入的字幕会出现在对方的列表里。全名被名字更长的视频占住时退回视频名。
+        // 同名视频用完整文件名区分字幕，除非这个名字已匹配到另一个视频。
         let fullName = video.lastPathComponent
         let base =
             others.twinExtensions.isEmpty || others.longerNames.contains(fullName)
@@ -126,7 +111,7 @@ enum SubtitleMatcher {
         return uniqueByContent(matches(for: video, among: siblings))
     }
 
-    /// 候选只能是文件：名为 `Movie.srt` 的文件夹按扩展名会被当成字幕。
+    /// 只按扩展名匹配会把 `Movie.srt` 目录也当成字幕。
     private static func files(
         in directory: URL, options: FileManager.DirectoryEnumerationOptions
     ) throws -> [URL] {
@@ -136,14 +121,12 @@ enum SubtitleMatcher {
         .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) != true }
     }
 
-    /// 内容完全相同的字幕只留一份。同一字幕给两个同名视频各导入一次、之后删掉一个视频时，剩下的那个不该列出两次。
-    /// 因为记住的选择认文件名，所以先留自己名下而非接过来的字幕，再留带语言的字幕。
-    /// 留下的那份没有语言时沿用被隐藏那份的 tag，语言偏好才选得中它。
+    /// 播放记录按文件名恢复字幕。去重时优先保留原配字幕，缺少语言时沿用副本的标签。
     private static func uniqueByContent(_ matches: [Match]) -> [Match] {
         func order(_ match: Match) -> (Int, String) {
             ((match.isAdopted ? 2 : 0) + (language(forTag: match.tag) == nil ? 1 : 0), match.url.lastPathComponent)
         }
-        // shortcut: 每次打开视频都在主 actor 上同步比较内容，文本字幕没问题；如果 `.sup` 大字幕引起卡顿，改到 actor 外。
+        // 播放页在主线程比较文件内容。若大体积 `.sup` 拖慢加载，改在后台比较。
         return matches.compactMap { match in
             let copies = matches.filter {
                 $0.url != match.url

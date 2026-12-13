@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// 字幕文字的边缘效果，取值对应系统字幕样式里的「文本边缘样式」。
 struct SubtitleEdgeEffect: ViewModifier {
     let edge: SystemCaptionStyle.Edge
 

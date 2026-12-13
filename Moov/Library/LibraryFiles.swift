@@ -1,9 +1,7 @@
 import Foundation
 
-/// 视频和它名下的字幕作为一组改名、移动、删除；任何操作都不覆盖已有文件。
 enum LibraryFiles {
-    /// 系统「用 App 打开」先把文件放进 `Documents/Inbox`，它不是用户的文件夹。
-    /// 根目录里这个名字视为已占用，因为用户建出来的 Inbox 会被片库隐藏。
+    /// 系统用根目录的 Inbox 接收文件，片库会隐藏这个目录。
     static let inboxName = "Inbox"
 
     // MARK: 浏览
@@ -72,34 +70,28 @@ enum LibraryFiles {
         return url
     }
 
-    /// `video` 名下随它一起改名、移动、删除的字幕。字幕同时归同目录另一个视频、而那个视频不在 `scope`
-    /// 里时（`Movie.srt` 被 `Movie.mkv` 和 `Movie.mp4` 共用），它留在原地，不算进来。
+    /// 仍有未选中的视频共用字幕时，字幕留在原处。
     static func subtitles(for video: URL, scope: [URL] = []) throws -> [URL] {
         try subtitles(
             for: video, among: files(in: video.deletingLastPathComponent()),
             scopePaths: Set(scope.map(canonicalPath)))
     }
 
-    /// `siblings` 是视频所在目录的全部子项，`scopePaths` 是待操作项的 `canonicalPath`。
-    /// 多选时每个视频都要查一遍，由调用方各算一次，不逐个读目录、解析 symlink。
     private static func subtitles(for video: URL, among siblings: [URL], scopePaths: Set<String>) -> [URL] {
         let directoryPath = canonicalPath(video.deletingLastPathComponent())
         let base = video.deletingPathExtension().lastPathComponent
-        // 共用一个字幕的两个视频，名字都得是字幕名的开头，所以一方等于另一方或是它加 "." 的前缀。
-        // 先按名字筛掉无关视频，免得对整个目录的每个视频都跑一遍 matcher。
+        // 先按前缀筛选可能共用字幕的视频。判断归属仍要看整个目录。
         let others = siblings.filter { sibling in
             let stem = sibling.deletingPathExtension().lastPathComponent
             return (stem == base || stem.hasPrefix(base + ".") || base.hasPrefix(stem + "."))
                 && isVideo(sibling) && sibling.lastPathComponent != video.lastPathComponent
                 && !scopePaths.contains(directoryPath + "/" + sibling.lastPathComponent)
         }
-        // 候选必须是整个目录，因为 matcher 要靠其他视频判断归属（`Movie.Part2.srt` 归 `Movie.Part2.mkv`）。
         let shared = Set(others.flatMap { SubtitleMatcher.matches(for: $0, among: siblings).map(\.url) })
         return SubtitleMatcher.matches(for: video, among: siblings).map(\.url).filter { !shared.contains($0) }
     }
 
-    /// 视频只改主文件名（`newName` 不含扩展名，扩展名不变），名下字幕跟着改；文件夹直接改名为 `newName`。
-    /// 任何目标名已被占用都抛 `LibraryError.nameTaken`，不覆盖、不加序号。名字没变时什么都不做。
+    /// 视频的 `newName` 不含扩展名。视频或字幕重名时整组拒绝改名。
     static func rename(_ url: URL, to newName: String, documents: URL = .documentsDirectory) throws -> FileMove {
         let name = try validatedName(newName)
         let directory = url.deletingLastPathComponent()
@@ -120,9 +112,7 @@ enum LibraryFiles {
         return FileMove(from: url, to: target)
     }
 
-    /// 把视频（连同字幕组）和文件夹移到 `destination`。已在 `destination` 里的项不动，也不出现在返回值里。
-    /// 重名（含同一批内互相重名）时按 `policy` 处理：`.keepBoth` 整组改用同一个序号，
-    /// `.fail` 抛 `LibraryError.conflict` 且什么都不动。
+    /// 跳过已在目标目录的项。遇到重名时，`keepBoth` 给整组加同一序号，`fail` 取消整批移动。
     static func move(
         _ items: [URL], to destination: URL, onConflict policy: ConflictPolicy, documents: URL = .documentsDirectory
     ) throws -> [FileMove] {
@@ -146,7 +136,7 @@ enum LibraryFiles {
         return result
     }
 
-    /// 删除、移动、改名前在执行的那一刻调用，因为片库页的确认框可能在外部打开文件、推入播放页之后才被确认。
+    /// 等待用户确认期间可能开始播放，执行文件操作前要重新检查。
     static func ensureNotPlaying(_ items: [URL], playing: URL?) throws {
         guard let playing else { return }
         let path = canonicalPath(playing)
@@ -158,11 +148,9 @@ enum LibraryFiles {
 
     typealias Counts = (videos: Int, subtitles: Int, folders: Int)
 
-    /// 中途失败时已删的项无法恢复，也不在返回值里；调用方按磁盘现状清理它们的播放记录。
-    /// `confirmed` 是确认框上展示的数量。确认框开着时文件 App 可能改了目录，删除范围和数量对不上时
-    /// 抛 `LibraryError.changedSinceConfirmation`，什么都不删。
+    /// 确认框打开期间文件数量可能改变。删除中途失败时，调用方需按磁盘现状清理播放记录。
     static func delete(_ items: [URL], confirmed: Counts? = nil) throws -> [URL] {
-        // 先把字幕组全部算好再删，因为删掉一个视频会改变剩下字幕的归属。
+        // 先确定全部字幕归属，删除任一视频都可能改变匹配结果。
         let groups = try groups(items)
         if let confirmed, try counts(of: groups) != confirmed { throw LibraryError.changedSinceConfirmation }
         for group in groups {
@@ -171,7 +159,7 @@ enum LibraryFiles {
         return groups.map(\.item)
     }
 
-    /// 文件夹内的字幕不单独计数，删文件夹时只展示视频数量。
+    /// 文件夹内的字幕不计入确认框的字幕数。
     static func counts(for items: [URL]) throws -> Counts {
         try counts(of: groups(items))
     }
@@ -192,21 +180,13 @@ enum LibraryFiles {
 
     // MARK: 导入
 
-    /// 导入时的暂存目录，位于片库之外、和 Documents 同一个卷，文件 App 和片库都看不到。
-    /// 每次启动建一个子目录，启动时的清理只删以前的，因为冷启动直接「用 Moov 打开」时清理和导入可能同时进行。
+    /// 每次启动使用独立暂存目录，避免冷启动清理误删正在导入的文件。
     static let importStaging = URL.cachesDirectory.appending(
         path: "Importing/\(UUID().uuidString)", directoryHint: .isDirectory)
 
-    /// 把文档选择器给的文件复制进 `directory`，返回新位置，顺序同 `urls`。
-    /// 视频重名时加序号，同批里归它的字幕（名字是 `视频名` 或 `视频名.*`，取最长的视频名）用同一个序号，
-    /// 同名不同扩展名的视频一起编号。其余撞名的字幕编成 `名称.N`，纯数字 tag 不算语言，字幕仍归原来的视频。
-    ///
-    /// 整批先拷进 `staging` 下的临时目录，全部拷完才起名并移进 `directory`。进程中途被回收只会在暂存目录留下
-    /// 片库不列出的文件（`removeInterruptedImports` 清理），不会在片库里留下截断的视频。
-    /// `progress` 回报整批的已拷字节比例（0...1，单调不减，整数百分比变化时才回调，最后一次是 1），
-    /// 在调用线程上同步执行。当前 Task 被取消时停止拷贝并抛 `CancellationError`。
-    /// 失败或取消时删掉本批的临时文件和已移进片库的副本，源文件不动，抛出导致失败的那个错误。同步阻塞，不要在主线程调用。
-    /// shortcut: 带语言 tag 的字幕撞名后 tag 变成 `zh.2`，语言偏好选不中它；有人反馈时让 `language(forTag:)` 去掉末尾的数字段。
+    /// 拷贝和进度回调会阻塞调用线程，需在后台执行。返回的 URL 与输入顺序一致。
+    /// 整批拷完再移入片库，避免中断后留下残缺文件。失败或取消时尝试撤回本批副本。
+    /// 语言偏好无法匹配重名后的 `zh.2`。要支持这类标签，需在 `language(forTag:)` 中去掉末尾序号。
     static func importFiles(
         _ urls: [URL], into directory: URL, documents: URL = .documentsDirectory,
         staging: URL = LibraryFiles.importStaging,
@@ -216,14 +196,13 @@ enum LibraryFiles {
         try FileManager.default.createDirectory(at: batch, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: batch) }
         let staged = try stage(urls, in: batch, progress: progress)
-        // 名字在拷完之后才算，因为大文件要拷几分钟，期间目标目录里可能多出同名文件。
+        // 拷贝期间可能出现同名文件，完成后再分配名称。
         let names = try importNames(urls, into: directory, documents: documents)
         var placed: [URL] = []
         do {
             for (file, name) in zip(staged, names) {
                 try Task.checkCancellation()
                 let target = directory.appending(path: name)
-                // moveItem 在目标已存在时失败，不会覆盖。
                 try FileManager.default.moveItem(at: file, to: target)
                 placed.append(target)
             }
@@ -264,7 +243,6 @@ enum LibraryFiles {
         for (index, (source, size)) in zip(urls, sizes).enumerated() {
             try Task.checkCancellation()
             let target = batch.appending(path: String(index))
-            // 文件在拷贝期间变大时不超过事先读到的大小，进度才不会倒退。
             try accessing(source) { try FileCopy.copy(source, to: target) { report(copied + min($0, size)) } }
             copied += size
             // clone 不回调进度，拷完一个文件补报一次。
@@ -289,9 +267,7 @@ enum LibraryFiles {
         for index in urls.indices where !isSubtitle[index] && !videoStems.contains(stems[index]) {
             videoStems.append(stems[index])
         }
-        // 一组是同名视频和归它们的字幕。同一个文件名在一组里只出现一次：从不同文件夹选了两个 `Movie.mkv` 时，
-        // 第二个另起一组拿下一个序号；多出来的同名字幕按单独导入处理。
-        // 能加入的组有几个时先选有成员和它来自同一个源文件夹的那组，字幕才不会配给另一个文件夹的同名视频。
+        // 同组视频和字幕共用序号。视频重名时，优先匹配同一源目录的字幕。
         var units: [(stem: String, members: [Int])] = []
         func join(_ index: Int, stem: String) -> Bool {
             let name = urls[index].lastPathComponent
@@ -341,7 +317,7 @@ enum LibraryFiles {
             let suffix = extensionSuffix(urls[index].pathExtension)
             var name = urls[index].lastPathComponent
             var number = 2
-            // 跳过会被同名视频认领的序号：已有 `Movie.2.mkv` 时不用 `Movie.2.srt`。
+            // 若有 `Movie.2.mkv`，`Movie.2.srt` 就会匹配到它，必须跳过这个序号。
             while reserved.contains(name) || exists(directory.appending(path: name)) {
                 let candidate = "\(stems[index]).\(number)"
                 number += 1
@@ -367,8 +343,6 @@ enum LibraryFiles {
 
     // MARK: 内部
 
-    /// 每个待操作项和随它处理的字幕。两个待操作视频共用的字幕只归第一个，免得处理两次。
-    /// 所在文件夹也在 `items` 里的项随文件夹处理，不单独成组。
     private static func groups(_ items: [URL]) throws -> [(item: URL, subtitles: [URL])] {
         let items = LibrarySelection.removingDescendants(items)
         let scopePaths = Set(items.map(canonicalPath))
@@ -393,7 +367,7 @@ enum LibraryFiles {
         return try groups(items.filter { !samePath($0.deletingLastPathComponent(), destination) })
     }
 
-    /// 同一源目录里主文件名相同的视频（`Movie.mkv` 和 `Movie.mp4` 共用 `Movie.srt`）用同一个序号，字幕才仍归它们。
+    /// 同一目录的同名视频要共用序号，才能继续共用字幕。
     private static func assignedStems(
         _ groups: [(item: URL, subtitles: [URL])], in destination: URL, documents: URL
     ) -> [String] {
@@ -429,7 +403,6 @@ enum LibraryFiles {
         return [stem + suffix] + group.subtitles.map { subtitleName($0, from: oldStem, to: stem) }
     }
 
-    /// 视频的主文件名和 ".扩展名"；文件夹整个名字都是主文件名（`My.Folder` 不拆）。
     private static func stemAndSuffix(of url: URL) -> (stem: String, suffix: String) {
         isVideo(url)
             ? (url.deletingPathExtension().lastPathComponent, extensionSuffix(url.pathExtension))
@@ -464,25 +437,23 @@ enum LibraryFiles {
         var done: [(from: URL, to: URL)] = []
         do {
             for move in moves {
-                // moveItem 在目标已存在时失败，不会覆盖。
                 try FileManager.default.moveItem(at: move.from, to: move.to)
                 done.append(move)
             }
         } catch {
-            // 回滚尽力而为，要交给调用方的是导致失败的那个错误。
             for move in done.reversed() { try? FileManager.default.moveItem(at: move.to, to: move.from) }
             throw error
         }
     }
 
-    /// 跳过隐藏文件。子项 URL 由 `directory` 拼出，和调用方传入的路径形式一致，matcher 才认得出同目录。
+    /// 字幕匹配按目录 URL 比较，拼接子路径时要保留调用方的路径形式。
     private static func children(of directory: URL) throws -> [URL] {
         try FileManager.default.contentsOfDirectory(atPath: directory.path(percentEncoded: false))
             .filter { !$0.hasPrefix(".") }
             .map { directory.appending(path: $0) }
     }
 
-    /// 字幕匹配的候选只能是文件：名为 `Movie.srt` 的文件夹按扩展名会被当成字幕，跟着视频被删、被移走。
+    /// 排除 `Movie.srt` 这类目录，避免随视频误删或移走整个文件夹。
     private static func files(in directory: URL) throws -> [URL] {
         try children(of: directory).filter { !isDirectory($0) }
     }
@@ -505,7 +476,6 @@ enum LibraryFiles {
         pathExtension.isEmpty ? "" : "." + pathExtension
     }
 
-    /// 比较路径前解析 symlink（`/var` 与 `/private/var`）并去掉尾部斜杠。
     private static func canonicalPath(_ url: URL) -> String {
         let path = url.resolvingSymlinksInPath().standardizedFileURL.path(percentEncoded: false)
         return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
