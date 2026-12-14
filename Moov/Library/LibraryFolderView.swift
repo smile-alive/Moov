@@ -321,7 +321,7 @@ struct LibraryFolderView: View {
         let location = isRoot ? String(localized: "Library") : DisplayName.truncated(directory.lastPathComponent)
         let directory = directory
         namePrompt = NamePrompt(
-            title: "New Folder", message: "Creates the folder in “\(location)”.", confirmLabel: "Create",
+            title: "New Folder", message: "Will be created in “\(location)”.", confirmLabel: "Create",
             text: String(localized: "Untitled Folder")
         ) { name in
             _ = try await OffMain.run { try LibraryFiles.createFolder(named: name, in: directory) }

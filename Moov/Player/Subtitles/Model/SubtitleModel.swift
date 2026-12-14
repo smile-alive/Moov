@@ -131,7 +131,7 @@ import Observation
         importError = nil
         // 用户选择文件期间，播放会话可能已经结束。
         guard let session else {
-            importError = String(localized: "The video isn't ready yet. Try again after it loads.")
+            importError = String(localized: "Video is still loading. Try again in a moment.")
             return
         }
         let ext = url.pathExtension.lowercased()

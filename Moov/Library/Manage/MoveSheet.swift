@@ -50,11 +50,11 @@ struct MoveSheet: View {
                 }
             }
             .namePrompt($namePrompt)
-            .alert("An Item with the Same Name Exists", isPresented: $isConfirmingConflict) {
+            .alert("Name Already Exists", isPresented: $isConfirmingConflict) {
                 Button("Keep Both") { Task { await move(onConflict: .keepBoth) } }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Moved items with the same name will get a number added.")
+                Text("Duplicate items will be numbered.")
             }
             .alert("Couldn't Complete the Operation", item: $errorMessage) { _ in
             } message: {
@@ -105,7 +105,7 @@ struct MoveSheet: View {
         )
         .accessibilityHint(
             status == .insideMovedFolder
-                ? Text("A folder can't be moved into itself or one of its subfolders.") : Text(verbatim: ""))
+                ? Text("Can't move a folder into itself or a subfolder.") : Text(verbatim: ""))
     }
 
     private func load() async {
@@ -126,7 +126,7 @@ struct MoveSheet: View {
             parent == .documentsDirectory
             ? String(localized: "Library") : DisplayName.truncated(parent.lastPathComponent)
         namePrompt = NamePrompt(
-            title: "New Folder", message: "Creates the folder in “\(parentName)”.", confirmLabel: "Create",
+            title: "New Folder", message: "Will be created in “\(parentName)”.", confirmLabel: "Create",
             text: String(localized: "Untitled Folder")
         ) { name in
             let folder = try await OffMain.run { try LibraryFiles.createFolder(named: name, in: parent) }
