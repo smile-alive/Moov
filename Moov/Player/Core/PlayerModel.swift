@@ -41,6 +41,7 @@ final class PlayerModel {
     private(set) var activeAudioTrackID: Int?
     private(set) var isScrubbing = false
     private(set) var isSpeedBoosted = false
+    private(set) var playbackRate: Float = 1
     var canSeek: Bool {
         switch phase {
         case .ready: engine.canSeek
@@ -99,6 +100,9 @@ final class PlayerModel {
     private static let volumeKeyHUDDelay: Duration = .seconds(1)
     private static let unlockHintDuration: Duration = .seconds(3)
     private static let saveInterval: Duration = .seconds(5)
+    /// 与系统播放器一致。引擎播放视频时最高支持 2 倍。
+    static let playbackRates: [Float] = [0.5, 1, 1.25, 1.5, 2]
+    private static let boostRate: Float = 2
 
     init(engine: AetherEngine, file: VideoFile, store: PlaybackStore) {
         self.engine = engine
@@ -264,9 +268,16 @@ final class PlayerModel {
 
     // MARK: 长按
 
+    func setPlaybackRate(_ rate: Float) {
+        guard !isLocked else { return }
+        restartAutoHideIfVisible()
+        playbackRate = rate
+        if !isSpeedBoosted { engine.setRate(rate) }
+    }
+
     func speedBoostBegan() {
-        guard phase == .ready, isPlaying, !isLocked, !isSpeedBoosted else { return }
-        engine.setRate(2)
+        guard phase == .ready, isPlaying, !isLocked, !isSpeedBoosted, playbackRate < Self.boostRate else { return }
+        engine.setRate(Self.boostRate)
         isSpeedBoosted = true
         showHUD(.speed)
         AccessibilityNotification.Announcement(String(localized: "Playing at 2× speed")).post()
@@ -274,7 +285,7 @@ final class PlayerModel {
 
     func speedBoostEnded() {
         guard isSpeedBoosted else { return }
-        engine.setRate(1)
+        engine.setRate(playbackRate)
         isSpeedBoosted = false
         if hud == .speed { scheduleHUDClear(after: Self.hudFadeDelay) }
     }
@@ -455,6 +466,8 @@ final class PlayerModel {
                 duration = engine.duration
                 if currentTime != startPosition { pendingTarget = currentTime }
             }
+            // `stop()` 会清掉引擎记住的倍速，重播和重试要沿用用户选的值。
+            engine.setRate(playbackRate)
             engine.play()
             phase = .ready
             if let pendingTarget { seekExactly(to: pendingTarget) }
