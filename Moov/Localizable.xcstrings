@@ -371,7 +371,7 @@
       }
     },
     "Done" : {
-      "comment" : "Button that closes a sheet or leaves library selection mode.",
+      "comment" : "Button that leaves library selection mode.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "完成" } }
       }
