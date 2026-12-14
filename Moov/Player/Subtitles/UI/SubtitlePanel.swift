@@ -26,8 +26,8 @@ struct SubtitlePanel: View {
             .navigationTitle("Subtitles")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { model.presentedPanel = nil }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { model.presentedPanel = nil }
                 }
             }
             .sensoryFeedback(.success, trigger: subtitles.importSuccesses)

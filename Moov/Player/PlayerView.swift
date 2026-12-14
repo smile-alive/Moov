@@ -51,7 +51,6 @@ struct PlayerView: View {
         .toolbarVisibility(.hidden, for: .navigationBar)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
-        .defersSystemGestures(on: model.isLocked ? .all : [])
         // 隐藏返回按钮也会禁用侧滑返回。
         .navigationBarBackButtonHidden(model.isLocked)
         .sheet(item: $model.presentedPanel) { panel in
@@ -63,6 +62,8 @@ struct PlayerView: View {
             }
             .preferredColorScheme(.dark)
             .presentationDetents([.medium, .large])
+            .scrollContentBackground(.hidden)
+            .presentationBackground { Color.clear.glassEffect(.regular, in: ConcentricRectangle()) }
             .presentationCompactAdaptation(horizontal: .sheet, vertical: .sheet)
         }
         .task { await model.start() }
