@@ -116,9 +116,7 @@ struct LibraryFolderView: View {
             }
         }
         .navigationBarBackButtonHidden(isEditing)
-        .searchable(text: $query)
-        // 若搜索时收起导航栏，系统会在进入播放页时重新显示它。
-        .searchPresentationToolbarBehavior(.avoidHidingContent)
+        .committedSearchable($query)
         .toolbar { toolbarContent(selectable: selectable) }
         .refreshable { await reload() }
         .task(id: refreshToken) { await reload() }
