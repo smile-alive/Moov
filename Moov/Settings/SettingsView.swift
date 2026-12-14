@@ -52,7 +52,7 @@ struct SettingsView: View {
             }
             Toggle("Hardware Decoding", isOn: $hardwareDecoding)
             Toggle("Background Audio", isOn: $backgroundAudio)
-            Toggle("Picture in Picture When Leaving the App", isOn: $pictureInPictureOnLeave)
+            Toggle("Start PiP Automatically", isOn: $pictureInPictureOnLeave)
         } header: {
             Text("Playback")
         } footer: {
@@ -86,7 +86,7 @@ struct SettingsView: View {
             Text("Subtitles & Audio")
         } footer: {
             Text(
-                "Subtitle style only applies to plain-text subtitles such as SRT and VTT. ASS subtitles use the default style."
+                "Applies only to plain-text subtitles such as SRT and VTT."
             )
         }
     }

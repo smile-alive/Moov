@@ -101,22 +101,22 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已看 %lld%%" } }
       }
     },
-    "A folder can't be moved into itself or one of its subfolders." : {
+    "Can't move a folder into itself or a subfolder." : {
       "comment" : "Library move error. Also the VoiceOver hint on folders that can't be chosen in the Move To sheet.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件夹不能移动到它自身或它的子文件夹中。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "不能将文件夹移入自身或其子文件夹。" } }
       }
     },
-    "A positive value makes subtitles appear later." : {
+    "Positive delays subtitles; negative advances them." : {
       "comment" : "Footer under the subtitle time offset stepper when the offset is zero.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正值让字幕延后出现。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正值延后，负值提前。" } }
       }
     },
     "Add videos to On My iPhone > Moov in the Files app." : {
       "comment" : "Empty library hint. On My iPhone is the location name the Files app shows.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在文件 App 的「我的 iPhone / Moov」中放入视频。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将视频添加到「文件」>「我的 iPhone」>「Moov」。" } }
       }
     },
     "All Videos" : {
@@ -131,16 +131,16 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "目标位置已有同名项目。" } }
       }
     },
-    "An Item with the Same Name Exists" : {
+    "Name Already Exists" : {
       "comment" : "Title of the alert asking whether to keep both items when moving into a folder with a same-named item.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "存在同名项目" } }
       }
     },
-    "ASS subtitles use the default style and image subtitles use their own. These settings don't apply." : {
+    "Custom styles don't apply to ASS or image subtitles." : {
       "comment" : "Footer under the subtitle style settings when the selected track ignores them. ASS is drawn as plain text without its own styling.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "ASS 字幕按默认样式显示，图形字幕使用自带样式，这里的设置不生效。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "ASS 和图形字幕不支持自定义样式。" } }
       }
     },
     "Audio" : {
@@ -215,10 +215,10 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "声道" } }
       }
     },
-    "Change the system style in Settings > Accessibility > Subtitles & Captioning > Style." : {
+    "Configure in Settings > Accessibility > Subtitles & Captioning > Style." : {
       "comment" : "Subtitle style footer shown while subtitles follow the system caption style.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "系统样式在「设置」>「辅助功能」>「字幕与隐藏式字幕」>「样式」中更改。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在「设置」>「辅助功能」>「字幕与隐藏式字幕」>「样式」中修改。" } }
       }
     },
     "Choose Subtitle File…" : {
@@ -263,10 +263,10 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法打开文件" } }
       }
     },
-    "Couldn't read this video's details." : {
+    "Couldn't read video details." : {
       "comment" : "Shown in the library's Media Info sheet when the video file can't be probed.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法读取这个视频的信息。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法读取视频信息。" } }
       }
     },
     "Create" : {
@@ -275,10 +275,10 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "创建" } }
       }
     },
-    "Creates the folder in “%@”." : {
+    "Will be created in “%@”." : {
       "comment" : "Message of the New Folder alert. The value is the parent folder name, or Library for the top level.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "创建在「%@」中。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将在「%@」中创建。" } }
       }
     },
     "Current Audio Track" : {
@@ -544,7 +544,7 @@
             }
           }
         },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "其中包含 %1$lld 个视频及 %2$lld 个同名字幕。删除后无法恢复。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "包含 %1$lld 个视频和 %2$lld 个同名字幕。删除后无法恢复。" } }
       }
     },
     "Includes %lld videos. This can't be undone." : {
@@ -558,7 +558,7 @@
             }
           }
         },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "其中包含 %lld 个视频。删除后无法恢复。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "包含 %lld 个视频。删除后无法恢复。" } }
       }
     },
     "Keep Both" : {
@@ -641,10 +641,10 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "移动到…" } }
       }
     },
-    "Moved items with the same name will get a number added." : {
+    "Duplicate items will be numbered." : {
       "comment" : "Message of the alert asking whether to keep both items when moving into a folder with a same-named item.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "同名的项目移入后会在名称后加上序号。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "同名项目将自动添加序号。" } }
       }
     },
     "Name" : {
@@ -656,7 +656,7 @@
     "Names can't be empty, contain “/”, or start with “.”." : {
       "comment" : "Error shown in the rename or New Folder alert when the typed name is not allowed.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "名称不能为空、不能包含「/」，也不能以「.」开头。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "名称不能为空，且不能包含「/」或以「.」开头。" } }
       }
     },
     "New Folder" : {
@@ -737,10 +737,10 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "2 倍速播放" } }
       }
     },
-    "Picture in Picture When Leaving the App" : {
+    "Start PiP Automatically" : {
       "comment" : "Settings toggle in the Playback section to start Picture in Picture automatically when leaving the app.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "回到桌面时自动画中画" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自动开启画中画" } }
       }
     },
     "Preferred Audio Language" : {
@@ -911,10 +911,10 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕样式" } }
       }
     },
-    "Subtitle style only applies to plain-text subtitles such as SRT and VTT. ASS subtitles use the default style." : {
+    "Applies only to plain-text subtitles such as SRT and VTT." : {
       "comment" : "Footer under the subtitle style settings. ASS is drawn as plain text without its own styling.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕样式只对 SRT、VTT 等纯文本字幕生效，ASS 字幕按默认样式显示。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "仅适用于 SRT、VTT 等纯文本字幕。" } }
       }
     },
     "Subtitle Tracks" : {
@@ -953,10 +953,10 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已导入字幕" } }
       }
     },
-    "Subtitles load automatically when you play the video with the same name." : {
+    "Subtitles load automatically with matching videos." : {
       "comment" : "Message of the alert shown after the library's Import added only subtitle files.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "播放同名视频时会自动加载这些字幕。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "播放同名视频时自动加载。" } }
       }
     },
     "System" : {
@@ -974,7 +974,7 @@
     "The file has been moved or deleted." : {
       "comment" : "Player failure page description when the video file no longer exists; Retry is hidden.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件已被移走或删除。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件已被移动或删除。" } }
       }
     },
     "The file may be damaged or in an unsupported format." : {
@@ -983,22 +983,22 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件可能已损坏，或格式不受支持。" } }
       }
     },
-    "The system stopped Moov in the background before the files finished copying. Try again." : {
+    "Copying was interrupted in the background. Try again." : {
       "comment" : "Error shown when the system stopped an import or an Open in Moov copy while the app was in the background.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Moov 在后台时被系统中止，文件没有拷完，请再试一次。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "后台拷贝已中断，请重试。" } }
       }
     },
-    "The video isn't ready yet. Try again after it loads." : {
+    "Video is still loading. Try again in a moment." : {
       "comment" : "Error under the subtitle track list when a subtitle file is picked while the video session isn't loaded.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "视频还没加载好，请在加载完成后再试。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "视频正在加载，请稍后再试。" } }
       }
     },
-    "These items changed after you confirmed. Nothing was deleted. Try again." : {
+    "Items changed before deletion. Nothing was deleted. Try again." : {
       "comment" : "Library delete error when files changed while the delete confirmation was open, so the confirmed counts no longer match.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "确认后这些项目有变动，未删除任何内容。请重试。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "所选项目已变动，未删除任何内容，请重试。" } }
       }
     },
     "This can't be undone." : {
@@ -1073,13 +1073,13 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "「%@」已存在。" } }
       }
     },
-    "“%@” is playing and can't be deleted, moved, or renamed." : {
+    "Can't modify “%@” while it's playing." : {
       "comment" : "Library error when an operation would touch the video that is currently playing. The value is the video file name.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "「%@」正在播放，不能删除、移动或重命名。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "「%@」正在播放，无法执行此操作。" } }
       }
     },
-    "“%@” isn't a supported video." : {
+    "“%@” isn't a supported video format." : {
       "comment" : "Error when another app opens a file in Moov that isn't a video. The value is the file name.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "「%@」不是支持的视频格式。" } }

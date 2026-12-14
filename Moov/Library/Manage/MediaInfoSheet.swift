@@ -36,7 +36,7 @@ struct MediaInfoSheet: View {
                     }
                 case .failed:
                     Section {
-                        Text("Couldn't read this video's details.")
+                        Text("Couldn't read video details.")
                             .foregroundStyle(.secondary)
                     }
                 case .loaded(let probe, let sidecars):

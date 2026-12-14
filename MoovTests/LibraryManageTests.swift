@@ -59,7 +59,7 @@ struct LibraryManageTests {
         let folder = DeletionRequest(items: [url("Films")], videos: 4, subtitles: 0, folders: 1)
         #expect(folder.title(locale: english) == "Delete 1 item?")
         #expect(folder.message(locale: english) == "Includes 4 videos. This can't be undone.")
-        #expect(folder.message(locale: chinese) == "其中包含 4 个视频。删除后无法恢复。")
+        #expect(folder.message(locale: chinese) == "包含 4 个视频。删除后无法恢复。")
         let mixed = DeletionRequest(items: [url("Films"), url("a.mkv")], videos: 5, subtitles: 1, folders: 1)
         #expect(mixed.title(locale: chinese) == "删除 2 项？")
         #expect(mixed.message(locale: english) == "Includes 5 videos and 1 matching subtitle. This can't be undone.")

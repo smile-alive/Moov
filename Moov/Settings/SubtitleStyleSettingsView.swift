@@ -19,11 +19,11 @@ struct SubtitleStyleSettingsView: View {
             } footer: {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(
-                        "Subtitle style only applies to plain-text subtitles such as SRT and VTT. ASS subtitles use the default style."
+                        "Applies only to plain-text subtitles such as SRT and VTT."
                     )
                     if usesSystemStyle {
                         // 系统没有公开跳到「字幕样式」页的链接，只能说明路径。
-                        Text("Change the system style in Settings > Accessibility > Subtitles & Captioning > Style.")
+                        Text("Configure in Settings > Accessibility > Subtitles & Captioning > Style.")
                     }
                 }
             }
