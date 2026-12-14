@@ -44,8 +44,9 @@ struct LibraryFolderView: View {
     var body: some View {
         let results = isSearching ? model.searchResults(sort: sort) : []
         let selectable = selectableIDs(results)
-        // 只在编辑时绑定选择，避免返回列表后保留选中底色。
-        List(selection: isEditing ? $selection : nil) {
+        // 切换成 nil 绑定时，勾选圈出现不带动画，行内容会瞬间偏移。改为非编辑时丢弃写入，避免返回列表后保留选中底色。
+        let listSelection = Binding(get: { selection }, set: { if isEditing { selection = $0 } })
+        List(selection: listSelection) {
             if isSearching {
                 ForEach(results) { video in
                     videoRow(video, subfolder: LibraryVideo.subfolderPath(of: video.file.url, in: directory))
@@ -61,28 +62,15 @@ struct LibraryFolderView: View {
                                 duration: continueWatching.snapshot.duration)
                         }
                         .navigationLinkIndicatorVisibility(.hidden)
+                        // 没有选择 tag 的行在常驻选择绑定下点一次会推入两次播放页。编辑时本节隐藏，不会和视频行重复选中。
+                        .tag(continueWatching.video.file.url)
                     }
                 }
                 if let listing = model.listing, !listing.isEmpty {
-                    Section {
+                    Section("All Videos") {
                         ForEach(listing.folders) { folderRow($0) }
                         ForEach(sort.sorted(listing.videos, lastPlayed: model.lastPlayed)) {
                             videoRow($0, subfolder: nil)
-                        }
-                    } header: {
-                        HStack {
-                            Text("All Videos")
-                            Spacer()
-                            Menu {
-                                sortPicker
-                            } label: {
-                                HStack(spacing: 4) {
-                                    Text(sort.title)
-                                    Image(systemName: "chevron.up.chevron.down").imageScale(.small)
-                                }
-                            }
-                            .accessibilityLabel("Sort By")
-                            .accessibilityValue(Text(sort.title))
                         }
                     }
                 }
