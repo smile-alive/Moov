@@ -16,14 +16,7 @@ struct PlayerBottomBar: View {
             Spacer(minLength: 0)
             GlassEffectContainer {
                 HStack {
-                    Button(action: { present(.subtitles) }) {
-                        Image(systemName: "captions.bubble").frame(minWidth: 30, minHeight: 30)
-                    }
-                    .accessibilityLabel("Subtitles")
-                    Button(action: { present(.audio) }) {
-                        Image(systemName: "waveform").frame(minWidth: 30, minHeight: 30)
-                    }
-                    .accessibilityLabel("Audio")
+                    speedMenu
                     Button(action: togglePictureMode) {
                         Image(
                             systemName: isFit
@@ -34,6 +27,7 @@ struct PlayerBottomBar: View {
                     }
                     .disabled(model.pictureInPicture.isActive)
                     .accessibilityLabel(isFit ? Text("Fill Screen") : Text("Fit to Screen"))
+                    moreMenu
                 }
                 .font(.title3.weight(.medium))
                 .buttonStyle(.glass)
@@ -42,6 +36,39 @@ struct PlayerBottomBar: View {
             .opacity(model.isScrubbing ? 0 : 1)
             .allowsHitTesting(!model.isScrubbing)
         }
+    }
+
+    private var speedMenu: some View {
+        Menu {
+            Section("Playback Speed") {
+                Picker(
+                    "Playback Speed",
+                    selection: Binding(get: { model.playbackRate }, set: { model.setPlaybackRate($0) })
+                ) {
+                    ForEach(PlayerModel.playbackRates, id: \.self) { rate in
+                        Text(verbatim: Self.rateText(rate)).tag(rate)
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "gauge.with.dots.needle.67percent").frame(minWidth: 30, minHeight: 30)
+        }
+        .accessibilityLabel("Playback Speed")
+        .accessibilityValue(Text(verbatim: Self.rateText(model.playbackRate)))
+    }
+
+    private var moreMenu: some View {
+        Menu {
+            Button("Subtitles", systemImage: "captions.bubble") { present(.subtitles) }
+            Button("Audio", systemImage: "waveform") { present(.audio) }
+        } label: {
+            Image(systemName: "ellipsis").frame(minWidth: 30, minHeight: 30)
+        }
+        .accessibilityLabel("More")
+    }
+
+    private static func rateText(_ rate: Float) -> String {
+        String(localized: "\(rate.formatted(.number.precision(.fractionLength(0...2))))×")
     }
 
     private func present(_ panel: PlayerModel.Panel) {

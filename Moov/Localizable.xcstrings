@@ -49,6 +49,12 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 秒" } }
       }
     },
+    "%@×" : {
+      "comment" : "Playback speed in the player speed menu, such as 1.5×. The number is already formatted.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@倍" } }
+      }
+    },
     "%lld seconds" : {
       "comment" : "Settings option for how far a double tap skips: 5, 10 or 15 seconds.",
       "localizations" : {
@@ -138,7 +144,7 @@
       }
     },
     "Audio" : {
-      "comment" : "Title of the audio track sheet and label of the button that opens it.",
+      "comment" : "Title of the audio track sheet and label of the player menu item that opens it.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音轨" } }
       }
@@ -604,7 +610,7 @@
       }
     },
     "More" : {
-      "comment" : "Library navigation bar menu with sorting and other actions. Read by VoiceOver; the button shows an ellipsis.",
+      "comment" : "Menu with less frequent actions, in the library navigation bar and the player controls. Read by VoiceOver; the button shows an ellipsis.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更多" } }
       }
@@ -717,6 +723,12 @@
       "comment" : "VoiceOver label of the scrubber.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "播放进度" } }
+      }
+    },
+    "Playback Speed" : {
+      "comment" : "Label of the player menu that picks the playback speed.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "播放速度" } }
       }
     },
     "Playing at 2× speed" : {
@@ -912,7 +924,7 @@
       }
     },
     "Subtitles" : {
-      "comment" : "Title of the subtitle sheet and label of the button that opens it.",
+      "comment" : "Title of the subtitle sheet and label of the player menu item that opens it.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕" } }
       }
