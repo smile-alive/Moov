@@ -89,7 +89,7 @@ struct SubtitlePanel: View {
             } else if subtitles.offset < 0 {
                 Text("Subtitles appear \(amount) s earlier.")
             } else {
-                Text("A positive value makes subtitles appear later.")
+                Text("Positive delays subtitles; negative advances them.")
             }
         }
         .disabled(!subtitles.isSessionLoaded)
@@ -103,7 +103,7 @@ struct SubtitlePanel: View {
         } footer: {
             if ignoresUserStyle {
                 Text(
-                    "ASS subtitles use the default style and image subtitles use their own. These settings don't apply."
+                    "Custom styles don't apply to ASS or image subtitles."
                 )
             }
         }

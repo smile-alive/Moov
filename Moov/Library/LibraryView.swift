@@ -88,7 +88,7 @@ struct LibraryView: View {
         }
         .alert("Subtitles Imported", isPresented: $showsSubtitleImportNote) {
         } message: {
-            Text("Subtitles load automatically when you play the video with the same name.")
+            Text("Subtitles load automatically with matching videos.")
         }
         .errorFeedback(for: openError)
         .errorFeedback(for: importError)
@@ -174,7 +174,8 @@ struct LibraryView: View {
     }
 
     private func reject(_ url: URL) async {
-        openError = String(localized: "“\(DisplayName.truncated(url.lastPathComponent))” isn't a supported video.")
+        let name = DisplayName.truncated(url.lastPathComponent)
+        openError = String(localized: "“\(name)” isn't a supported video format.")
         do {
             try await OffMain.run { try IncomingFile.discardRejected(url) }
         } catch {
