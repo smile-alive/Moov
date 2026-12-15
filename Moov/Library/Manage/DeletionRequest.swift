@@ -10,15 +10,13 @@ struct DeletionRequest {
 
     var counts: LibraryFiles.Counts { (videos, subtitles, folders) }
 
+    /// 只删视频时走撤销，不需要确认，所以这里总有文件夹。
     func title(locale: Locale = .current) -> String {
-        guard folders == 0 else { return String(localized: "Delete \(items.count) items?", in: locale) }
-        return subtitles == 0
-            ? String(localized: "Delete \(videos) videos?", in: locale)
-            : String(localized: "Delete \(videos) videos and \(subtitles) matching subtitles?", in: locale)
+        String(localized: "Delete \(items.count) items?", in: locale)
     }
 
     func message(locale: Locale = .current) -> String {
-        guard folders > 0, videos > 0 else { return String(localized: "This can't be undone.", in: locale) }
+        guard videos > 0 else { return String(localized: "This can't be undone.", in: locale) }
         return subtitles == 0
             ? String(localized: "Includes \(videos) videos. This can't be undone.", in: locale)
             : String(

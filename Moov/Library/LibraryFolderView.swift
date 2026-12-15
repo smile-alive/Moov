@@ -3,6 +3,7 @@ import SwiftUI
 struct LibraryFolderView: View {
     let store: PlaybackStore
     let previews: MediaPreviewLoader
+    let pendingDeletion: PendingDeletion
     let refreshToken: Int
     let isTransferring: Bool
     let onImport: ([URL], URL) -> Void
@@ -24,11 +25,13 @@ struct LibraryFolderView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     init(
-        directory: URL, isRoot: Bool, store: PlaybackStore, previews: MediaPreviewLoader, refreshToken: Int,
+        directory: URL, isRoot: Bool, store: PlaybackStore, previews: MediaPreviewLoader,
+        pendingDeletion: PendingDeletion, refreshToken: Int,
         isTransferring: Bool, onImport: @escaping ([URL], URL) -> Void, path: Binding<[LibraryRoute]>
     ) {
         self.store = store
         self.previews = previews
+        self.pendingDeletion = pendingDeletion
         self.refreshToken = refreshToken
         self.isTransferring = isTransferring
         self.onImport = onImport
@@ -41,8 +44,20 @@ struct LibraryFolderView: View {
     private var isSearching: Bool { model.isSearching }
     private var isEditing: Bool { editMode.isEditing }
 
+    private var folders: [LibraryFolder] { model.listing?.folders ?? [] }
+
+    private var videos: [LibraryVideo] {
+        (model.listing?.videos ?? []).filter { !pendingDeletion.hidden.contains($0.file.url) }
+    }
+
+    private var continueWatching: (video: LibraryVideo, snapshot: PlaybackSnapshot)? {
+        model.continueWatching.flatMap { pendingDeletion.hidden.contains($0.video.file.url) ? nil : $0 }
+    }
+
     var body: some View {
-        let results = isSearching ? model.searchResults(sort: sort) : []
+        let results =
+            isSearching
+            ? model.searchResults(sort: sort).filter { !pendingDeletion.hidden.contains($0.file.url) } : []
         let selectable = selectableIDs(results)
         // 切换成 nil 绑定时，勾选圈出现不带动画，行内容会瞬间偏移。改为非编辑时丢弃写入，避免返回列表后保留选中底色。
         let listSelection = Binding(get: { selection }, set: { if isEditing { selection = $0 } })
@@ -53,7 +68,7 @@ struct LibraryFolderView: View {
                 }
             } else {
                 // 继续观看与视频行共用 URL，不能同时参与多选。
-                if !isEditing, let continueWatching = model.continueWatching {
+                if !isEditing, let continueWatching {
                     Section("Continue Watching") {
                         NavigationLink(value: LibraryRoute.video(continueWatching.video.file)) {
                             ContinueWatchingRow(
@@ -66,10 +81,10 @@ struct LibraryFolderView: View {
                         .tag(continueWatching.video.file.url)
                     }
                 }
-                if let listing = model.listing, !listing.isEmpty {
+                if !folders.isEmpty || !videos.isEmpty {
                     Section("All Videos") {
-                        ForEach(listing.folders) { folderRow($0) }
-                        ForEach(sort.sorted(listing.videos, lastPlayed: model.lastPlayed)) {
+                        ForEach(folders) { folderRow($0) }
+                        ForEach(sort.sorted(videos, lastPlayed: model.lastPlayed)) {
                             videoRow($0, subfolder: nil)
                         }
                     }
@@ -99,6 +114,8 @@ struct LibraryFolderView: View {
                     .disabled(busy != nil)
             }
         }
+        // 放在空状态之后，否则删掉最后一个视频时空状态会盖住撤销按钮。
+        .undoDeletionBar(pendingDeletion)
         .overlay {
             if let busy, !isTransferring {
                 ProgressCard(title: busy)
@@ -181,7 +198,8 @@ struct LibraryFolderView: View {
     }
 
     private var showsEmptyState: Bool {
-        !isSearching && model.loadError == nil && model.listing?.isEmpty == true && model.continueWatching == nil
+        !isSearching && model.loadError == nil && model.listing != nil && folders.isEmpty && videos.isEmpty
+            && continueWatching == nil
     }
 
     private var title: Text {
@@ -284,7 +302,7 @@ struct LibraryFolderView: View {
         }
     }
 
-    /// SwiftUI 会在用户确认前移除带 `destructive` 操作的行。
+    /// SwiftUI 会在数据变化前先移除带 `destructive` 操作的行，确认或统计数量期间行会闪回。
     private func swipeDelete(_ url: URL) -> some View {
         Button("Delete", systemImage: "trash") { requestDelete([url], anchor: url) }
             .tint(.red)
@@ -294,7 +312,7 @@ struct LibraryFolderView: View {
 
     private func selectableIDs(_ results: [LibraryVideo]) -> Set<URL> {
         if isSearching { return Set(results.map(\.id)) }
-        return Set((model.listing?.folders.map(\.id) ?? []) + (model.listing?.videos.map(\.id) ?? []))
+        return Set(folders.map(\.id) + videos.map(\.id))
     }
 
     private func allSelected(_ selectable: Set<URL>) -> Bool {
@@ -331,22 +349,36 @@ struct LibraryFolderView: View {
         namePrompt = NamePrompt(
             title: "Rename", message: fileExtension.map { "The file extension “.\($0)” won't change." },
             confirmLabel: "Rename", text: text
-        ) { [model, path = $path] name in
+        ) { [model, pendingDeletion, path = $path] name in
+            // 待删项可能在被改名的文件夹里，先删掉，免得路径失效。
+            await pendingDeletion.commit()
             try await model.rename(url, to: name, playing: LibraryRoute.playing(in: path.wrappedValue))
             await reload()
         }
     }
 
     private func requestMove(_ items: [URL]) {
-        moveRequest = MoveRequest(items: items)
+        Task {
+            await pendingDeletion.commit()
+            moveRequest = MoveRequest(items: items)
+        }
     }
 
+    /// 只删视频时可以撤销。文件夹里有什么用户看不到，仍要确认。
     private func requestDelete(_ items: [URL], anchor: URL?) {
         let items = LibrarySelection.removingDescendants(items)
         Task {
+            // 确认框核对的数量要按上一批删完后的磁盘状态算。
+            await pendingDeletion.commit()
             do {
                 let counts = try await OffMain.run { try LibraryFiles.counts(for: items) }
                 guard LibraryRoute.playing(in: path) == nil else { return }
+                guard counts.folders > 0 else {
+                    await pendingDeletion.schedule(
+                        items, message: PendingDeletion.message(videos: items, subtitles: counts.subtitles))
+                    endEditing()
+                    return
+                }
                 deletion = DeletionRequest(
                     items: items, videos: counts.videos, subtitles: counts.subtitles, folders: counts.folders,
                     anchor: anchor)

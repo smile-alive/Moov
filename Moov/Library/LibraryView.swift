@@ -22,9 +22,18 @@ struct LibraryView: View {
     @State private var importError: String?
     @State private var showsSubtitleImportNote = false
     @State private var importCompletions = 0
+    /// 片库持有待删状态，用户离开目录后仍能按时删除。
+    @State private var pendingDeletion: PendingDeletion
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.scenePhase) private var scenePhase
 
     private static let log = Logger(subsystem: "dev.moov.app", category: "Library")
+
+    init(engine: AetherEngine, store: PlaybackStore) {
+        self.engine = engine
+        self.store = store
+        _pendingDeletion = State(initialValue: PendingDeletion(store: store))
+    }
 
     private var isTransferring: Bool { importTask != nil || !openings.isEmpty }
 
@@ -34,14 +43,15 @@ struct LibraryView: View {
         NavigationStack(path: stackPath) {
             LibraryFolderView(
                 directory: .documentsDirectory, isRoot: true, store: store, previews: previews,
-                refreshToken: refreshToken,
+                pendingDeletion: pendingDeletion, refreshToken: refreshToken,
                 isTransferring: isTransferring, onImport: startImport, path: stackPath
             )
             .navigationDestination(for: LibraryRoute.self) { route in
                 switch route {
                 case .folder(let url):
                     LibraryFolderView(
-                        directory: url, isRoot: false, store: store, previews: previews, refreshToken: refreshToken,
+                        directory: url, isRoot: false, store: store, previews: previews,
+                        pendingDeletion: pendingDeletion, refreshToken: refreshToken,
                         isTransferring: isTransferring, onImport: startImport, path: stackPath)
                 case .settings:
                     SettingsView(engine: engine)
@@ -90,8 +100,20 @@ struct LibraryView: View {
         } message: {
             Text("Subtitles load automatically with matching videos.")
         }
+        .alert("Couldn't Complete the Operation", item: $pendingDeletion.errorMessage) { _ in
+        } message: {
+            Text($0)
+        }
         .errorFeedback(for: openError)
         .errorFeedback(for: importError)
+        .errorFeedback(for: pendingDeletion.errorMessage)
+        .onChange(of: LibraryRoute.playing(in: path), initial: true) { _, playing in
+            pendingDeletion.playing = playing
+        }
+        .onChange(of: pendingDeletion.commits) { refreshToken += 1 }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { Task { await pendingDeletion.commit() } }
+        }
         .sensoryFeedback(.success, trigger: importCompletions) { _, _ in !isPlayerVisible }
         // SwiftUI 可能多次构造 loader，在初始化时订阅会留下多份监听。
         .task {
@@ -107,6 +129,7 @@ struct LibraryView: View {
     private func playerAppeared() {
         isPlayerVisible = true
         previews.pause()
+        Task { await pendingDeletion.commit() }
     }
 
     /// 播放页消失时才写入最终进度，此后才能刷新片库。
@@ -128,6 +151,7 @@ struct LibraryView: View {
     private func startImport(_ urls: [URL], into directory: URL) {
         assert(importTask == nil, "片库停用期间不应再发起导入")
         importTask = Task {
+            await pendingDeletion.commit()
             await importFiles(urls, into: directory)
             importTask = nil
         }
@@ -152,6 +176,7 @@ struct LibraryView: View {
     }
 
     private func open(_ url: URL) async {
+        await pendingDeletion.commit()
         transferProgress = nil
         do {
             let placed = try await ImportRunner.run(onProgress: { transferProgress = $0 }) { report in

@@ -43,16 +43,12 @@ struct LibraryManageTests {
         await #expect(throws: CancellationError.self) { try await task.value }
     }
 
-    @Test func deletionTextForVideos() {
-        let one = DeletionRequest(items: [url("a.mkv")], videos: 1, subtitles: 0, folders: 0)
-        #expect(one.title(locale: english) == "Delete 1 video?")
-        #expect(one.message(locale: english) == "This can't be undone.")
-        let withSubtitles = DeletionRequest(items: [url("a.mkv"), url("b.mkv")], videos: 2, subtitles: 3, folders: 0)
-        #expect(withSubtitles.title(locale: english) == "Delete 2 videos and 3 matching subtitles?")
-        #expect(withSubtitles.title(locale: chinese) == "删除 2 个视频及 3 个同名字幕？")
-        #expect(withSubtitles.message(locale: chinese) == "删除后无法恢复。")
-        let oneSubtitle = DeletionRequest(items: [url("a.mkv")], videos: 1, subtitles: 1, folders: 0)
-        #expect(oneSubtitle.title(locale: english) == "Delete 1 video and 1 matching subtitle?")
+    @Test func undoBarTextForVideos() {
+        #expect(PendingDeletion.message(videos: [url("a.mkv")], subtitles: 0, locale: english) == "Deleted “a”")
+        #expect(PendingDeletion.message(videos: [url("a.mkv")], subtitles: 2, locale: chinese) == "已删除「a」及其字幕")
+        let two = [url("a.mkv"), url("b.mkv")]
+        #expect(PendingDeletion.message(videos: two, subtitles: 0, locale: english) == "Deleted 2 videos")
+        #expect(PendingDeletion.message(videos: two, subtitles: 1, locale: chinese) == "已删除 2 个视频及其字幕")
     }
 
     @Test func deletionTextForFolders() {
