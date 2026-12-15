@@ -300,7 +300,7 @@
       }
     },
     "Delete" : {
-      "comment" : "Library action that permanently deletes files or folders, and the confirm button of the delete dialog.",
+      "comment" : "Library action that deletes files or folders, and the confirm button of the delete dialog.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除" } }
       }
@@ -319,49 +319,44 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除 %lld 项？" } }
       }
     },
-    "Delete %lld videos and %lld matching subtitles?" : {
-      "comment" : "Delete confirmation title. The first number is the videos to delete, and the second is the subtitle files with the same name that are deleted with them.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : { "state" : "translated", "value" : "Delete %#@videos@ and %#@subtitles@?" },
-          "substitutions" : {
-            "subtitles" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg matching subtitle" } },
-                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg matching subtitles" } }
-                }
-              }
-            },
-            "videos" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg video" } },
-                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg videos" } }
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除 %1$lld 个视频及 %2$lld 个同名字幕？" } }
-      }
-    },
-    "Delete %lld videos?" : {
-      "comment" : "Delete confirmation title when only videos without matching subtitles are deleted.",
+    "Deleted %lld videos" : {
+      "comment" : "Undo bar text after several videos were deleted. Matching subtitles go with them only when mentioned.",
       "localizations" : {
         "en" : {
           "variations" : {
             "plural" : {
-              "one" : { "stringUnit" : { "state" : "translated", "value" : "Delete %lld video?" } },
-              "other" : { "stringUnit" : { "state" : "translated", "value" : "Delete %lld videos?" } }
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "Deleted %lld video" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "Deleted %lld videos" } }
             }
           }
         },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除 %lld 个视频？" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已删除 %lld 个视频" } }
+      }
+    },
+    "Deleted %lld videos and their subtitles" : {
+      "comment" : "Undo bar text after several videos and their matching subtitle files were deleted.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "Deleted %lld video and its subtitles" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "Deleted %lld videos and their subtitles" } }
+            }
+          }
+        },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已删除 %lld 个视频及其字幕" } }
+      }
+    },
+    "Deleted “%@”" : {
+      "comment" : "Undo bar text after one video was deleted. The value is the video name.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已删除「%@」" } }
+      }
+    },
+    "Deleted “%@” and its subtitles" : {
+      "comment" : "Undo bar text after one video and its matching subtitle files were deleted. The value is the video name.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已删除「%@」及其字幕" } }
       }
     },
     "Deleting…" : {
@@ -1011,6 +1006,12 @@
       "comment" : "Setting that shifts subtitles earlier or later.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "时间偏移" } }
+      }
+    },
+    "Undo" : {
+      "comment" : "Button in the bar shown after deleting videos. Restores them before they are removed from disk.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "撤销" } }
       }
     },
     "Unlock" : {
