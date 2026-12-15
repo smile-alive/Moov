@@ -2,7 +2,7 @@
 
 # Moov
 
-**A clean, native local video player for iPhone.**
+**A native local video player for iPhone.**
 
 Drop in almost any video file and press play without transcoding, accounts, or ads.
 
@@ -21,15 +21,18 @@ English | [简体中文](README.zh-CN.md)
 
 ## Why Moov
 
-- **Plays what you have.** MKV, MP4, MOV and other common containers and codecs play directly. When the hardware decoder can't handle a codec, Moov falls back to software decoding on its own.
+- **Plays what you have.** MKV, MP4, MOV, AVI, TS and WebM files with H.264, HEVC, AV1 or VP9 video play directly. When the hardware decoder can't handle a codec, Moov falls back to software decoding on its own.
 - **Native iOS UI.** Uses SwiftUI and Apple's system components, with Liquid Glass controls, Dark Mode, Dynamic Type, and VoiceOver.
-- **Local only.** No sign-in, no online services, and no metadata scraping. Your files stay on your device.
+- **Local only.** No sign-in, no online services, and no online movie info lookup. Your files stay on your device.
 
 ## Features
 
 ### Playback
 
 - Gestures: tap to show controls, double-tap to skip or pause, swipe horizontally to scrub, swipe vertically for brightness and volume, long-press for 2x speed, pinch to switch between fit and fill.
+- Playback speed from 0.5x to 2x.
+- Switch audio tracks and view media info while playing.
+- A rotate button switches between portrait and landscape, even with Portrait Orientation Lock on.
 - Lock mode to avoid accidental touches.
 - Resumes where you left off without asking.
 - Picture in Picture, background audio, and controls on the Lock Screen and in Control Center.
@@ -44,7 +47,8 @@ English | [简体中文](README.zh-CN.md)
 
 - Folder-based browsing with thumbnails, watch progress, sorting and search.
 - "Continue Watching" at the top of the library.
-- Create, rename, move and delete files and folders, multi-select included, and view media info.
+- Create, rename, move and delete files and folders, one at a time or in bulk.
+- View media info for any video.
 - Import from the Files app, Finder over USB, the share sheet and AirDrop.
 
 The interface supports English and Simplified Chinese and follows the system language.
@@ -73,7 +77,7 @@ make device TEAM=<team id> DEVICE=<udid>
 ```sh
 make generate    # generate the project with the pinned dependency versions
 make test        # run unit tests on the simulator; SIMULATOR=<name> to change it
-make lint        # check formatting
+make lint        # check formatting and lint rules
 make help        # list all commands
 ```
 
@@ -99,7 +103,7 @@ Moov's own code is under the [MIT License](LICENSE). It links the following thir
 | Component | License | Linking |
 | --- | --- | --- |
 | [AetherEngine](https://github.com/superuser404notfound/AetherEngine/tree/7.80.0) 7.80.0 | LGPL-3.0 with App Store / DRM exception | Static |
-| [FFmpeg](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0) (built by FFmpegBuild 4.1.0) | LGPL-2.1-or-later | Dynamic framework, embedded in the app's `Frameworks/` |
+| [FFmpeg](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0), built by FFmpegBuild 4.1.0 | LGPL-2.1-or-later | Dynamic framework, embedded in the app's `Frameworks/` |
 | libdovi | MIT | Static library, via [LibDovi](https://github.com/superuser404notfound/LibDovi) |
 | Anime4K | MIT | Shaders compiled into AetherEngine |
 
