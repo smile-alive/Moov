@@ -349,18 +349,25 @@ final class PlayerModel {
     func restoreDefaultPictureMode() {
         guard !isLocked, !pictureInPicture.isActive else { return }
         pinchStartScale = nil
-        zoomScale = 1
+        animateZoom(to: 1)
         showZoomHUD()
     }
 
     func setPictureMode(_ mode: PictureMode) {
         guard !pictureInPicture.isActive else { return }
         switch mode {
-        case .fit: zoomScale = 1
-        case .fill: zoomScale = fillScale(in: containerSize)
+        case .fit: animateZoom(to: 1)
+        case .fill: animateZoom(to: fillScale(in: containerSize))
         case .custom: break
         }
         restartAutoHideIfVisible()
+    }
+
+    /// 按钮和双指双击是一次性切换，过渡能让人看清画面是放大还是缩小。捏合时画面跟手，不加动画。
+    private func animateZoom(to scale: CGFloat) {
+        withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .smooth(duration: 0.35)) {
+            zoomScale = scale
+        }
     }
 
     func containerResized(from old: CGSize, to new: CGSize) {
