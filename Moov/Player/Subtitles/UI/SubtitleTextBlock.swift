@@ -36,7 +36,7 @@ struct SubtitleTextBlock: View {
     private func bottomOffset(margin: CGFloat) -> CGFloat {
         let pictureGap = max(0, size.height - picture.maxY)
         let clearance: CGFloat
-        if model.controlsVisible {
+        if model.controlsCoverSubtitles {
             clearance = insets.bottom + model.bottomControlsHeight + Self.controlsGap
         } else {
             clearance = margin + (bottomProgressShown ? insets.bottom : 0)
@@ -70,10 +70,12 @@ struct SubtitleTextBlock: View {
             .opacity(lines.isEmpty ? 0 : 1)
         }
         .padding(.horizontal, max(insets.leading, insets.trailing) + 16)
-        .frame(width: size.width, height: size.height, alignment: .bottom)
+        // 书本姿态下文字跨过折痕难以阅读，挪到控件那一侧。
+        .frame(width: max(0, size.width - model.bookFoldLeading), height: size.height, alignment: .bottom)
+        .frame(width: size.width, height: size.height, alignment: .bottomTrailing)
         .padding(.bottom, bottomOffset(margin: margin))
         .frame(width: size.width, height: size.height, alignment: .bottom)
-        .animation(liftAnimation, value: model.controlsVisible)
+        .animation(liftAnimation, value: model.controlsCoverSubtitles)
         .animation(liftAnimation, value: bottomProgressShown)
     }
 }

@@ -73,6 +73,23 @@ final class PlayerModel {
     private(set) var zoomOffset = CGSize.zero
     var bottomControlsHeight: CGFloat = 0
     var topControlsHeight: CGFloat = 0
+    /// iPhone Duo 半折时画面与控件分到折痕两侧，其余情况为 nil。
+    /// 桌面姿态下控件区在画面下方，隐藏控件只会留下一块黑屏，所以控件常驻。
+    var foldLayout: FoldLayout? {
+        didSet {
+            guard foldLayout?.isTabletop != oldValue?.isTabletop else { return }
+            if foldLayout?.isTabletop == true { showControls() } else { restartAutoHideIfVisible() }
+        }
+    }
+
+    /// 桌面姿态下控件在折痕另一侧，字幕不用让位。
+    var controlsCoverSubtitles: Bool { controlsVisible && foldLayout?.isTabletop != true }
+
+    /// 书本姿态下字幕要挪到控件那一侧，返回需要让出的左侧宽度。
+    var bookFoldLeading: CGFloat {
+        guard let foldLayout, !foldLayout.isTabletop else { return 0 }
+        return foldLayout.controls.leading
+    }
 
     @ObservationIgnored private let store: PlaybackStore
     @ObservationIgnored private var record: PlaybackRecord?
@@ -127,6 +144,9 @@ final class PlayerModel {
     }
 
     var pictureMode: PictureMode { pictureMode(of: zoomScale, in: containerSize) }
+
+    /// 折叠屏内屏横竖都是 regular 尺寸类，只能按画面区域的宽高判断横屏。
+    var isLandscape: Bool { containerSize.width > containerSize.height }
 
     var canSkip: Bool { canSeek && !isLocked }
 
@@ -700,7 +720,7 @@ final class PlayerModel {
 
     private func scheduleAutoHide() {
         autoHideTask?.cancel()
-        guard
+        guard foldLayout?.isTabletop != true,
             PlaybackPolicy.autoHides(
                 controlsVisible: controlsVisible, isPlaying: isPlaying, isScrubbing: isScrubbing,
                 panelOpen: presentedPanel != nil, phase: phase, voiceOverRunning: UIAccessibility.isVoiceOverRunning

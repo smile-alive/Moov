@@ -3,9 +3,13 @@ import SwiftUI
 struct PlayerTopBar: View {
     let model: PlayerModel
     let onClose: () -> Void
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    private var isLandscape: Bool { verticalSizeClass == .compact }
+    private var isLandscape: Bool { model.isLandscape }
+
+    /// iPhone Duo 内屏不遵守应用声明的方向，旋转请求无效。
+    private var canRotate: Bool { !(horizontalSizeClass == .regular && verticalSizeClass == .regular) }
 
     private var pictureInPictureTitle: LocalizedStringKey {
         model.pictureInPicture.isActive ? "Exit Picture in Picture" : "Start Picture in Picture"
@@ -35,12 +39,14 @@ struct PlayerTopBar: View {
             Spacer()
             GlassEffectContainer {
                 HStack {
-                    Button(action: toggleOrientation) {
-                        Label(
-                            rotateTitle,
-                            systemImage: isLandscape ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate"
-                        )
-                        .frame(minWidth: 30, minHeight: 30)
+                    if canRotate {
+                        Button(action: toggleOrientation) {
+                            Label(
+                                rotateTitle,
+                                systemImage: isLandscape ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate"
+                            )
+                            .frame(minWidth: 30, minHeight: 30)
+                        }
                     }
                     Button(action: model.lock) {
                         Label("Lock Screen", systemImage: "lock.open.fill").frame(minWidth: 30, minHeight: 30)

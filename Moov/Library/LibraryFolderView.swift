@@ -14,7 +14,11 @@ struct LibraryFolderView: View {
     @State private var showsLoading = false
     @State private var query = ""
     @State private var isImporting = false
+    /// iPhone Duo 开合时列表和网格互换，靠它回到原来滚到的那一项。
+    @State private var topItem: URL?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     init(
         directory: URL, isRoot: Bool, store: PlaybackStore, previews: MediaPreviewLoader,
@@ -42,38 +46,16 @@ struct LibraryFolderView: View {
 
     private var directory: URL { model.directory }
 
+    /// iPhone Duo 内屏宽高都是 regular，单列列表会被拉得很宽，改用网格。Pro Max 横屏只有宽度是 regular，仍用列表。
+    private var usesGrid: Bool { horizontalSizeClass == .regular && verticalSizeClass == .regular }
+
     var body: some View {
         @Bindable var model = model
-        List(selection: $model.listSelection) {
-            if model.isSearching {
-                ForEach(model.searchResults) { video in
-                    VideoListRow(
-                        video: video, subfolder: LibraryVideo.subfolderPath(of: video.file.url, in: directory),
-                        previews: previews, model: model, path: $path)
-                }
+        Group {
+            if usesGrid {
+                LibraryFolderGrid(model: model, previews: previews, path: $path, topItem: $topItem)
             } else {
-                // 继续观看与视频行共用 URL，不能同时参与多选。
-                if !model.isEditing, let continueWatching = model.continueWatching {
-                    Section("Continue Watching") {
-                        NavigationLink(value: LibraryRoute.video(continueWatching.video.file)) {
-                            ContinueWatchingRow(
-                                video: continueWatching.video, previews: previews,
-                                position: continueWatching.snapshot.position,
-                                duration: continueWatching.snapshot.duration)
-                        }
-                        .navigationLinkIndicatorVisibility(.hidden)
-                        // 没有选择 tag 的行在常驻选择绑定下点一次会推入两次播放页。编辑时本节隐藏，不会和视频行重复选中。
-                        .tag(continueWatching.video.file.url)
-                    }
-                }
-                if !model.folders.isEmpty || !model.videos.isEmpty {
-                    Section("All Videos") {
-                        ForEach(model.folders) { FolderListRow(folder: $0, model: model) }
-                        ForEach(model.videos) {
-                            VideoListRow(video: $0, subfolder: nil, previews: previews, model: model, path: $path)
-                        }
-                    }
-                }
+                LibraryFolderList(model: model, previews: previews, path: $path, topItem: $topItem)
             }
         }
         .environment(\.editMode, $model.editMode)

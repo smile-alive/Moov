@@ -4,14 +4,16 @@ import SwiftUI
 struct LevelHUD<Glyph: View>: View {
     let level: Double
     let edge: HorizontalEdge
+    /// iPhone Duo 内屏横竖都是 regular 尺寸类，横竖屏由调用方按画面宽高判断。
+    let isLandscape: Bool
+    let topInset: CGFloat
     let topClearance: CGFloat
     let controlsVisible: Bool
     @ViewBuilder let glyph: Glyph
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
         let clamped = min(max(level, 0), 1)
-        if verticalSizeClass == .regular {
+        if !isLandscape {
             VStack(spacing: 12) {
                 Capsule()
                     .fill(.white.opacity(0.25))
@@ -29,7 +31,7 @@ struct LevelHUD<Glyph: View>: View {
             .frame(maxWidth: .infinity, alignment: edge == .leading ? .leading : .trailing)
             .accessibilityElement(children: .ignore)
         } else {
-            TopCapsule(topClearance: topClearance, controlsVisible: controlsVisible) {
+            TopCapsule(topInset: topInset, topClearance: topClearance, controlsVisible: controlsVisible) {
                 HStack(spacing: 10) {
                     icon
                     ProgressView(value: clamped)

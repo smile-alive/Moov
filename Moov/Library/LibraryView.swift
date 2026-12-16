@@ -24,7 +24,8 @@ struct LibraryView: View {
     @State private var importCompletions = 0
     /// 片库持有待删状态，用户离开目录后仍能按时删除。
     @State private var pendingDeletion: PendingDeletion
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// 折叠屏内屏横竖都是 regular 尺寸类，按窗口宽高判断竖屏。
+    @State private var isPortrait = true
     @Environment(\.scenePhase) private var scenePhase
 
     private static let log = Logger(subsystem: "dev.moov.app", category: "Library")
@@ -73,8 +74,13 @@ struct LibraryView: View {
                     onCancel: cancelTransfers
                 )
                 // 竖屏使用大字号时，进度卡片仍可能遮挡顶栏。播放页支持嵌入卡片后再由它安排位置。
-                .padding(.top, isPlayerVisible && verticalSizeClass != .compact ? 52 : 0)
+                .padding(.top, isPlayerVisible && isPortrait ? 52 : 0)
             }
+        }
+        .onGeometryChange(for: Bool.self) {
+            $0.size.height > $0.size.width
+        } action: {
+            isPortrait = $0
         }
         .onOpenURL { url in
             guard VideoFile.isVideo(url) else {

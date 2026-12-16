@@ -25,6 +25,11 @@ import SwiftUI
     private(set) var continueWatching: (video: LibraryVideo, snapshot: PlaybackSnapshot)?
     private(set) var selectable: Set<URL> = []
 
+    /// 当前显示的文件夹和视频，按界面上的顺序排列。
+    var itemOrder: [URL] {
+        isSearching ? searchResults.map(\.id) : folders.map(\.id) + videos.map(\.id)
+    }
+
     var editMode = EditMode.inactive
     var selection: Set<URL> = []
     var namePrompt: NamePrompt?
@@ -90,7 +95,7 @@ import SwiftUI
             searchResults = []
         }
         continueWatching = resumeEntry.flatMap { hidden.contains($0.video.file.url) ? nil : $0 }
-        selectable = isSearching ? Set(searchResults.map(\.id)) : Set(folders.map(\.id) + videos.map(\.id))
+        selectable = Set(itemOrder)
         selection = LibrarySelection.pruned(selection, selectable: selectable)
     }
 

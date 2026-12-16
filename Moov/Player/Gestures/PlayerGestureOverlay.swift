@@ -310,9 +310,11 @@ struct PlayerGestureOverlay: UIViewRepresentable {
                 // 抬起一根手指时，中心点会跳到剩下那根手指上。
                 guard recognizer.numberOfTouches == 2 else { return }
                 let location = recognizer.location(in: view)
+                // 手势层铺满全屏，画面从左上角开始，iPhone Duo 桌面姿态下只占折痕上方。
+                let container = model.containerSize
                 model.pinchChanged(
                     scale: recognizer.scale,
-                    anchor: CGPoint(x: location.x - view.bounds.midX, y: location.y - view.bounds.midY)
+                    anchor: CGPoint(x: location.x - container.width / 2, y: location.y - container.height / 2)
                 )
             case .ended, .cancelled, .failed:
                 model.pinchEnded()

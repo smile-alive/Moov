@@ -4,7 +4,8 @@ import SwiftUI
 struct SkipHUD: View {
     let direction: PlayerModel.SkipDirection
     let total: Int
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// iPhone Duo 内屏横竖都是 regular 尺寸类，横竖屏由调用方按画面宽高判断。
+    let isLandscape: Bool
 
     // 和中间一排按钮用同样的尺寸，才能对齐到跳转按钮正上方。
     @ScaledMetric(relativeTo: .title2) private var skipDiameter = PlayerTransportRow.skipDiameter
@@ -29,7 +30,7 @@ struct SkipHUD: View {
         // 按钮所在列可能容不下完整的提示文字。
         .fixedSize()
         Group {
-            if verticalSizeClass == .regular {
+            if !isLandscape {
                 // 竖屏时按跳转按钮的位置对齐，三等分会使提示贴近屏幕边缘。
                 HStack(spacing: PlayerTransportRow.portraitGap) {
                     column(direction == .backward) { capsule }.frame(width: skipDiameter)
