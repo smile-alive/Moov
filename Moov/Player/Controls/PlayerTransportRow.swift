@@ -24,11 +24,10 @@ struct PlayerTransportRow: View {
     @ScaledMetric(relativeTo: .title) private var playContent = playDiameter - 2 * glassPadding
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var backAngle = 0.0
     @State private var forwardAngle = 0.0
 
-    private var gap: CGFloat { verticalSizeClass == .compact ? Self.landscapeGap : Self.portraitGap }
+    private var gap: CGFloat { model.isLandscape ? Self.landscapeGap : Self.portraitGap }
 
     var body: some View {
         GlassEffectContainer(spacing: gap) {

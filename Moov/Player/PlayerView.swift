@@ -6,7 +6,15 @@ struct PlayerView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var departedOrientation: UIInterfaceOrientation?
+
+    private var fold: FoldLayout { model.foldLayout ?? .flat }
+
+    /// iPhone Duo 内屏不遵守应用声明的方向。限制方向时系统会缩放应用，所以内屏上不锁方向。
+    private var ignoresOrientationLock: Bool { horizontalSizeClass == .regular && verticalSizeClass == .regular }
 
     init(engine: AetherEngine, file: VideoFile, store: PlaybackStore) {
         _model = State(initialValue: PlayerModel(engine: engine, file: file, store: store))
@@ -32,7 +40,9 @@ struct PlayerView: View {
                 }
                 .clipped()
                 .ignoresSafeArea()
+                .padding(fold.video)
             SubtitleOverlay(model: model)
+                .padding(fold.video)
             PlayerGestureOverlay(model: model)
                 .ignoresSafeArea()
                 .sensoryFeedback(.impact(weight: .light), trigger: model.isSpeedBoosted) { _, boosted in boosted }
@@ -50,9 +60,18 @@ struct PlayerView: View {
                     if model.isLocked { Button("Unlock", action: model.unlock) }
                 }
             PlayerHUDLayer(model: model)
+                .padding(fold.hud)
             PlayerControlsLayer(model: model, onClose: close)
             PlayerStatusLayer(model: model, onClose: close)
+                .padding(fold.hud)
         }
+        // 只调整各层边距，不切换视图结构，开合时播放画面不会重建。
+        .onGeometryChange(for: FoldLayout?.self) { proxy in
+            if #available(iOS 27.1, *) { FoldLayout.make(proxy) } else { nil }
+        } action: {
+            model.foldLayout = $0
+        }
+        .animation(reduceMotion ? nil : .smooth, value: model.foldLayout)
         // 把动作挂在共同祖先上，焦点落在任一控件时都能触发。
         .accessibilityAction(.magicTap) { model.togglePlayPause() }
         .accessibilityAction(.escape, close)
@@ -77,14 +96,23 @@ struct PlayerView: View {
         .task { await model.start() }
         .onDisappear {
             model.close()
-            PlayerOrientation.followDevice()
+            if ignoresOrientationLock { PlayerOrientation.unlock() } else { PlayerOrientation.followDevice() }
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             model.scenePhaseChanged(newPhase)
             trackOrientation(from: oldPhase, to: newPhase)
         }
         .onChange(of: model.isLocked) { _, locked in
-            if locked { PlayerOrientation.lockToCurrent() } else { PlayerOrientation.unlock() }
+            if locked && !ignoresOrientationLock {
+                PlayerOrientation.lockToCurrent()
+            } else {
+                PlayerOrientation.unlock()
+            }
+        }
+        // 锁定后展开到内屏要解除方向限制，合上回到外屏再按当前方向锁定。
+        .onChange(of: ignoresOrientationLock) { _, ignores in
+            guard model.isLocked else { return }
+            if ignores { PlayerOrientation.unlock() } else { PlayerOrientation.lockToCurrent() }
         }
         .onChange(of: voiceOverEnabled, initial: true) { _, enabled in
             if enabled { model.showControls() } else { model.voiceOverEnded() }
@@ -101,7 +129,7 @@ struct PlayerView: View {
             departedOrientation = PlayerOrientation.interfaceOrientation
         } else if newPhase == .active, let departed = departedOrientation {
             departedOrientation = nil
-            PlayerOrientation.restore(departed)
+            if !ignoresOrientationLock { PlayerOrientation.restore(departed) }
         }
     }
 }

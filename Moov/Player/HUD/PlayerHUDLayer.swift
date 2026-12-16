@@ -4,6 +4,7 @@ struct PlayerHUDLayer: View {
     let model: PlayerModel
     // 创建 FrameExtractor 有开销，只在首次出现时建一次，不随视图 init 重复创建。
     @State private var loader: ScrubPreviewLoader?
+    @State private var safeAreaTop: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let topBarGap: CGFloat = 12
@@ -20,6 +21,11 @@ struct PlayerHUDLayer: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGFloat.self) {
+            $0.safeAreaInsets.top
+        } action: {
+            safeAreaTop = $0
+        }
         .animation(springsIn ? .spring(response: 0.35, dampingFraction: 0.7) : .easeInOut(duration: 0.2), value: kind)
         .allowsHitTesting(false)
         .task {
@@ -52,6 +58,8 @@ struct PlayerHUDLayer: View {
         }
     }
 
+    private var topInset: CGFloat { PlayerControlsLayer.topPadding(safeAreaTop: safeAreaTop) }
+
     private var topClearance: CGFloat {
         model.controlsVisible && !model.isLocked ? model.topControlsHeight + Self.topBarGap : 0
     }
@@ -69,20 +77,25 @@ struct PlayerHUDLayer: View {
             }
             .accessibilityLabel("Playing at 2× speed")
         case .volume(let level):
-            LevelHUD(level: level, edge: .trailing, topClearance: topClearance, controlsVisible: model.controlsVisible)
-            {
+            LevelHUD(
+                level: level, edge: .trailing, isLandscape: model.isLandscape, topInset: topInset,
+                topClearance: topClearance, controlsVisible: model.controlsVisible
+            ) {
                 Image(systemName: HUDFormat.volumeSymbol(level), variableValue: level)
                     .symbolVariableValueMode(.draw)
                     .contentTransition(.symbolEffect(.replace))
             }
             .accessibilityLabel("Volume \(HUDFormat.percent(level))%")
         case .brightness(let level):
-            LevelHUD(level: level, edge: .leading, topClearance: topClearance, controlsVisible: model.controlsVisible) {
+            LevelHUD(
+                level: level, edge: .leading, isLandscape: model.isLandscape, topInset: topInset,
+                topClearance: topClearance, controlsVisible: model.controlsVisible
+            ) {
                 SunGlyph(level: level)
             }
             .accessibilityLabel("Brightness \(HUDFormat.percent(level))%")
         case .skip(let direction, let total):
-            SkipHUD(direction: direction, total: total)
+            SkipHUD(direction: direction, total: total, isLandscape: model.isLandscape)
         case .seek(let target, let delta):
             SeekHUD(
                 target: target, delta: delta, duration: model.duration,
@@ -124,7 +137,9 @@ struct PlayerHUDLayer: View {
     }
 
     private func topCapsule<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        TopCapsule(topClearance: topClearance, controlsVisible: model.controlsVisible) { content() }
+        TopCapsule(topInset: topInset, topClearance: topClearance, controlsVisible: model.controlsVisible) {
+            content()
+        }
     }
 
     private func zoomSymbol(_ mode: PlayerModel.PictureMode, scale: CGFloat) -> String {

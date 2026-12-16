@@ -11,7 +11,7 @@ struct SubtitleBitmapView: View {
     let picture: CGRect
     let liftAnimation: Animation?
 
-    private var controlsLift: CGFloat { model.controlsVisible ? model.bottomControlsHeight : 0 }
+    private var controlsLift: CGFloat { model.controlsCoverSubtitles ? model.bottomControlsHeight : 0 }
 
     var body: some View {
         let canvas = image.canvasSize
@@ -28,7 +28,8 @@ struct SubtitleBitmapView: View {
             width: image.position.width * canvasRect.width,
             height: image.position.height * canvasRect.height
         )
-        let overlap = model.controlsVisible ? max(0, frame.maxY - (container.height - insets.bottom - controlsLift)) : 0
+        let overlap =
+            model.controlsCoverSubtitles ? max(0, frame.maxY - (container.height - insets.bottom - controlsLift)) : 0
         Image(decorative: image.cgImage, scale: 1)
             .resizable()
             .frame(width: frame.width, height: frame.height)

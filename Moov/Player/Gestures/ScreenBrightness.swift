@@ -12,12 +12,16 @@ final class ScreenBrightness {
         self.view = view
     }
 
+    /// iPhone Duo 开合后窗口会换到另一块屏幕，亮度要读写当前所在的屏幕。
+    private var currentScreen: UIScreen? { view?.window?.windowScene?.screen ?? changed?.screen }
+
     var level: Double? {
-        (changed?.screen ?? view?.window?.windowScene?.screen).map { Double($0.brightness) }
+        currentScreen.map { Double($0.brightness) }
     }
 
     func set(_ level: Double) {
-        guard let screen = changed?.screen ?? view?.window?.windowScene?.screen else { return }
+        guard let screen = currentScreen else { return }
+        if let changed, changed.screen !== screen { restore() }
         if changed == nil { changed = (screen, screen.brightness) }
         screen.brightness = CGFloat(min(max(level, 0), 1))
     }
