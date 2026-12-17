@@ -1,0 +1,50 @@
+import SwiftUI
+
+/// 拖动进度时的预览帧和时间。
+struct SeekHUD: View {
+    let target: Double
+    let delta: Double
+    let duration: Double
+    let videoAspect: CGFloat?
+    let loader: ScrubPreviewLoader?
+
+    var body: some View {
+        VStack(spacing: 10) {
+            if let loader, loader.isAvailable {
+                Color.black.opacity(0.25)
+                    .frame(width: previewFrameSize.width, height: previewFrameSize.height)
+                    .overlay {
+                        if let image = loader.image {
+                            Image(decorative: image, scale: 1)
+                                .resizable()
+                                .scaledToFill()
+                        }
+                    }
+                    .clipShape(.rect(cornerRadius: 8))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8).strokeBorder(.white.opacity(0.9), lineWidth: 1.5)
+                    }
+            }
+            HStack(spacing: 0) {
+                Text(TimeFormat.clock(target))
+                Text(verbatim: " / \(TimeFormat.clock(duration))")
+                    .foregroundStyle(.white.opacity(0.7))
+            }
+            .font(.title3.bold())
+            .monospacedDigit()
+        }
+        .foregroundStyle(.white)
+        .shadow(color: .black.opacity(0.5), radius: 6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Seek to \(TimeFormat.clock(target))")
+        .accessibilityValue(HUDFormat.seekDetail(delta: delta, duration: duration))
+    }
+
+    private var previewFrameSize: CGSize {
+        let box = ScrubPreviewLoader.previewSize
+        guard let videoAspect, videoAspect > 0 else { return box }
+        return videoAspect > box.width / box.height
+            ? CGSize(width: box.width, height: (box.width / videoAspect).rounded())
+            : CGSize(width: (box.height * videoAspect).rounded(), height: box.height)
+    }
+}
