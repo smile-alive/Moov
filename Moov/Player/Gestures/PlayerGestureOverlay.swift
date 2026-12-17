@@ -51,7 +51,8 @@ struct PlayerGestureOverlay: UIViewRepresentable {
         private var volumeGestureEndedAt: TimeInterval?
         private var skipAccumulator = SkipAccumulator()
         private var skipTapTouch: (time: TimeInterval, direction: PlayerModel.SkipDirection)?
-        private var backgroundObserver: Task<Void, Never>?
+        private var resignActiveObserver: Task<Void, Never>?
+        private var becomeActiveObserver: Task<Void, Never>?
 
         init(model: PlayerModel) {
             self.model = model
@@ -84,17 +85,25 @@ struct PlayerGestureOverlay: UIViewRepresentable {
 
             volume.onChange = { [weak self] level in self?.systemVolumeChanged(level) }
 
-            backgroundObserver = Task { [weak self] in
+            resignActiveObserver = Task { [weak self] in
                 for await _ in NotificationCenter.default.notifications(
-                    named: UIApplication.didEnterBackgroundNotification)
+                    named: UIApplication.willResignActiveNotification)
                 {
-                    self?.brightness.restore()
+                    self?.brightness.suspend()
+                }
+            }
+            becomeActiveObserver = Task { [weak self] in
+                for await _ in NotificationCenter.default.notifications(
+                    named: UIApplication.didBecomeActiveNotification)
+                {
+                    self?.brightness.resume()
                 }
             }
         }
 
         func teardown() {
-            backgroundObserver?.cancel()
+            resignActiveObserver?.cancel()
+            becomeActiveObserver?.cancel()
             volume.onChange = nil
             brightness.restore()
         }

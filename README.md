@@ -29,7 +29,8 @@ English | [简体中文](README.zh-CN.md)
 
 ### Playback
 
-- Gestures: tap to show controls, double-tap to skip or pause, swipe horizontally to scrub, swipe vertically for brightness and volume, long-press for 2x speed, pinch to switch between fit and fill.
+- Gestures: tap to show controls, double-tap to skip or pause, swipe horizontally to scrub, swipe vertically for brightness and volume, long-press for 2x speed, pinch to zoom from 0.5x to 5x with snapping to fit and fill.
+- Save the current frame to Photos at full resolution.
 - Playback speed from 0.5x to 2x.
 - Switch audio tracks and view media info while playing.
 - A rotate button switches between portrait and landscape, even with Portrait Orientation Lock on.

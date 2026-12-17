@@ -2,7 +2,8 @@ import CoreGraphics
 
 /// 缩放比例以完整显示画面时的尺寸为基准。
 enum ZoomPolicy {
-    static let minimumScale: CGFloat = 1
+    static let fitScale: CGFloat = 1
+    static let minimumScale: CGFloat = 0.5
     static let maximumScale: CGFloat = 5
     static let snapTolerance: CGFloat = 0.1
 
@@ -18,7 +19,7 @@ enum ZoomPolicy {
     }
 
     static func snapped(_ scale: CGFloat, fillScale: CGFloat) -> CGFloat {
-        if isClose(scale, to: minimumScale, tolerance: snapTolerance) { return minimumScale }
+        if isClose(scale, to: fitScale, tolerance: snapTolerance) { return fitScale }
         if isClose(scale, to: fillScale, tolerance: snapTolerance) { return fillScale }
         return clamped(scale, fillScale: fillScale)
     }

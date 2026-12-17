@@ -4,8 +4,10 @@ struct PlayerHUDLayer: View {
     let model: PlayerModel
     @State private var loader: ScrubPreviewLoader
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let portraitSkipLift: CGFloat = 64
+    private static let topBarGap: CGFloat = 12
 
     init(model: PlayerModel) {
         self.model = model
@@ -16,7 +18,7 @@ struct PlayerHUDLayer: View {
         ZStack {
             if let hud = model.hud {
                 content(for: hud)
-                    .transition(.opacity)
+                    .transition(springsIn ? .scale(scale: 0.8).combined(with: .opacity) : .opacity)
             }
             // 松手后预览仍在淡出，底部进度条不能跟着重新出现。
             if case .seek = model.hud, model.isScrubbing, !model.controlsVisible {
@@ -24,7 +26,7 @@ struct PlayerHUDLayer: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .animation(.easeInOut(duration: 0.2), value: kind)
+        .animation(springsIn ? .spring(response: 0.35, dampingFraction: 0.7) : .easeInOut(duration: 0.2), value: kind)
         .allowsHitTesting(false)
         .onChange(of: model.hud) { old, new in
             if case .seek(let target, _) = new {
@@ -34,6 +36,9 @@ struct PlayerHUDLayer: View {
             }
         }
     }
+
+    /// 倍速提示用弹簧弹出，其余提示和减弱动态效果时只淡入淡出。
+    private var springsIn: Bool { model.hud == .speed && !reduceMotion }
 
     /// 只在提示类型变化时播放动画，数值更新不触发淡入淡出。
     private var kind: Int {
@@ -46,6 +51,7 @@ struct PlayerHUDLayer: View {
         case .seek: 6
         case .playPause: 7
         case .zoom: 8
+        case .snapshot: 9
         }
     }
 
@@ -57,7 +63,7 @@ struct PlayerHUDLayer: View {
                 Label {
                     Text(verbatim: "2×")
                 } icon: {
-                    Image(systemName: "forward.fill")
+                    ForwardConveyor()
                 }
             }
             .accessibilityLabel("Playing at 2× speed")
@@ -119,18 +125,35 @@ struct PlayerHUDLayer: View {
                 Label {
                     Text(verbatim: label)
                 } icon: {
-                    Image(systemName: zoomSymbol(mode))
+                    Image(systemName: zoomSymbol(mode, scale: scale))
                 }
             }
             .accessibilityLabel(Text(verbatim: label))
+        case .snapshot(let image):
+            topCapsule {
+                if let image {
+                    Label {
+                        Text("Saved to Photos")
+                    } icon: {
+                        Image(decorative: image, scale: 1)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 24)
+                            .clipShape(.rect(cornerRadius: 4))
+                    }
+                } else {
+                    Label("Couldn't Save Screenshot", systemImage: "exclamationmark.triangle.fill")
+                }
+            }
+            .accessibilityLabel(image == nil ? Text("Couldn't Save Screenshot") : Text("Saved to Photos"))
         }
     }
 
-    private func zoomSymbol(_ mode: PlayerModel.PictureMode) -> String {
+    private func zoomSymbol(_ mode: PlayerModel.PictureMode, scale: CGFloat) -> String {
         switch mode {
         case .fit: "arrow.down.right.and.arrow.up.left"
         case .fill: "arrow.up.left.and.arrow.down.right"
-        case .custom: "plus.magnifyingglass"
+        case .custom: scale < ZoomPolicy.fitScale ? "minus.magnifyingglass" : "plus.magnifyingglass"
         }
     }
 
@@ -148,6 +171,9 @@ struct PlayerHUDLayer: View {
             .padding(.vertical, 10)
             .glassEffect(.regular, in: .capsule)
             .padding(.top, verticalSizeClass == .compact ? PlayerControlsLayer.landscapeTopInset : 0)
+            // 竖屏时顶栏两组按钮之间放不下浮层，控件显示时移到顶栏下方。
+            .padding(.top, model.controlsVisible && !model.isLocked ? model.topControlsHeight + Self.topBarGap : 0)
+            .animation(.easeInOut(duration: 0.2), value: model.controlsVisible)
             .frame(maxHeight: .infinity, alignment: .top)
             .accessibilityElement(children: .ignore)
     }

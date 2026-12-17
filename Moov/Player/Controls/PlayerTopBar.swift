@@ -7,22 +7,27 @@ struct PlayerTopBar: View {
 
     private var isLandscape: Bool { verticalSizeClass == .compact }
 
+    private var pictureInPictureTitle: LocalizedStringKey {
+        model.pictureInPicture.isActive ? "Exit Picture in Picture" : "Start Picture in Picture"
+    }
+
+    private var rotateTitle: LocalizedStringKey { isLandscape ? "Rotate to Portrait" : "Rotate to Landscape" }
+
     var body: some View {
         HStack {
             GlassEffectContainer {
                 HStack {
                     Button(action: onClose) {
-                        Image(systemName: "xmark").frame(minWidth: 30, minHeight: 30)
+                        Label("Close", systemImage: "xmark").frame(minWidth: 30, minHeight: 30)
                     }
-                    .accessibilityLabel("Close")
                     Button(action: togglePictureInPicture) {
-                        Image(systemName: model.pictureInPicture.isActive ? "pip.exit" : "pip.enter")
-                            .frame(minWidth: 30, minHeight: 30)
+                        Label(
+                            pictureInPictureTitle,
+                            systemImage: model.pictureInPicture.isActive ? "pip.exit" : "pip.enter"
+                        )
+                        .frame(minWidth: 30, minHeight: 30)
                     }
                     .disabled(!model.pictureInPicture.isPossible)
-                    .accessibilityLabel(
-                        model.pictureInPicture.isActive
-                            ? Text("Exit Picture in Picture") : Text("Start Picture in Picture"))
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
@@ -31,14 +36,15 @@ struct PlayerTopBar: View {
             GlassEffectContainer {
                 HStack {
                     Button(action: toggleOrientation) {
-                        Image(systemName: isLandscape ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate")
-                            .frame(minWidth: 30, minHeight: 30)
+                        Label(
+                            rotateTitle,
+                            systemImage: isLandscape ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate"
+                        )
+                        .frame(minWidth: 30, minHeight: 30)
                     }
-                    .accessibilityLabel(isLandscape ? Text("Rotate to Portrait") : Text("Rotate to Landscape"))
                     Button(action: model.lock) {
-                        Image(systemName: "lock.open.fill").frame(minWidth: 30, minHeight: 30)
+                        Label("Lock Screen", systemImage: "lock.open.fill").frame(minWidth: 30, minHeight: 30)
                     }
-                    .accessibilityLabel("Lock Screen")
                     .sensoryFeedback(.impact(weight: .light), trigger: model.isLocked) { _, locked in locked }
                 }
                 .buttonStyle(.glass)
@@ -46,6 +52,18 @@ struct PlayerTopBar: View {
             }
         }
         .font(.title3.weight(.medium))
+        // 标题只给读屏和语音控制用，画面上只显示图标。
+        .labelStyle(.iconOnly)
+        // 播放页隐藏了状态栏，在两组按钮正中补上当前时间。
+        .overlay {
+            TimelineView(.everyMinute) { context in
+                // 和状态栏一样，12 小时制也不显示上午、下午。
+                Text(context.date, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
+                    .font(.headline.monospacedDigit())
+                    .shadow(color: .black.opacity(0.4), radius: 4)
+            }
+            .allowsHitTesting(false)
+        }
     }
 
     private func toggleOrientation() {

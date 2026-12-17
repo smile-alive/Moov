@@ -18,7 +18,7 @@ import Observation
     @ObservationIgnored private var hostedObject: ObjectIdentifier?
     @ObservationIgnored private var routeObservers = Set<AnyCancellable>()
     @ObservationIgnored private var possibleObserver: AnyCancellable?
-    @ObservationIgnored private var suspended = false
+    @ObservationIgnored private var startWhenPossible = false
 
     private var startsAutomatically: Bool { PlayerSettings.pictureInPictureOnLeave() }
 
@@ -43,57 +43,81 @@ import Observation
 
     func sessionWillEnd() {
         routeObservers.removeAll()
-        suspended = false
         // 释放控制器不一定会关闭画中画窗口。
         if pip?.isPictureInPictureActive == true { pip?.stopPictureInPicture() }
         drop()
     }
 
-    /// 只关闭自动启动选项时，系统仍可能打开画中画。离开前台时需移除闲置的控制器。
+    /// 手动启动还没完成就离开前台时，移除这个临时控制器，免得系统借它拉起小窗。
     func sceneWillLeaveForeground() {
         pip?.canStartPictureInPictureAutomaticallyFromInline = startsAutomatically
-        guard !startsAutomatically, !isActive, !suspended, !routeObservers.isEmpty else { return }
-        suspended = true
-        drop()
-    }
-
-    func sceneDidBecomeActive() {
-        guard suspended else { return }
-        suspended = false
-        rebuild()
+        guard !isActive else { return }
+        releaseOnDemandController()
     }
 
     func toggle() {
-        guard let pip else { return }
+        guard let pip else {
+            guard hostedObject != nil else { return }
+            startWhenPossible = true
+            makeController()
+            return
+        }
         if pip.isPictureInPictureActive {
             pip.stopPictureInPicture()
-        } else {
+        } else if pip.isPictureInPicturePossible {
             pip.startPictureInPicture()
+        } else {
+            startWhenPossible = true
         }
     }
 
     private func rebuild() {
-        guard !suspended else { return }
         let layer = engine.nativePlayerLayer
         let source = layer == nil ? engine.softwarePiPSource : nil
         let host: ObjectIdentifier? = layer.map(ObjectIdentifier.init) ?? source.map(ObjectIdentifier.init)
-        guard host != hostedObject || (host != nil && pip == nil) else { return }
+        guard host != hostedObject || (host != nil && pip == nil && startsAutomatically) else { return }
         drop()
         hostedObject = host
-        if let layer {
-            pip = AVPictureInPictureController(playerLayer: layer)
+        // 关闭自动启动时不常驻控制器：只要控制器存在，即使不允许自动启动，回到桌面时系统也会拉起画中画窗口，
+        // 随后引擎在后台释放画面，窗口又关掉，看起来就是闪一下。此时等用户点按钮再创建。
+        if startsAutomatically {
+            makeController()
         } else {
-            pip = source?.makePictureInPictureController()
+            isPossible = host != nil
         }
-        guard let pip else { return }
-        pip.delegate = self
-        pip.canStartPictureInPictureAutomaticallyFromInline = startsAutomatically
-        possibleObserver = pip.publisher(for: \.isPictureInPicturePossible).sink { [weak self, weak pip] possible in
+    }
+
+    private func makeController() {
+        let layer = engine.nativePlayerLayer
+        let made =
+            layer.map(AVPictureInPictureController.init(playerLayer:))
+            ?? engine.softwarePiPSource?.makePictureInPictureController()
+        guard let made else {
+            startWhenPossible = false
+            return
+        }
+        pip = made
+        made.delegate = self
+        made.canStartPictureInPictureAutomaticallyFromInline = startsAutomatically
+        possibleObserver = made.publisher(for: \.isPictureInPicturePossible).sink { [weak self, weak made] possible in
             Task { @MainActor in
-                guard let self, let pip, pip === self.pip else { return }
-                self.isPossible = possible
+                guard let self, let made, made === self.pip else { return }
+                if self.startsAutomatically { self.isPossible = possible }
+                if possible, self.startWhenPossible {
+                    self.startWhenPossible = false
+                    made.startPictureInPicture()
+                }
             }
         }
+    }
+
+    /// 关闭自动启动时，画中画结束后移除临时控制器，保留视频源以便下次手动启动。
+    private func releaseOnDemandController() {
+        guard !startsAutomatically else { return }
+        possibleObserver = nil
+        pip?.delegate = nil
+        pip = nil
+        startWhenPossible = false
     }
 
     /// 只有软解时引擎才会自行清除 `pictureInPictureActive`。
@@ -101,6 +125,7 @@ import Observation
         possibleObserver = nil
         pip?.delegate = nil
         pip = nil
+        startWhenPossible = false
         hostedObject = nil
         isPossible = false
         if isActive {
@@ -124,6 +149,7 @@ extension PictureInPictureController: AVPictureInPictureControllerDelegate {
         MainActor.assumeIsolated {
             engine.pictureInPictureActive = false
             isActive = false
+            releaseOnDemandController()
         }
     }
 
@@ -135,6 +161,7 @@ extension PictureInPictureController: AVPictureInPictureControllerDelegate {
             Self.logger.error("PiP failed to start: \(error.localizedDescription, privacy: .public)")
             engine.pictureInPictureActive = false
             isActive = false
+            releaseOnDemandController()
         }
     }
 

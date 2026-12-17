@@ -7,6 +7,9 @@ struct PlayerControlsLayer: View {
 
     /// 隐藏状态栏后，横屏顶部的安全区边距为零。
     static let landscapeTopInset: CGFloat = 20
+    private static let snapshotGap: CGFloat = 12
+
+    @State private var transportHeight: CGFloat = 0
 
     init(model: PlayerModel, onClose: @escaping () -> Void) {
         self.model = model
@@ -32,6 +35,12 @@ struct PlayerControlsLayer: View {
                 PlayerTopBar(model: model, onClose: onClose)
                     .opacity(othersShown ? 1 : 0)
                     .allowsHitTesting(othersShown)
+                    // 顶部浮层在控件显示时要让到顶栏下方。
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.height
+                    } action: {
+                        model.topControlsHeight = $0
+                    }
                 Spacer()
                 VStack(spacing: 0) {
                     PlayerBottomBar(model: model)
@@ -50,6 +59,31 @@ struct PlayerControlsLayer: View {
                 PlayerTransportRow(model: model)
                     .opacity(othersShown ? 1 : 0)
                     .allowsHitTesting(othersShown)
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.height
+                    } action: {
+                        transportHeight = $0
+                    }
+            }
+            .overlay(alignment: .trailing) {
+                Button(action: model.saveSnapshot) {
+                    Label("Save Screenshot", systemImage: "camera")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 30, minHeight: 30)
+                }
+                .font(.title3.weight(.medium))
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .disabled(model.phase != .ready || model.isSavingSnapshot)
+                // 竖屏时中间一行几乎占满宽度，截图按钮的底边放到那一行上方。
+                .alignmentGuide(VerticalAlignment.center) { button in
+                    verticalSizeClass == .compact
+                        ? button[VerticalAlignment.center]
+                        : button.height + transportHeight / 2 + Self.snapshotGap
+                }
+                .padding(.horizontal)
+                .opacity(othersShown ? 1 : 0)
+                .allowsHitTesting(othersShown)
             }
             .opacity(chromeShown ? 1 : 0)
             .allowsHitTesting(chromeShown)

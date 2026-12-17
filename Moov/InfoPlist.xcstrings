@@ -1,0 +1,14 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Privacy - Photo Library Additions Usage Description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Moov saves the screenshots you take during playback to Photos." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Moov 会把你在播放时截取的画面存到「照片」。" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
