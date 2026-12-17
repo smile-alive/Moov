@@ -28,9 +28,10 @@ struct ZoomPolicyTests {
     }
 
     @Test func clampsToRange() {
-        #expect(ZoomPolicy.snapped(0.5, fillScale: 1.5) == 1)
+        #expect(ZoomPolicy.snapped(0.7, fillScale: 1.5) == 0.7)
+        #expect(ZoomPolicy.snapped(0.3, fillScale: 1.5) == 0.5)
         #expect(ZoomPolicy.snapped(9, fillScale: 1.5) == 5)
-        #expect(ZoomPolicy.clamped(0.2, fillScale: 1.5) == 1)
+        #expect(ZoomPolicy.clamped(0.2, fillScale: 1.5) == 0.5)
     }
 
     @Test func upperClampNeverCutsBelowFill() {

@@ -18,6 +18,7 @@ final class PlayerModel {
         case seek(target: Double, delta: Double)  // 秒
         case playPause(isPlaying: Bool)  // 切换后的状态，仅在控件隐藏时显示
         case zoom(PictureMode, scale: CGFloat)
+        case snapshot(CGImage?)  // nil 表示保存失败
     }
     enum PictureMode { case fit, fill, custom }
 
@@ -41,6 +42,7 @@ final class PlayerModel {
     private(set) var activeAudioTrackID: Int?
     private(set) var isScrubbing = false
     private(set) var isSpeedBoosted = false
+    private(set) var isSavingSnapshot = false
     private(set) var playbackRate: Float = 1
     var canSeek: Bool {
         switch phase {
@@ -60,8 +62,9 @@ final class PlayerModel {
     private(set) var boundaryBumps = 0
     /// 重试可能在一次界面更新内再次失败。用计数触发反馈，`phase` 相同也能振动。
     private(set) var playbackFailures = 0
-    private(set) var zoomScale: CGFloat = 1
+    private(set) var zoomScale = ZoomPolicy.fitScale
     var bottomControlsHeight: CGFloat = 0
+    var topControlsHeight: CGFloat = 0
 
     @ObservationIgnored private let store: PlaybackStore
     @ObservationIgnored private var record: PlaybackRecord?
@@ -96,6 +99,7 @@ final class PlayerModel {
     private static let scrubSeekInterval: Duration = .milliseconds(150)
     private static let autoHideDelay: Duration = .seconds(3)
     private static let hudFadeDelay: Duration = .milliseconds(500)
+    private static let snapshotHUDDuration: Duration = .milliseconds(1500)
     private static let skipHUDDelay: Duration = .milliseconds(600)
     private static let volumeKeyHUDDelay: Duration = .seconds(1)
     private static let unlockHintDuration: Duration = .seconds(3)
@@ -123,7 +127,7 @@ final class PlayerModel {
     }
 
     private func pictureMode(of scale: CGFloat, in container: CGSize) -> PictureMode {
-        if ZoomPolicy.isClose(scale, to: 1) { return .fit }
+        if ZoomPolicy.isClose(scale, to: ZoomPolicy.fitScale) { return .fit }
         if ZoomPolicy.isClose(scale, to: fillScale(in: container)) { return .fill }
         return .custom
     }
@@ -171,7 +175,6 @@ final class PlayerModel {
             speedBoostEnded()
             pictureInPicture.sceneWillLeaveForeground()
         case .active:
-            pictureInPicture.sceneDidBecomeActive()
             restoreAfterBackgroundTeardown()
         @unknown default:
             break
@@ -287,7 +290,11 @@ final class PlayerModel {
         guard isSpeedBoosted else { return }
         engine.setRate(playbackRate)
         isSpeedBoosted = false
-        if hud == .speed { scheduleHUDClear(after: Self.hudFadeDelay) }
+        // 松手即恢复原速，提示停留会让人以为还在倍速。
+        if hud == .speed {
+            hudTask?.cancel()
+            hud = nil
+        }
     }
 
     // MARK: 音量与亮度 HUD
@@ -343,20 +350,20 @@ final class PlayerModel {
 
     func resetZoom() {
         pinchStartScale = nil
-        zoomScale = 1
+        zoomScale = ZoomPolicy.fitScale
     }
 
     func restoreDefaultPictureMode() {
         guard !isLocked, !pictureInPicture.isActive else { return }
         pinchStartScale = nil
-        animateZoom(to: 1)
+        animateZoom(to: ZoomPolicy.fitScale)
         showZoomHUD()
     }
 
     func setPictureMode(_ mode: PictureMode) {
         guard !pictureInPicture.isActive else { return }
         switch mode {
-        case .fit: animateZoom(to: 1)
+        case .fit: animateZoom(to: ZoomPolicy.fitScale)
         case .fill: animateZoom(to: fillScale(in: containerSize))
         case .custom: break
         }
@@ -399,6 +406,25 @@ final class PlayerModel {
 
     func controlsInteracted() {
         restartAutoHideIfVisible()
+    }
+
+    /// 屏幕上的画面经过缩放和字幕叠加，截图直接从文件解码当前这一帧，保留原始分辨率。
+    func saveSnapshot() {
+        guard phase == .ready, !isSavingSnapshot else { return }
+        restartAutoHideIfVisible()
+        isSavingSnapshot = true
+        let time = currentTime
+        let url = file.url
+        Task {
+            defer { isSavingSnapshot = false }
+            let image = await FrameExtractor(url: url).snapshot(at: time)
+            let saved = if let image { await PhotoLibrarySaver.save(image) } else { false }
+            if image == nil { log.error("snapshot decode failed at \(time, privacy: .public)s") }
+            showHUD(.snapshot(saved ? image : nil), clearAfter: Self.snapshotHUDDuration)
+            AccessibilityNotification.Announcement(
+                saved ? String(localized: "Saved to Photos") : String(localized: "Couldn't Save Screenshot")
+            ).post()
+        }
     }
 
     func voiceOverEnded() {

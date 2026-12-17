@@ -33,6 +33,7 @@ targets:
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UIBackgroundModes: [audio]
+        NSPhotoLibraryAddUsageDescription: Moov saves the screenshots you take during playback to Photos.
         # 只列 VideoFile.extensions 对应的类型；写 public.movie 会连 mpg、3gp 也交给 Moov，被拒的文件留在 Inbox。测试核对两边一致。
         CFBundleDocumentTypes:
           - CFBundleTypeName: Video

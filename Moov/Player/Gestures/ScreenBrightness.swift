@@ -5,6 +5,8 @@ final class ScreenBrightness {
     private weak var view: UIView?
     /// 恢复亮度时视图可能已离开窗口，因此要保留原来的屏幕。
     private var changed: (screen: UIScreen, original: CGFloat)?
+    /// 离开前台时让出的播放器亮度，回来后重新设置。
+    private var suspended: (screen: UIScreen, original: CGFloat, level: CGFloat)?
 
     init(view: UIView) {
         self.view = view
@@ -20,7 +22,25 @@ final class ScreenBrightness {
         screen.brightness = CGFloat(min(max(level, 0), 1))
     }
 
+    /// 进入后台后系统不再接受亮度修改，要在失去活跃状态时就还原。
+    func suspend() {
+        guard let changed else { return }
+        let level = changed.screen.brightness
+        restore()
+        suspended = (changed.screen, changed.original, level)
+    }
+
+    func resume() {
+        guard let suspended else { return }
+        self.suspended = nil
+        // 离开期间用户在控制中心调过亮度，以用户的新设置为准。
+        guard abs(suspended.screen.brightness - suspended.original) < 0.01 else { return }
+        changed = (suspended.screen, suspended.original)
+        suspended.screen.brightness = suspended.level
+    }
+
     func restore() {
+        suspended = nil
         guard let changed else { return }
         changed.screen.brightness = changed.original
         self.changed = nil

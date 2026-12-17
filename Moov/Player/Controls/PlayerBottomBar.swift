@@ -18,23 +18,38 @@ struct PlayerBottomBar: View {
                 HStack {
                     speedMenu
                     Button(action: togglePictureMode) {
-                        Image(
-                            systemName: isFit
-                                ? "arrow.up.left.and.arrow.down.right"
-                                : "arrow.down.right.and.arrow.up.left"
-                        )
-                        .frame(minWidth: 30, minHeight: 30)
+                        Label(pictureModeTitle, systemImage: pictureModeSymbol)
+                            .contentTransition(.symbolEffect(.replace))
+                            .frame(minWidth: 30, minHeight: 30)
                     }
                     .disabled(model.pictureInPicture.isActive)
-                    .accessibilityLabel(isFit ? Text("Fill Screen") : Text("Fit to Screen"))
                     moreMenu
                 }
                 .font(.title3.weight(.medium))
+                // 标题只给读屏和语音控制用，画面上只显示图标。
+                .labelStyle(.iconOnly)
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
             }
             .opacity(model.isScrubbing ? 0 : 1)
             .allowsHitTesting(!model.isScrubbing)
+        }
+    }
+
+    /// 捏合出的自定义倍数既不是适应也不是填充，按钮改为回到默认的适应。
+    private var pictureModeSymbol: String {
+        switch model.pictureMode {
+        case .fit: "arrow.up.left.and.arrow.down.right"
+        case .fill: "arrow.down.right.and.arrow.up.left"
+        case .custom: "arrow.counterclockwise"
+        }
+    }
+
+    private var pictureModeTitle: LocalizedStringKey {
+        switch model.pictureMode {
+        case .fit: "Fill Screen"
+        case .fill: "Fit to Screen"
+        case .custom: "Reset Zoom"
         }
     }
 
@@ -51,9 +66,9 @@ struct PlayerBottomBar: View {
                 }
             }
         } label: {
-            Image(systemName: "gauge.with.dots.needle.67percent").frame(minWidth: 30, minHeight: 30)
+            Label("Playback Speed", systemImage: "gauge.with.dots.needle.67percent")
+                .frame(minWidth: 30, minHeight: 30)
         }
-        .accessibilityLabel("Playback Speed")
         .accessibilityValue(Text(verbatim: Self.rateText(model.playbackRate)))
     }
 
@@ -62,9 +77,8 @@ struct PlayerBottomBar: View {
             Button("Subtitles", systemImage: "captions.bubble") { present(.subtitles) }
             Button("Audio", systemImage: "waveform") { present(.audio) }
         } label: {
-            Image(systemName: "ellipsis").frame(minWidth: 30, minHeight: 30)
+            Label("More", systemImage: "ellipsis").frame(minWidth: 30, minHeight: 30)
         }
-        .accessibilityLabel("More")
     }
 
     private static func rateText(_ rate: Float) -> String {
