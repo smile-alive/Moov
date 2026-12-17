@@ -11,7 +11,7 @@ struct SplashOverlay: View {
 
     var body: some View {
         ZStack {
-            Color("LaunchBackground")
+            Color(.launchBackground)
                 .mask {
                     Rectangle()
                         .overlay {
@@ -22,7 +22,7 @@ struct SplashOverlay: View {
                         }
                         .compositingGroup()
                 }
-            Image("LaunchGlyph")
+            Image(.launchGlyph)
                 .scaleEffect(scale)
                 .opacity(glyphOpacity)
         }
@@ -35,20 +35,30 @@ struct SplashOverlay: View {
 
     private func play() async {
         if reduceMotion {
-            withAnimation(.easeOut(duration: 0.2)) { overlayOpacity = 0 }
-            try? await Task.sleep(for: .seconds(0.2))
-            onFinish()
+            withAnimation(.easeOut(duration: 0.2)) {
+                overlayOpacity = 0
+            } completion: {
+                onFinish()
+            }
             return
         }
+        // 先在启动画面上停一拍，再开始收缩。
         try? await Task.sleep(for: .seconds(0.15))
-        withAnimation(.easeInOut(duration: 0.2)) { scale = 0.85 }
-        try? await Task.sleep(for: .seconds(0.2))
+        withAnimation(.easeInOut(duration: 0.2)) {
+            scale = 0.85
+        } completion: {
+            zoomThrough()
+        }
+    }
+
+    private func zoomThrough() {
         // 三角形最后才覆盖右侧两角，淡出可以提前消除残留的底色。
         withAnimation(.easeIn(duration: 0.45)) { scale = 60 }
         withAnimation(.easeOut(duration: 0.12)) { glyphOpacity = 0 }
-        try? await Task.sleep(for: .seconds(0.3))
-        withAnimation(.easeOut(duration: 0.15)) { overlayOpacity = 0 }
-        try? await Task.sleep(for: .seconds(0.15))
-        onFinish()
+        withAnimation(.easeOut(duration: 0.15).delay(0.3)) {
+            overlayOpacity = 0
+        } completion: {
+            onFinish()
+        }
     }
 }
