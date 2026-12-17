@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct PlayerBottomBar: View {
-    let model: PlayerModel
+    @Bindable var model: PlayerModel
 
     private var isFit: Bool { model.pictureMode == .fit }
 
@@ -58,7 +58,7 @@ struct PlayerBottomBar: View {
             Section("Playback Speed") {
                 Picker(
                     "Playback Speed",
-                    selection: Binding(get: { model.playbackRate }, set: { model.setPlaybackRate($0) })
+                    selection: $model.playbackRate
                 ) {
                     ForEach(PlayerModel.playbackRates, id: \.self) { rate in
                         Text(verbatim: Self.rateText(rate)).tag(rate)

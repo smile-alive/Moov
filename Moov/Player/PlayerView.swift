@@ -16,14 +16,21 @@ struct PlayerView: View {
         ZStack {
             Color.black
                 .ignoresSafeArea()
-            GeometryReader { proxy in
-                AetherPlayerSurface(engine: model.engine)
-                    .frame(width: proxy.size.width * model.zoomScale, height: proxy.size.height * model.zoomScale)
-                    .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
-                    .onChange(of: proxy.size, initial: true) { old, new in model.containerResized(from: old, to: new) }
-            }
-            .clipped()
-            .ignoresSafeArea()
+            // 放大后的画面放在 overlay 里，超出容器的部分不会撑大播放页的布局。
+            // 画面按真实尺寸放大而不是 scaleEffect，视频图层才会按放大后的分辨率渲染。
+            Color.clear
+                .overlay {
+                    AetherPlayerSurface(engine: model.engine)
+                        .frame(
+                            width: model.containerSize.width * model.zoomScale,
+                            height: model.containerSize.height * model.zoomScale
+                        )
+                }
+                .onGeometryChange(for: CGSize.self, of: \.size) { old, new in
+                    model.containerResized(from: old, to: new)
+                }
+                .clipped()
+                .ignoresSafeArea()
             SubtitleOverlay(model: model)
             PlayerGestureOverlay(model: model)
                 .ignoresSafeArea()
@@ -73,13 +80,7 @@ struct PlayerView: View {
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             model.scenePhaseChanged(newPhase)
-            // 回到前台也会经过 `inactive`，此时系统可能已重设方向。
-            if oldPhase == .active {
-                departedOrientation = PlayerOrientation.interfaceOrientation
-            } else if newPhase == .active, let departed = departedOrientation {
-                departedOrientation = nil
-                PlayerOrientation.restore(departed)
-            }
+            trackOrientation(from: oldPhase, to: newPhase)
         }
         .onChange(of: model.isLocked) { _, locked in
             if locked { PlayerOrientation.lockToCurrent() } else { PlayerOrientation.unlock() }
@@ -91,5 +92,15 @@ struct PlayerView: View {
 
     private func close() {
         dismiss()
+    }
+
+    /// 离开前台时记下方向，回来后恢复。回到前台也会经过 `inactive`，此时系统可能已重设方向。
+    private func trackOrientation(from oldPhase: ScenePhase, to newPhase: ScenePhase) {
+        if oldPhase == .active {
+            departedOrientation = PlayerOrientation.interfaceOrientation
+        } else if newPhase == .active, let departed = departedOrientation {
+            departedOrientation = nil
+            PlayerOrientation.restore(departed)
+        }
     }
 }

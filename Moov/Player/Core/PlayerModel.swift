@@ -43,7 +43,13 @@ final class PlayerModel {
     private(set) var isScrubbing = false
     private(set) var isSpeedBoosted = false
     private(set) var isSavingSnapshot = false
-    private(set) var playbackRate: Float = 1
+    /// 倍速菜单直接绑定。长按 2 倍速期间只记下选择，松手后再按它播放。
+    var playbackRate: Float = 1 {
+        didSet {
+            restartAutoHideIfVisible()
+            if !isSpeedBoosted { engine.setRate(playbackRate) }
+        }
+    }
     var canSeek: Bool {
         switch phase {
         case .ready: engine.canSeek
@@ -76,6 +82,7 @@ final class PlayerModel {
     @ObservationIgnored private var unlockHintTask: Task<Void, Never>?
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var restoreTask: Task<Void, Never>?
+    @ObservationIgnored private var snapshotTask: Task<Void, Never>?
     @ObservationIgnored private var scrubOrigin: Double = 0
     @ObservationIgnored private var lastScrubSeek: ContinuousClock.Instant?
     @ObservationIgnored private var didSeekWhileScrubbing = false
@@ -84,7 +91,7 @@ final class PlayerModel {
     @ObservationIgnored private var leafSessionActive = false
     /// 精确 seek 完成前，时钟仍可能报告旧位置。
     @ObservationIgnored private var landingTarget: Double?
-    private var containerSize: CGSize = .zero
+    private(set) var containerSize: CGSize = .zero
     /// 切换音轨或回到前台时，页面仍处于 `.ready`，引擎会短暂把进度和时长置零。
     @ObservationIgnored private var engineIsLoading = false
     @ObservationIgnored private var seekableAtEnd = false
@@ -149,7 +156,7 @@ final class PlayerModel {
         speedBoostEnded()
         savePosition(currentTime)
         endLeafSessions()
-        for task in [autoHideTask, hudTask, unlockHintTask, saveTask, restoreTask] { task?.cancel() }
+        for task in [autoHideTask, hudTask, unlockHintTask, saveTask, restoreTask, snapshotTask] { task?.cancel() }
         subscriptions.removeAll()
         engine.stop()
         phase = .idle
@@ -270,13 +277,6 @@ final class PlayerModel {
     }
 
     // MARK: 长按
-
-    func setPlaybackRate(_ rate: Float) {
-        guard !isLocked else { return }
-        restartAutoHideIfVisible()
-        playbackRate = rate
-        if !isSpeedBoosted { engine.setRate(rate) }
-    }
 
     func speedBoostBegan() {
         guard phase == .ready, isPlaying, !isLocked, !isSpeedBoosted, playbackRate < Self.boostRate else { return }
@@ -415,11 +415,13 @@ final class PlayerModel {
         isSavingSnapshot = true
         let time = currentTime
         let url = file.url
-        Task {
+        snapshotTask = Task {
             defer { isSavingSnapshot = false }
             let image = await FrameExtractor(url: url).snapshot(at: time)
             let saved = if let image { await PhotoLibrarySaver.save(image) } else { false }
             if image == nil { log.error("snapshot decode failed at \(time, privacy: .public)s") }
+            // 播放页已关闭时照片照常保存，只是不再提示。
+            guard !Task.isCancelled else { return }
             showHUD(.snapshot(saved ? image : nil), clearAfter: Self.snapshotHUDDuration)
             AccessibilityNotification.Announcement(
                 saved ? String(localized: "Saved to Photos") : String(localized: "Couldn't Save Screenshot")
