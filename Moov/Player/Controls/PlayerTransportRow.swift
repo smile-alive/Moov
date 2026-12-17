@@ -10,14 +10,18 @@ struct PlayerTransportRow: View {
     private static let glyphOut = Animation.spring(response: 0.216, dampingFraction: 1)
     private static let spin = Animation.spring(response: 0.541, dampingFraction: 0.775)
 
-    // 间距沿用系统播放器的实测值。
-    private static let portraitGap: CGFloat = 26
+    // 间距沿用系统播放器的实测值。双击跳转提示按这些尺寸对齐到按钮上方。
+    static let portraitGap: CGFloat = 26
     private static let landscapeGap: CGFloat = 68
 
     // 默认字号下圆直径 56pt 和 72pt，比系统播放器的 64pt 和 92pt 小一档，少遮挡画面；随 Dynamic Type 一起缩放。
-    // 玻璃按钮在内容外每侧加 7pt。
-    @ScaledMetric(relativeTo: .title2) private var skipContent = 56.0 - 14
-    @ScaledMetric(relativeTo: .title) private var playContent = 72.0 - 14
+    static let skipDiameter = 56.0
+    static let playDiameter = 72.0
+    /// 玻璃按钮在内容外每侧加 7pt。
+    private static let glassPadding = 7.0
+
+    @ScaledMetric(relativeTo: .title2) private var skipContent = skipDiameter - 2 * glassPadding
+    @ScaledMetric(relativeTo: .title) private var playContent = playDiameter - 2 * glassPadding
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.verticalSizeClass) private var verticalSizeClass
