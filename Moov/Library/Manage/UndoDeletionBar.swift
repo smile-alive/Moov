@@ -16,6 +16,7 @@ private struct UndoDeletionBar: ViewModifier {
                     if let batch = pending.batch {
                         HStack(spacing: 12) {
                             Image(systemName: "checkmark")
+                                .accessibilityHidden(true)
                             Text(verbatim: batch.message)
                                 .lineLimit(1)
                             Spacer()
