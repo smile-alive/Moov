@@ -16,13 +16,16 @@ struct PlayerView: View {
         ZStack {
             Color.black
                 .ignoresSafeArea()
+            // 放大后的画面放在 overlay 里，超出容器的部分不会撑大播放页的布局。
             // 画面按真实尺寸放大而不是 scaleEffect，视频图层才会按放大后的分辨率渲染。
-            AetherPlayerSurface(engine: model.engine)
-                .frame(
-                    width: model.containerSize.width * model.zoomScale,
-                    height: model.containerSize.height * model.zoomScale
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Color.clear
+                .overlay {
+                    AetherPlayerSurface(engine: model.engine)
+                        .frame(
+                            width: model.containerSize.width * model.zoomScale,
+                            height: model.containerSize.height * model.zoomScale
+                        )
+                }
                 .onGeometryChange(for: CGSize.self, of: \.size) { old, new in
                     model.containerResized(from: old, to: new)
                 }
