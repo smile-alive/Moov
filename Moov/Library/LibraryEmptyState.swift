@@ -64,7 +64,7 @@ struct LibraryEmptyState: View {
             RoundedRectangle(cornerRadius: artworkSide * 0.225, style: .continuous)
                 .fill(
                     LinearGradient(
-                        colors: [Color("IconGradientTop"), Color("IconGradientBottom")],
+                        colors: [Color(.iconGradientTop), Color(.iconGradientBottom)],
                         startPoint: .top, endPoint: .bottom)
                 )
                 .overlay {
