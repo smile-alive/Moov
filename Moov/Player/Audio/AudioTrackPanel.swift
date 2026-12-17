@@ -15,28 +15,13 @@ struct AudioTrackPanel: View {
             List {
                 Section {
                     ForEach(model.audioTracks) { track in
-                        Button {
+                        TrackRow(
+                            title: track.name,
+                            detail: MediaInfoFormatter.audioTrackSummary(track),
+                            selected: track.id == model.activeAudioTrackID
+                        ) {
                             model.selectAudioTrack(id: track.id)
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(track.name)
-                                        .foregroundStyle(.primary)
-                                        .lineLimit(2)
-                                        .truncationMode(.middle)
-                                    Text(MediaInfoFormatter.audioTrackSummary(track))
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                if track.id == model.activeAudioTrackID {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(.tint)
-                                        .accessibilityHidden(true)
-                                }
-                            }
                         }
-                        .accessibilityAddTraits(track.id == model.activeAudioTrackID ? .isSelected : [])
                     }
                 }
                 if !model.mediaInfo.isEmpty {

@@ -33,8 +33,8 @@ struct SubtitleModelTests {
     @Test func offsetIsSavedOnceAdjustingStops() async throws {
         let model = try loadedModel()
 
-        model.setOffset(0.5)
-        model.setOffset(1.5)
+        model.offset = 0.5
+        model.offset = 1.5
         #expect(model.offset == 1.5)
         #expect(record.subtitleOffset == 1.5)
         #expect(hasUnsavedChanges)
@@ -49,7 +49,7 @@ struct SubtitleModelTests {
     @Test func pendingOffsetIsSavedWhenSessionEnds() throws {
         let model = try loadedModel()
 
-        model.setOffset(-2)
+        model.offset = -2
         #expect(hasUnsavedChanges)
         model.sessionWillEnd()
 
@@ -99,7 +99,7 @@ struct SubtitleModelTests {
     @Test func nothingIsSavedBeforeSessionLoads() throws {
         let model = SubtitleModel(engine: try AetherEngine())
 
-        model.setOffset(1)
+        model.offset = 1
         model.select(trackID: nil)
 
         #expect(model.offset == 0)
