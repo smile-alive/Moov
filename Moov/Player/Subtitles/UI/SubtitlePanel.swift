@@ -43,11 +43,11 @@ struct SubtitlePanel: View {
 
     private var trackSection: some View {
         Section {
-            row(String(localized: "Off"), detail: nil, selected: subtitles.activeTrackID == nil) {
+            TrackRow(title: String(localized: "Off"), detail: nil, selected: subtitles.activeTrackID == nil) {
                 subtitles.select(trackID: nil)
             }
             ForEach(subtitles.tracks) { track in
-                row(track.title, detail: track.detail, selected: track.id == subtitles.activeTrackID) {
+                TrackRow(title: track.title, detail: track.detail, selected: track.id == subtitles.activeTrackID) {
                     subtitles.select(trackID: track.id)
                 }
             }
@@ -64,12 +64,10 @@ struct SubtitlePanel: View {
     }
 
     private var offsetSection: some View {
-        Section {
+        @Bindable var subtitles = subtitles
+        return Section {
             Stepper(
-                value: Binding(
-                    get: { subtitles.offset },
-                    set: { subtitles.setOffset($0) }
-                ),
+                value: $subtitles.offset,
                 in: -SubtitleOffset.limit...SubtitleOffset.limit,
                 step: SubtitleOffset.step
             ) {
@@ -80,7 +78,7 @@ struct SubtitlePanel: View {
                 }
                 .monospacedDigit()
             }
-            Button("Reset Offset") { subtitles.setOffset(0) }
+            Button("Reset Offset") { subtitles.offset = 0 }
                 .disabled(subtitles.offset == 0)
         } footer: {
             let amount = abs(subtitles.offset).formatted(.number.precision(.fractionLength(1)))
@@ -108,26 +106,5 @@ struct SubtitlePanel: View {
             }
         }
         .disabled(ignoresUserStyle)
-    }
-
-    private func row(_ title: String, detail: String?, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .foregroundStyle(.primary)
-                        .lineLimit(2)
-                        .truncationMode(.middle)
-                    if let detail, !detail.isEmpty {
-                        Text(detail).font(.footnote).foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
-                if selected {
-                    Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true)
-                }
-            }
-        }
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

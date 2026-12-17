@@ -1,4 +1,3 @@
-import Combine
 import SwiftUI
 
 struct SystemCaptionStyleReader<Content: View>: View {
@@ -7,16 +6,15 @@ struct SystemCaptionStyleReader<Content: View>: View {
     @State private var style: SystemCaptionStyle?
 
     var body: some View {
-        // 样式尚未加载时也需要容器触发 `onAppear`。
+        // 样式尚未加载时也需要容器触发 `task`。
         ZStack {
             if let style { content(style) }
         }
-        .onAppear { style = .current() }
-        // 通知可能从后台线程发出。
-        .onReceive(
-            NotificationCenter.default.publisher(for: SystemCaptionStyle.changedNotification).receive(on: RunLoop.main)
-        ) { _ in
-            style = SystemCaptionStyle.current()
+        .task {
+            style = .current()
+            for await _ in NotificationCenter.default.notifications(named: SystemCaptionStyle.changedNotification) {
+                style = .current()
+            }
         }
     }
 }
