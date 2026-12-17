@@ -251,6 +251,12 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法完成操作" } }
       }
     },
+    "Couldn't Save Screenshot" : {
+      "comment" : "HUD and VoiceOver announcement when a screenshot of the current frame could not be saved to Photos.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "截图未能保存" } }
+      }
+    },
     "Couldn't import the subtitle: %@" : {
       "comment" : "Subtitle import error. The value is the system's error description.",
       "localizations" : {
@@ -780,6 +786,12 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重置偏移" } }
       }
     },
+    "Reset Zoom" : {
+      "comment" : "VoiceOver label of the button that returns a pinched custom zoom to fit.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重置缩放" } }
+      }
+    },
     "Resolution" : {
       "comment" : "Media info row label.",
       "localizations" : {
@@ -814,6 +826,18 @@
       "comment" : "Placeholder subtitle line shown in the subtitle style preview.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕示例文字" } }
+      }
+    },
+    "Save Screenshot" : {
+      "comment" : "VoiceOver label of the player button that saves the current frame to Photos.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "截图" } }
+      }
+    },
+    "Saved to Photos" : {
+      "comment" : "HUD and VoiceOver announcement after a screenshot of the current frame was saved to Photos.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已存储到照片" } }
       }
     },
     "Seek to %@" : {

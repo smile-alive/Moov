@@ -46,6 +46,8 @@
 	<string>1</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Moov saves the screenshots you take during playback to Photos.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

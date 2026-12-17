@@ -10,13 +10,25 @@ struct PlayerTransportRow: View {
     private static let glyphOut = Animation.spring(response: 0.216, dampingFraction: 1)
     private static let spin = Animation.spring(response: 0.541, dampingFraction: 0.775)
 
+    // 间距沿用系统播放器的实测值。
+    private static let portraitGap: CGFloat = 26
+    private static let landscapeGap: CGFloat = 68
+
+    // 默认字号下圆直径 56pt 和 72pt，比系统播放器的 64pt 和 92pt 小一档，少遮挡画面；随 Dynamic Type 一起缩放。
+    // 玻璃按钮在内容外每侧加 7pt。
+    @ScaledMetric(relativeTo: .title2) private var skipContent = 56.0 - 14
+    @ScaledMetric(relativeTo: .title) private var playContent = 72.0 - 14
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var backAngle = 0.0
     @State private var forwardAngle = 0.0
 
+    private var gap: CGFloat { verticalSizeClass == .compact ? Self.landscapeGap : Self.portraitGap }
+
     var body: some View {
-        GlassEffectContainer(spacing: 40) {
-            HStack(spacing: 40) {
+        GlassEffectContainer(spacing: gap) {
+            HStack(spacing: gap) {
                 Button(action: skipBack) {
                     skipGlyph("gobackward", angle: backAngle)
                 }
@@ -26,15 +38,15 @@ struct PlayerTransportRow: View {
                     if model.phase == .ended {
                         Label("Replay", systemImage: "arrow.counterclockwise").font(.body).frame(minHeight: 36)
                     } else if model.isWaiting {
-                        ProgressView().frame(minWidth: 40, minHeight: 40)
+                        ProgressView().frame(width: playContent, height: playContent)
                     } else {
                         ZStack {
                             Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
                                 .id(model.isPlaying)
                                 .transition(glyphTransition)
                         }
-                        .font(.title)
-                        .frame(minWidth: 40, minHeight: 40)
+                        .font(.title.weight(.medium))
+                        .frame(width: playContent, height: playContent)
                     }
                 }
                 .buttonBorderShape(model.phase == .ended ? .capsule : .circle)
@@ -46,7 +58,7 @@ struct PlayerTransportRow: View {
                 .disabled(!model.acceptsSkip(.forward))
                 .accessibilityLabel(Text("Skip Forward \(Self.skipSeconds) Seconds"))
             }
-            .font(.title3.weight(.medium))
+            .font(.title2.weight(.medium))
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
         }
@@ -70,7 +82,7 @@ struct PlayerTransportRow: View {
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(.foreground, .clear)
         }
-        .frame(minWidth: 36, minHeight: 36)
+        .frame(width: skipContent, height: skipContent)
     }
 
     private func skipBack() {
