@@ -19,14 +19,14 @@ import UIKit
         generation += 1
         apply(target, generation: generation, retriesLeft: 5)
         stopWatchingDevice()
-        deviceObserver = NotificationCenter.default.addObserver(
-            forName: UIDevice.orientationDidChangeNotification, object: nil, queue: .main
-        ) { _ in
-            MainActor.assumeIsolated { deviceTurned(toward: target) }
+        deviceObserver = Task {
+            for await _ in NotificationCenter.default.notifications(named: UIDevice.orientationDidChangeNotification) {
+                deviceTurned(toward: target)
+            }
         }
     }
 
-    private static var deviceObserver: (any NSObjectProtocol)?
+    private static var deviceObserver: Task<Void, Never>?
 
     private static func deviceTurned(toward target: UIInterfaceOrientationMask) {
         if supportedOrientations == target {
@@ -40,7 +40,7 @@ import UIKit
 
     /// 锁定方向可能与旋转目标相同。若继续监听，设备转到目标方向时就会误解锁。
     private static func stopWatchingDevice() {
-        if let deviceObserver { NotificationCenter.default.removeObserver(deviceObserver) }
+        deviceObserver?.cancel()
         deviceObserver = nil
     }
 

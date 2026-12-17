@@ -66,6 +66,9 @@ struct PlayerControlsLayer: View {
                     }
             }
             .overlay(alignment: .trailing) {
+                // 对齐闭包是 Sendable，先取出当前值。
+                let isLandscape = verticalSizeClass == .compact
+                let lift = transportHeight / 2 + Self.snapshotGap
                 Button(action: model.saveSnapshot) {
                     Label("Save Screenshot", systemImage: "camera")
                         .labelStyle(.iconOnly)
@@ -77,9 +80,7 @@ struct PlayerControlsLayer: View {
                 .disabled(model.phase != .ready || model.isSavingSnapshot)
                 // 竖屏时中间一行几乎占满宽度，截图按钮的底边放到那一行上方。
                 .alignmentGuide(VerticalAlignment.center) { button in
-                    verticalSizeClass == .compact
-                        ? button[VerticalAlignment.center]
-                        : button.height + transportHeight / 2 + Self.snapshotGap
+                    isLandscape ? button[VerticalAlignment.center] : button.height + lift
                 }
                 .padding(.horizontal)
                 .opacity(othersShown ? 1 : 0)
