@@ -26,7 +26,7 @@ import Observation
 
     private(set) var tracks: [TrackItem] = []
     private(set) var activeTrackID: Int?
-    private(set) var offset: Double = 0
+    private var storedOffset: Double = 0
     private(set) var importError: String? {
         didSet { if importError != nil { importFailures += 1 } }
     }
@@ -37,6 +37,24 @@ import Observation
     private var session: Session?
 
     var isSessionLoaded: Bool { session != nil }
+
+    /// 写入会同步引擎、记录并延迟落盘，可直接用于 `Binding`。
+    var offset: Double {
+        get { storedOffset }
+        set {
+            guard let session else { return }
+            storedOffset = SubtitleOffset.clamped(newValue)
+            engine.setSoftwareSubtitleDelay(storedOffset)
+            session.record.subtitleOffset = storedOffset
+            // 长按 Stepper 时每 0.1 秒调整一次偏移，松手后再写入磁盘。
+            offsetSaveTask?.cancel()
+            offsetSaveTask = Task { [weak self] in
+                guard (try? await Task.sleep(for: Self.offsetSaveDelay)) != nil else { return }
+                self?.offsetSaveTask = nil
+                self?.session?.store.save()
+            }
+        }
+    }
 
     var activeTrack: TrackItem? {
         tracks.first { $0.id == activeTrackID }
@@ -72,8 +90,8 @@ import Observation
 
     func sessionDidLoad(file: VideoFile, record: PlaybackRecord, store: PlaybackStore) {
         session = Session(file: file, record: record, store: store)
-        offset = SubtitleOffset.clamped(record.subtitleOffset)
-        engine.setSoftwareSubtitleDelay(offset)
+        storedOffset = SubtitleOffset.clamped(record.subtitleOffset)
+        engine.setSoftwareSubtitleDelay(storedOffset)
         subscribe()
         switch SubtitleSelectionPolicy.initialChoice(saved: record.subtitleKey, activeID: activeTrackID, tracks: tracks)
         {
@@ -106,20 +124,6 @@ import Observation
         session.record.subtitleKey = key.rawValue
         session.store.save()
         return true
-    }
-
-    func setOffset(_ value: Double) {
-        guard let session else { return }
-        offset = SubtitleOffset.clamped(value)
-        engine.setSoftwareSubtitleDelay(offset)
-        session.record.subtitleOffset = offset
-        // 长按 Stepper 时每 0.1 秒调整一次偏移，松手后再写入磁盘。
-        offsetSaveTask?.cancel()
-        offsetSaveTask = Task { [weak self] in
-            guard (try? await Task.sleep(for: Self.offsetSaveDelay)) != nil else { return }
-            self?.offsetSaveTask = nil
-            self?.session?.store.save()
-        }
     }
 
     func importPickerFailed(_ error: Error) {
