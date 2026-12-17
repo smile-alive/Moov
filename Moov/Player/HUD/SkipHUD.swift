@@ -6,7 +6,12 @@ struct SkipHUD: View {
     let total: Int
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    private static let portraitSkipLift: CGFloat = 64
+    // 和中间一排按钮用同样的尺寸，才能对齐到跳转按钮正上方。
+    @ScaledMetric(relativeTo: .title2) private var skipDiameter = PlayerTransportRow.skipDiameter
+    @ScaledMetric(relativeTo: .title) private var playDiameter = PlayerTransportRow.playDiameter
+
+    /// 提示条中心高于按钮中心的距离：半个按钮高度，加上提示条半高和约 19pt 间隔。
+    private var portraitLift: CGFloat { skipDiameter / 2 + 39 }
 
     var body: some View {
         let capsule = Label(
@@ -23,12 +28,12 @@ struct SkipHUD: View {
         Group {
             if verticalSizeClass == .regular {
                 // 竖屏时按跳转按钮的位置对齐，三等分会使提示贴近屏幕边缘。
-                HStack(spacing: 40) {
-                    column(direction == .backward) { capsule }.frame(width: 50)
-                    Color.clear.frame(width: 54)
-                    column(direction == .forward) { capsule }.frame(width: 50)
+                HStack(spacing: PlayerTransportRow.portraitGap) {
+                    column(direction == .backward) { capsule }.frame(width: skipDiameter)
+                    Color.clear.frame(width: playDiameter)
+                    column(direction == .forward) { capsule }.frame(width: skipDiameter)
                 }
-                .offset(y: -Self.portraitSkipLift)
+                .offset(y: -portraitLift)
             } else {
                 HStack(spacing: 0) {
                     column(direction == .backward) { capsule }
