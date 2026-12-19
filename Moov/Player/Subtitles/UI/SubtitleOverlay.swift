@@ -55,7 +55,8 @@ struct SubtitleOverlay: View {
     private func pictureRect(in container: CGSize) -> CGRect {
         let surface = CGSize(width: container.width * model.zoomScale, height: container.height * model.zoomScale)
         let surfaceOrigin = CGPoint(
-            x: (container.width - surface.width) / 2, y: (container.height - surface.height) / 2)
+            x: (container.width - surface.width) / 2 + model.zoomOffset.width,
+            y: (container.height - surface.height) / 2 + model.zoomOffset.height)
         guard let aspect = model.videoAspect, aspect > 0, surface.height > 0 else {
             return CGRect(origin: surfaceOrigin, size: surface)
         }

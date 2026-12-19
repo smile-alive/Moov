@@ -69,6 +69,8 @@ final class PlayerModel {
     /// 重试可能在一次界面更新内再次失败。用计数触发反馈，`phase` 相同也能振动。
     private(set) var playbackFailures = 0
     private(set) var zoomScale = ZoomPolicy.fitScale
+    /// 画面中心相对容器中心的位移。
+    private(set) var zoomOffset = CGSize.zero
     var bottomControlsHeight: CGFloat = 0
     var topControlsHeight: CGFloat = 0
 
@@ -86,7 +88,7 @@ final class PlayerModel {
     @ObservationIgnored private var scrubOrigin: Double = 0
     @ObservationIgnored private var lastScrubSeek: ContinuousClock.Instant?
     @ObservationIgnored private var didSeekWhileScrubbing = false
-    @ObservationIgnored private var pinchStartScale: CGFloat?
+    @ObservationIgnored private var pinchStart: (scale: CGFloat, offset: CGSize, anchor: CGPoint)?
     @ObservationIgnored private var pinchSnap = PinchSnap(startingIn: .fit)
     @ObservationIgnored private var leafSessionActive = false
     /// 精确 seek 完成前，时钟仍可能报告旧位置。
@@ -325,37 +327,43 @@ final class PlayerModel {
 
     // MARK: 缩放
 
-    func pinchChanged(scale: CGFloat) {
+    /// `anchor` 是两指中心，相对容器中心。
+    func pinchChanged(scale: CGFloat, anchor: CGPoint) {
         // 画中画根据画面尺寸确定窗口大小，启动和播放期间都要保持 fit。
         guard !isLocked, !pictureInPicture.isActive else { return }
         let fill = fillScale(in: containerSize)
-        if pinchStartScale == nil {
+        if pinchStart == nil {
             pinchSnap = PinchSnap(
                 startingIn: pictureMode(of: ZoomPolicy.snapped(zoomScale, fillScale: fill), in: containerSize))
         }
-        let start = pinchStartScale ?? zoomScale
-        pinchStartScale = start
-        zoomScale = ZoomPolicy.clamped(start * scale, fillScale: fill)
+        let start = pinchStart ?? (zoomScale, zoomOffset, anchor)
+        pinchStart = start
+        zoomScale = ZoomPolicy.clamped(start.scale * scale, fillScale: fill)
+        zoomOffset = clampedOffset(
+            ZoomPolicy.anchoredOffset(
+                from: start.offset, startAnchor: start.anchor, anchor: anchor, ratio: zoomScale / start.scale))
         let mode = pictureMode(of: ZoomPolicy.snapped(zoomScale, fillScale: fill), in: containerSize)
         if pinchSnap.entered(mode) { boundaryBumps += 1 }
         showHUD(.zoom(mode, scale: zoomScale))
     }
 
     func pinchEnded() {
-        let wasPinching = pinchStartScale != nil
-        pinchStartScale = nil
+        let wasPinching = pinchStart != nil
+        pinchStart = nil
         zoomScale = ZoomPolicy.snapped(zoomScale, fillScale: fillScale(in: containerSize))
+        zoomOffset = clampedOffset(zoomOffset)
         if wasPinching { showZoomHUD() }
     }
 
     func resetZoom() {
-        pinchStartScale = nil
+        pinchStart = nil
         zoomScale = ZoomPolicy.fitScale
+        zoomOffset = .zero
     }
 
     func restoreDefaultPictureMode() {
         guard !isLocked, !pictureInPicture.isActive else { return }
-        pinchStartScale = nil
+        pinchStart = nil
         animateZoom(to: ZoomPolicy.fitScale)
         showZoomHUD()
     }
@@ -374,13 +382,19 @@ final class PlayerModel {
     private func animateZoom(to scale: CGFloat) {
         withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .smooth(duration: 0.35)) {
             zoomScale = scale
+            zoomOffset = .zero
         }
     }
 
     func containerResized(from old: CGSize, to new: CGSize) {
         containerSize = new
-        guard old != new, pictureMode(of: zoomScale, in: old) == .fill, pinchStartScale == nil else { return }
-        zoomScale = fillScale(in: new)
+        guard old != new, pinchStart == nil else { return }
+        if pictureMode(of: zoomScale, in: old) == .fill { zoomScale = fillScale(in: new) }
+        zoomOffset = clampedOffset(zoomOffset)
+    }
+
+    private func clampedOffset(_ offset: CGSize) -> CGSize {
+        ZoomPolicy.clampedOffset(offset, scale: zoomScale, videoAspect: videoAspect, container: containerSize)
     }
 
     // MARK: 界面控件
@@ -473,7 +487,7 @@ final class PlayerModel {
         isPlaying = false
         // 手势中断时可能没有结束回调。若不重置拖动状态，新视频会忽略时钟更新。
         isScrubbing = false
-        pinchStartScale = nil
+        pinchStart = nil
         if !holdingTimeline { hud = nil }
         landingTarget = nil
         speedBoostEnded()

@@ -25,6 +25,7 @@ struct PlayerView: View {
                             width: model.containerSize.width * model.zoomScale,
                             height: model.containerSize.height * model.zoomScale
                         )
+                        .offset(model.zoomOffset)
                 }
                 .onGeometryChange(for: CGSize.self, of: \.size) { old, new in
                     model.containerResized(from: old, to: new)
