@@ -307,7 +307,13 @@ struct PlayerGestureOverlay: UIViewRepresentable {
         @objc private func handlePinch(_ recognizer: UIPinchGestureRecognizer) {
             switch recognizer.state {
             case .began, .changed:
-                model.pinchChanged(scale: recognizer.scale)
+                // 抬起一根手指时，中心点会跳到剩下那根手指上。
+                guard recognizer.numberOfTouches == 2 else { return }
+                let location = recognizer.location(in: view)
+                model.pinchChanged(
+                    scale: recognizer.scale,
+                    anchor: CGPoint(x: location.x - view.bounds.midX, y: location.y - view.bounds.midY)
+                )
             case .ended, .cancelled, .failed:
                 model.pinchEnded()
             default:

@@ -54,8 +54,8 @@ struct PlayerTopBar: View {
         .font(.title3.weight(.medium))
         // 标题只给读屏和语音控制用，画面上只显示图标。
         .labelStyle(.iconOnly)
-        // 播放页隐藏了状态栏，在两组按钮正中补上当前时间。
-        .overlay {
+        // 播放页隐藏了状态栏，在两组按钮中间补上当前时间，贴着按钮顶边，位置接近状态栏。
+        .overlay(alignment: .top) {
             TimelineView(.everyMinute) { context in
                 // 和状态栏一样，12 小时制也不显示上午、下午。
                 Text(context.date, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
