@@ -30,10 +30,10 @@ test:
 device:
 	@test -n "$(TEAM)" || { echo "usage: make device TEAM=<team id> DEVICE=<device udid>"; exit 1; }
 	@test -n "$(DEVICE)" || { echo "usage: make device TEAM=<team id> DEVICE=<device udid>"; exit 1; }
-	xcodebuild build -project Moov.xcodeproj -scheme Moov -destination 'id=$(DEVICE)' \
+	xcodebuild build -project Moov.xcodeproj -scheme Moov -configuration Release -destination 'id=$(DEVICE)' \
 		-clonedSourcePackagesDirPath .build/spm -derivedDataPath .build/dd-device \
 		-allowProvisioningUpdates DEVELOPMENT_TEAM=$(TEAM) CODE_SIGN_STYLE=Automatic
-	xcrun devicectl device install app --device $(DEVICE) .build/dd-device/Build/Products/Debug-iphoneos/Moov.app
+	xcrun devicectl device install app --device $(DEVICE) .build/dd-device/Build/Products/Release-iphoneos/Moov.app
 
 lint:
 	swift format lint --strict --recursive --parallel $(SWIFT_SOURCES)
