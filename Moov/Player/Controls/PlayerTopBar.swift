@@ -3,13 +3,18 @@ import SwiftUI
 struct PlayerTopBar: View {
     let model: PlayerModel
     let onClose: () -> Void
+
+    /// iPad 窗口的左上角归系统的窗口控制按钮，隐藏状态栏后它会盖住关闭按钮并接走点击。保留状态栏，系统会把内容让到它下方。
+    static let keepsStatusBar = UIDevice.current.userInterfaceIdiom == .pad
+
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     private var isLandscape: Bool { model.isLandscape }
 
-    /// iPhone Duo 内屏不遵守应用声明的方向，旋转请求无效。
-    private var canRotate: Bool { !(horizontalSizeClass == .regular && verticalSizeClass == .regular) }
+    private var canRotate: Bool {
+        !PlayerOrientation.ignoresRequests(horizontal: horizontalSizeClass, vertical: verticalSizeClass)
+    }
 
     private var pictureInPictureTitle: LocalizedStringKey {
         model.pictureInPicture.isActive ? "Exit Picture in Picture" : "Start Picture in Picture"
@@ -60,15 +65,17 @@ struct PlayerTopBar: View {
         .font(.title3.weight(.medium))
         // 标题只给读屏和语音控制用，画面上只显示图标。
         .labelStyle(.iconOnly)
-        // 播放页隐藏了状态栏，在两组按钮中间补上当前时间，贴着按钮顶边，位置接近状态栏。
+        // iPhone 播放页隐藏了状态栏，在两组按钮中间补上当前时间，贴着按钮顶边，位置接近状态栏。
         .overlay(alignment: .top) {
-            TimelineView(.everyMinute) { context in
-                // 和状态栏一样，12 小时制也不显示上午、下午。
-                Text(context.date, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
-                    .font(.headline.monospacedDigit())
-                    .shadow(color: .black.opacity(0.4), radius: 4)
+            if !Self.keepsStatusBar {
+                TimelineView(.everyMinute) { context in
+                    // 和状态栏一样，12 小时制也不显示上午、下午。
+                    Text(context.date, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
+                        .font(.headline.monospacedDigit())
+                        .shadow(color: .black.opacity(0.4), radius: 4)
+                }
+                .allowsHitTesting(false)
             }
-            .allowsHitTesting(false)
         }
     }
 

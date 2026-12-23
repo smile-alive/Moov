@@ -28,6 +28,7 @@ struct SettingsView: View {
             playbackSection
             languageSection
         }
+        .readableWidth()
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: backgroundAudio) { _, enabled in

@@ -46,7 +46,7 @@ struct LibraryFolderView: View {
 
     private var directory: URL { model.directory }
 
-    /// iPhone Duo 内屏宽高都是 regular，单列列表会被拉得很宽，改用网格。Pro Max 横屏只有宽度是 regular，仍用列表。
+    /// iPad 和 iPhone Duo 内屏宽高都是 regular，单列列表会被拉得很宽，改用网格。Pro Max 横屏只有宽度是 regular，仍用列表。
     private var usesGrid: Bool { horizontalSizeClass == .regular && verticalSizeClass == .regular }
 
     var body: some View {

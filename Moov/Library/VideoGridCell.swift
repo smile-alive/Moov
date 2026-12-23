@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// iPhone Duo 内屏片库网格中的视频格。
+/// 片库网格中的视频格。
 struct VideoGridCell: View {
     let video: LibraryVideo
     let previews: MediaPreviewLoader
