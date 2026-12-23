@@ -25,6 +25,16 @@ struct SubtitleTextBlock: View {
     private static let portraitFontRatio = 0.7
     private static let portraitMarginRatio = 0.5
 
+    /// 字号按 iPhone 横屏的画面宽度设定，iPad 的画面宽得多，不放大字幕会显得很小。
+    private static let referencePictureWidth = 800.0
+    private static let maxEnlargement = 1.6
+
+    /// 按未缩放的画面算，双指缩放画面时字幕不跟着变。
+    private var enlargement: Double {
+        let width = picture.width / model.zoomScale
+        return min(max(width / Self.referencePictureWidth, 1), Self.maxEnlargement)
+    }
+
     private var ignoresUserStyle: Bool { model.subtitles.activeTrack?.ignoresUserStyle ?? false }
 
     private var bottomProgressShown: Bool {
@@ -61,7 +71,7 @@ struct SubtitleTextBlock: View {
         SystemCaptionStyleReader { system in
             SubtitleText(
                 text: lines.joined(separator: "\n"),
-                baseSize: portrait ? baseSize * Self.portraitFontRatio : baseSize,
+                baseSize: (portrait ? baseSize * Self.portraitFontRatio : baseSize) * enlargement,
                 fontScale: scale,
                 outline: outlined,
                 system: usesSystemStyle && !ignoresUserStyle ? system : nil

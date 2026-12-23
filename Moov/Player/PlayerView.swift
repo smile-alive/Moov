@@ -13,8 +13,9 @@ struct PlayerView: View {
 
     private var fold: FoldLayout { model.foldLayout ?? .flat }
 
-    /// iPhone Duo 内屏不遵守应用声明的方向。限制方向时系统会缩放应用，所以内屏上不锁方向。
-    private var ignoresOrientationLock: Bool { horizontalSizeClass == .regular && verticalSizeClass == .regular }
+    private var ignoresOrientationLock: Bool {
+        PlayerOrientation.ignoresRequests(horizontal: horizontalSizeClass, vertical: verticalSizeClass)
+    }
 
     init(engine: AetherEngine, file: VideoFile, store: PlaybackStore) {
         _model = State(initialValue: PlayerModel(engine: engine, file: file, store: store))
@@ -65,6 +66,7 @@ struct PlayerView: View {
             PlayerStatusLayer(model: model, onClose: close)
                 .padding(fold.hud)
         }
+        .modifier(PlayerKeyboardShortcuts(model: model, onClose: close))
         // 只调整各层边距，不切换视图结构，开合时播放画面不会重建。
         .onGeometryChange(for: FoldLayout?.self) { proxy in
             if #available(iOS 27.1, *) { FoldLayout.make(proxy) } else { nil }
@@ -76,7 +78,7 @@ struct PlayerView: View {
         .accessibilityAction(.magicTap) { model.togglePlayPause() }
         .accessibilityAction(.escape, close)
         .toolbarVisibility(.hidden, for: .navigationBar)
-        .statusBarHidden()
+        .statusBarHidden(!PlayerTopBar.keepsStatusBar)
         .persistentSystemOverlays(.hidden)
         // 隐藏返回按钮也会禁用侧滑返回。
         .navigationBarBackButtonHidden(model.isLocked)

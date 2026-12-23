@@ -28,6 +28,7 @@ struct SubtitleStyleSettingsView: View {
                 }
             }
         }
+        .readableWidth()
         .navigationTitle("Subtitle Style")
         .navigationBarTitleDisplayMode(.inline)
     }
