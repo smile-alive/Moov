@@ -9,6 +9,7 @@ struct SkipHUD: View {
     // 和中间一排按钮用同样的尺寸，才能对齐到跳转按钮正上方。
     @ScaledMetric(relativeTo: .title2) private var skipDiameter = PlayerTransportRow.skipDiameter
     @ScaledMetric(relativeTo: .title) private var playDiameter = PlayerTransportRow.playDiameter
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// 提示条中心高于按钮中心的距离：半个按钮高度，加上提示条半高和约 19pt 间隔。
     private var portraitLift: CGFloat { skipDiameter / 2 + 39 }
@@ -20,6 +21,8 @@ struct SkipHUD: View {
         )
         .font(.headline)
         .monospacedDigit()
+        .contentTransition(.numericText(value: Double(total)))
+        .animation(reduceMotion ? nil : .snappy, value: total)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .glassEffect(.regular, in: .capsule)
