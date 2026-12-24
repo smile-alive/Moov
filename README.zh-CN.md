@@ -103,6 +103,7 @@ make help        # 列出全部命令
 | `Moov/Settings` | 设置页 |
 | `Moov/Shared` | 导航路由和多个功能共用的辅助代码 |
 | `MoovTests` | 单元测试（Swift Testing） |
+| `Samples` | 生成的示例视频和字幕，用于截图和播放测试 |
 | `docs/PRD.md` | 产品规则 |
 
 ## 致谢

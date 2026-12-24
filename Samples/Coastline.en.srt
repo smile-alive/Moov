@@ -1,0 +1,39 @@
+1
+00:00:00,500 --> 00:00:59,500
+A sea breeze drifts in from the distant rocks.
+
+2
+00:01:00,000 --> 00:01:59,500
+The tide is slowly going out.
+
+3
+00:02:00,000 --> 00:02:59,500
+A line of footprints crosses the sand.
+
+4
+00:03:00,000 --> 00:03:59,500
+The lighthouse fades in and out of the fog.
+
+5
+00:04:00,000 --> 00:04:59,500
+A flock of gulls skims the water.
+
+6
+00:05:00,000 --> 00:05:59,500
+Fishing boats are heading home.
+
+7
+00:06:00,000 --> 00:06:59,500
+The clouds have turned orange.
+
+8
+00:07:00,000 --> 00:07:59,500
+Waves keep rolling onto the shore.
+
+9
+00:08:00,000 --> 00:08:59,500
+Streetlights come on one by one.
+
+10
+00:09:00,000 --> 00:09:59,500
+Night settles over the coastline.
