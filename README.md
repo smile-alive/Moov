@@ -103,6 +103,7 @@ make help        # list all commands
 | `Moov/Settings` | Settings screen |
 | `Moov/Shared` | Navigation route and helpers used by several features |
 | `MoovTests` | Unit tests (Swift Testing) |
+| `Samples` | Generated sample videos and subtitles for screenshots and playback tests |
 | `docs/PRD.md` | Product rules (Chinese) |
 
 ## Acknowledgements

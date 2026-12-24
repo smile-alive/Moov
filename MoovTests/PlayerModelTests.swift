@@ -30,7 +30,7 @@ struct PlayerModelTests {
     }
 }
 
-/// 用真实视频走一遍加载、跳转、播完和续播。样片不随仓库提供，用 `make test SAMPLE=<视频路径>` 指定。
+/// 用真实视频走一遍加载、跳转、播完和续播。`make test` 默认用 `Samples/Coastline.mp4`，可用 `SAMPLE=<视频路径>` 换片。
 @MainActor
 @Suite(.serialized, .enabled(if: PlayerFixture.sample != nil, "set SAMPLE to a video longer than two minutes"))
 struct PlayerModelPlaybackTests {
