@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// 片库网格中的文件夹格。
 struct FolderGridCell: View {
     let folder: LibraryFolder
     /// 编辑时为是否选中，平时为 nil。

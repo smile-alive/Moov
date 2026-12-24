@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// 字幕或音轨面板。宽高都是 regular 时从按钮弹出 popover，不挡画面；其余尺寸以 sheet 弹出。
 struct PlayerPanel: View {
     let model: PlayerModel
     let panel: PlayerModel.Panel
-    /// sheet 有系统压暗衬底，透明玻璃上的文字仍清楚；popover 没有，压在亮色画面上会看不清，改用不透明度更高的材质。
+    /// popover 没有 sheet 的压暗衬底，用玻璃背景时，亮色画面上的文字看不清，所以换成更不透明的材质。
     var isPopover = false
 
     var body: some View {
@@ -15,7 +14,7 @@ struct PlayerPanel: View {
             }
         }
         .preferredColorScheme(.dark)
-        // popover 按理想尺寸摆放；sheet 给出确定尺寸，不受这两个值影响。
+        // 只影响 popover，sheet 的尺寸由系统决定。
         .frame(idealWidth: 400, idealHeight: 560)
         .presentationDetents([.medium, .large])
         .scrollContentBackground(.hidden)

@@ -4,7 +4,7 @@ struct PlayerTopBar: View {
     let model: PlayerModel
     let onClose: () -> Void
 
-    /// iPad 全屏时隐藏状态栏，窗口控制按钮会盖住关闭按钮并接走点击。保留状态栏，系统会把内容让到它下方。
+    /// iPad 全屏时如果隐藏状态栏，窗口控制按钮会盖住关闭按钮并接走点击。
     static let keepsStatusBar = UIDevice.current.userInterfaceIdiom == .pad
 
     @Environment(\.isRegularLayout) private var isRegularLayout
@@ -59,16 +59,16 @@ struct PlayerTopBar: View {
                 .buttonBorderShape(.circle)
             }
         }
-        // iPad 窗口模式下，窗口控制按钮不计入安全区，要单独让开。
+        // iPad 窗口模式的窗口控制按钮不计入安全区。
         .containerCornerOffset(.leading, sizeToFit: true)
         .font(.title3.weight(.medium))
         // 标题只给读屏和语音控制用，画面上只显示图标。
         .labelStyle(.iconOnly)
-        // iPhone 播放页隐藏了状态栏，在两组按钮中间补上当前时间，贴着按钮顶边，位置接近状态栏。
+        // 隐藏状态栏后，在接近原来的位置补上时间。
         .overlay(alignment: .top) {
             if !Self.keepsStatusBar {
                 TimelineView(.everyMinute) { context in
-                    // 和状态栏一样，12 小时制也不显示上午、下午。
+                    // 状态栏在 12 小时制下也不显示上午、下午。
                     Text(context.date, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
                         .font(.headline.monospacedDigit())
                         .shadow(color: .black.opacity(0.4), radius: 4)

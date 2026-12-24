@@ -8,7 +8,7 @@ import UIKit
     private static let following: UIInterfaceOrientationMask =
         UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown
 
-    /// iPad 窗口和 iPhone Duo 内屏都不遵守应用声明的方向，限制方向只会让系统缩放应用，所以不提供旋转和方向锁定。
+    /// iPad 窗口和 iPhone Duo 内屏不遵守应用声明的方向，限制方向只会让系统缩放应用。
     static func ignoresRequests(isRegularLayout: Bool) -> Bool {
         UIDevice.current.userInterfaceIdiom == .pad || isRegularLayout
     }

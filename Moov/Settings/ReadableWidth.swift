@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// iPad 上表单的每一行会横跨整个窗口，标签和右侧的值离得太远。两侧加边距，把内容收在适合阅读的宽度内。
+/// iPad 上表单的行会横跨整个窗口，标签和右侧的值离得太远。
 struct ReadableWidth: ViewModifier {
     private static let maxWidth: CGFloat = 680
 

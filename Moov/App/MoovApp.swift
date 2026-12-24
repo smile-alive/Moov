@@ -7,7 +7,6 @@ struct MoovApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     private let engine: AetherEngine
     private let store: PlaybackStore
-    @State private var showsSplash = true
 
     init() {
         PlayerSettings.registerDefaults()
@@ -33,12 +32,7 @@ struct MoovApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                LibraryView(engine: engine, store: store)
-                if showsSplash {
-                    SplashOverlay { showsSplash = false }
-                }
-            }
+            LibraryView(engine: engine, store: store)
         }
         .commands { PlayerCommands() }
     }

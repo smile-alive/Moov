@@ -2,8 +2,6 @@ import SwiftUI
 
 /// `design/app-icon/simple/play.svg` 的坐标已包含视觉居中的偏移。
 struct PlayGlyphShape: Shape {
-    static let launchCanvas: CGFloat = 240
-
     static let vertices = [CGPoint(x: 352.5, y: 267.6), CGPoint(x: 775.9, y: 512), CGPoint(x: 352.5, y: 756.4)]
     static let cornerRadius: CGFloat = 66
 

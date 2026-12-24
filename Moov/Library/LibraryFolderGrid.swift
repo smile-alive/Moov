@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// iPad 和 iPhone Duo 内屏的片库网格。
 struct LibraryFolderGrid: View {
     let model: LibraryFolderModel
     let previews: MediaPreviewLoader
@@ -63,7 +62,7 @@ struct LibraryFolderGrid: View {
                     }
                 }
             }
-            // 网格只在宽高都是 regular 时出现，此时大标题的左边距是 20pt，内容与它对齐。
+            // 与导航栏大标题的左边距对齐。
             .padding(.horizontal, 20)
             .scenePadding(.bottom)
         }

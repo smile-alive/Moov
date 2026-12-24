@@ -1,7 +1,7 @@
 import CoreGraphics
 
 enum LibraryGridLayout {
-    /// iPhone Duo 内屏横放时内容宽约 856pt，取 210 刚好放下 4 列。
+    /// iPhone Duo 内屏横放时内容宽约 856pt，超过 214 就排不下 4 列。
     static let minimumCellWidth: CGFloat = 210
 
     static func columnCount(width: CGFloat) -> Int {
