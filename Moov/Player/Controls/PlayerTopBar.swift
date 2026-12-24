@@ -8,6 +8,8 @@ struct PlayerTopBar: View {
     static let keepsStatusBar = UIDevice.current.userInterfaceIdiom == .pad
 
     @Environment(\.isRegularLayout) private var isRegularLayout
+    @AppStorage(PlayerSettings.Key.opensInLandscape) private var opensInLandscape = PlayerSettings.Default
+        .opensInLandscape
 
     private var isLandscape: Bool { model.isLandscape }
 
@@ -80,6 +82,7 @@ struct PlayerTopBar: View {
 
     private func toggleOrientation() {
         model.controlsInteracted()
+        opensInLandscape = !isLandscape
         PlayerOrientation.rotate(toLandscape: !isLandscape)
     }
 

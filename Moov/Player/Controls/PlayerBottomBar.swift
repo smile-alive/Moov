@@ -18,6 +18,10 @@ struct PlayerBottomBar: View {
             Spacer(minLength: 0)
             GlassEffectContainer {
                 HStack {
+                    if isRegular {
+                        panelButton(.subtitles, title: "Subtitles", systemImage: "captions.bubble")
+                        panelButton(.audio, title: "Audio", systemImage: "waveform")
+                    }
                     speedMenu
                     Button(action: togglePictureMode) {
                         Label(pictureModeTitle, systemImage: pictureModeSymbol)
@@ -25,10 +29,7 @@ struct PlayerBottomBar: View {
                             .frame(minWidth: 30, minHeight: 30)
                     }
                     .disabled(model.pictureInPicture.isActive)
-                    if isRegular {
-                        panelButton(.subtitles, title: "Subtitles", systemImage: "captions.bubble")
-                        panelButton(.audio, title: "Audio", systemImage: "waveform")
-                    } else {
+                    if !isRegular {
                         moreMenu
                             .popover(item: $model.presentedPanel) { PlayerPanel(model: model, panel: $0) }
                     }

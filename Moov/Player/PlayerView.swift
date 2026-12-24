@@ -79,6 +79,7 @@ struct PlayerView: View {
         .persistentSystemOverlays(.hidden)
         // 隐藏返回按钮也会禁用侧滑返回。
         .navigationBarBackButtonHidden(model.isLocked)
+        .onAppear(perform: rotateAsRemembered)
         .task { await model.start() }
         .onDisappear {
             model.close()
@@ -95,10 +96,13 @@ struct PlayerView: View {
                 PlayerOrientation.unlock()
             }
         }
-        // 锁定后展开到内屏要解除方向限制，合上回到外屏再按当前方向锁定。
+        // 展开到内屏要解除锁定或旋转按钮留下的方向限制，锁定时合上回到外屏再按当前方向锁定。
         .onChange(of: ignoresOrientationLock) { _, ignores in
-            guard model.isLocked else { return }
-            if ignores { PlayerOrientation.unlock() } else { PlayerOrientation.lockToCurrent() }
+            if ignores {
+                PlayerOrientation.unlock()
+            } else if model.isLocked {
+                PlayerOrientation.lockToCurrent()
+            }
         }
         .onChange(of: voiceOverEnabled, initial: true) { _, enabled in
             if enabled { model.showControls() } else { model.voiceOverEnded() }
@@ -107,6 +111,14 @@ struct PlayerView: View {
 
     private func close() {
         dismiss()
+    }
+
+    /// 已经横屏时不再请求，否则手机转回竖直后界面不会跟着转。
+    private func rotateAsRemembered() {
+        guard PlayerSettings.opensInLandscape(), !ignoresOrientationLock,
+            PlayerOrientation.interfaceOrientation?.isLandscape != true
+        else { return }
+        PlayerOrientation.rotate(toLandscape: true)
     }
 
     /// 离开前台时记下方向，回来后恢复。回到前台也会经过 `inactive`，此时系统可能已重设方向。
