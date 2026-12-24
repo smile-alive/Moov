@@ -66,17 +66,7 @@ struct LibraryFolderView: View {
                 ProgressCard(title: busy)
             }
         }
-        // 空状态已有大标题。切换标题模式会导致返回列表时大标题无法展开。
-        .navigationTitle(model.showsEmptyState ? Text(verbatim: "") : title)
-        .toolbar {
-            if model.showsEmptyState {
-                ToolbarItem(placement: .principal) {
-                    title
-                        .font(.headline)
-                        .lineLimit(1)
-                }
-            }
-        }
+        .navigationTitle(title)
         .navigationBarBackButtonHidden(model.isEditing)
         .committedSearchable($query)
         .toolbar { toolbarContent }
