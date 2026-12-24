@@ -21,22 +21,10 @@ struct AppIconAssetTests {
     }
 
     private static let designSVG = "design/app-icon/simple/play.svg"
-    private static let launchSVG = "Moov/Assets.xcassets/LaunchGlyph.imageset/play.svg"
-    private static let launchDarkSVG = "Moov/Assets.xcassets/LaunchGlyph.imageset/play-dark.svg"
 
-    @Test func everyCopySharesTheDesignPath() throws {
+    @Test func iconCopySharesTheDesignPath() throws {
         let design = try Self.attribute("d", in: Self.text(Self.designSVG))
-        for path in ["Moov/AppIcon.icon/Assets/play.svg", Self.launchSVG, Self.launchDarkSVG] {
-            #expect(try Self.attribute("d", in: Self.text(path)) == design, "\(path)")
-        }
-    }
-
-    @Test func launchGlyphMatchesSplashCanvas() throws {
-        for path in [Self.launchSVG, Self.launchDarkSVG] {
-            let svg = try Self.text(path)
-            #expect(try Self.attribute("width", in: svg) == "\(Int(PlayGlyphShape.launchCanvas))", "\(path)")
-            #expect(try Self.attribute("height", in: svg) == "\(Int(PlayGlyphShape.launchCanvas))", "\(path)")
-        }
+        #expect(try Self.attribute("d", in: Self.text("Moov/AppIcon.icon/Assets/play.svg")) == design)
     }
 
     /// SVG 里每段直线的端点也是圆角的切点。
@@ -84,48 +72,20 @@ struct AppIconAssetTests {
         iconColor.dropFirst("srgb:".count).split(separator: ",").prefix(3).map { Int((Double($0)! * 255).rounded()) }
     }
 
-    private static func rgb(colorset name: String, dark: Bool = false) throws -> [Int] {
+    private static func rgb(colorset name: String) throws -> [Int] {
         let root = try #require(json("Moov/Assets.xcassets/\(name).colorset/Contents.json") as? [String: Any])
         let colors = try #require(root["colors"] as? [[String: Any]])
-        let entry = try #require(colors.first { ($0["appearances"] != nil) == dark })
+        let entry = try #require(colors.first { $0["appearances"] == nil })
         let components = try #require((entry["color"] as? [String: Any])?["components"] as? [String: String])
         return try ["red", "green", "blue"].map { try #require(Int(components[$0]!.dropFirst(2), radix: 16)) }
     }
 
-    private static func iconSpecializations() throws -> (background: [[String: Any]], glyph: [[String: Any]]) {
-        let icon = try #require(json("Moov/AppIcon.icon/icon.json") as? [String: Any])
-        let background = try #require(icon["fill-specializations"] as? [[String: Any]])
-        let groups = try #require(icon["groups"] as? [[String: Any]])
-        let layer = try #require((groups.first?["layers"] as? [[String: Any]])?.first)
-        return (background, try #require(layer["fill-specializations"] as? [[String: Any]]))
-    }
-
-    private static func gradient(_ specializations: [[String: Any]], dark: Bool) throws -> [[Int]] {
-        let entry = try #require(specializations.first { ($0["appearance"] as? String == "dark") == dark })
-        let stops = try #require((entry["value"] as? [String: Any])?["linear-gradient"] as? [String])
-        return stops.map(rgb(iconColor:))
-    }
-
     @Test func emptyStateGradientMatchesIcon() throws {
-        let light = try Self.gradient(Self.iconSpecializations().background, dark: false)
-        #expect(try Self.rgb(colorset: "IconGradientTop") == light[0])
-        #expect(try Self.rgb(colorset: "IconGradientBottom") == light[1])
-    }
-
-    @Test func launchBackgroundIsGradientMidpoint() throws {
-        for dark in [false, true] {
-            let stops = try Self.gradient(Self.iconSpecializations().background, dark: dark)
-            let midpoint = zip(stops[0], stops[1]).map { Double($0 + $1) / 2 }
-            let actual = try Self.rgb(colorset: "LaunchBackground", dark: dark)
-            #expect(zip(actual, midpoint).allSatisfy { abs(Double($0) - $1) <= 1 }, "dark: \(dark)")
-        }
-    }
-
-    @Test func darkLaunchGlyphUsesIconDarkForeground() throws {
-        let glyph = try Self.iconSpecializations().glyph
-        let dark = try #require(glyph.first { $0["appearance"] as? String == "dark" })
-        let solid = try #require((dark["value"] as? [String: Any])?["solid"] as? String)
-        let hex = Self.rgb(iconColor: solid).map { String(format: "%02X", $0) }.joined()
-        #expect(try Self.attribute("fill", in: Self.text(Self.launchDarkSVG)) == "#\(hex)")
+        let icon = try #require(Self.json("Moov/AppIcon.icon/icon.json") as? [String: Any])
+        let backgrounds = try #require(icon["fill-specializations"] as? [[String: Any]])
+        let light = try #require(backgrounds.first { $0["appearance"] as? String != "dark" })
+        let stops = try #require((light["value"] as? [String: Any])?["linear-gradient"] as? [String])
+        #expect(try Self.rgb(colorset: "IconGradientTop") == Self.rgb(iconColor: stops[0]))
+        #expect(try Self.rgb(colorset: "IconGradientBottom") == Self.rgb(iconColor: stops[1]))
     }
 }

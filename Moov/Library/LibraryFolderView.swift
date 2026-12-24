@@ -17,7 +17,6 @@ struct LibraryFolderView: View {
     /// iPhone Duo 开合时列表和网格互换，靠它回到原来滚到的那一项。
     @State private var topItem: URL?
     @Environment(\.scenePhase) private var scenePhase
-    /// 单列列表在 iPad 和 iPhone Duo 内屏上会被拉得很宽，改用网格。
     @Environment(\.isRegularLayout) private var usesGrid
 
     init(

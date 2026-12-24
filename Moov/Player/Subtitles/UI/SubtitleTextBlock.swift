@@ -25,11 +25,11 @@ struct SubtitleTextBlock: View {
     private static let portraitFontRatio = 0.7
     private static let portraitMarginRatio = 0.5
 
-    /// 字号按 iPhone 横屏的画面宽度设定，iPad 的画面宽得多，不放大字幕会显得很小。
+    /// 基准字号按 iPhone 横屏的画面宽度设定，在 iPad 上不放大会太小。
     private static let referencePictureWidth = 800.0
     private static let maxEnlargement = 1.6
 
-    /// 按未缩放的画面算，双指缩放画面时字幕不跟着变。
+    /// 除以缩放倍数，捏合画面时字幕大小不变。
     private var enlargement: Double {
         let width = picture.width / model.zoomScale
         return min(max(width / Self.referencePictureWidth, 1), Self.maxEnlargement)

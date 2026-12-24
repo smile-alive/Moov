@@ -5,7 +5,6 @@ import Testing
 
 struct LibraryGridLayoutTests {
     @Test func columnCountFillsWidth() {
-        // 首次布局前宽度为 0。
         #expect(LibraryGridLayout.columnCount(width: 0) == 2)
         // iPhone Duo 内屏竖放和横放。
         #expect(LibraryGridLayout.columnCount(width: 669) == 3)

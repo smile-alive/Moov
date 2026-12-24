@@ -9,11 +9,8 @@
 | 派生位置 | 来源 |
 | --- | --- |
 | `Moov/AppIcon.icon/Assets/play.svg` | `simple/play.svg` 原样复制 |
-| `Moov/Assets.xcassets/LaunchGlyph.imageset/play.svg` | `simple/play.svg` 的路径，宽高改为 240 |
-| `Moov/Assets.xcassets/LaunchGlyph.imageset/play-dark.svg` | 同上，填色用 `icon.json` 的深色前景色 |
 | `Moov/App/PlayGlyphShape.swift` | `simple/play.svg` 的三个顶点和圆角半径 |
 | `Moov/Assets.xcassets/IconGradientTop` / `IconGradientBottom` | `icon.json` 浅色渐变的两端 |
-| `Moov/Assets.xcassets/LaunchBackground` | `icon.json` 浅色和深色渐变各自两端的中间色 |
 
 ## 图层设置
 

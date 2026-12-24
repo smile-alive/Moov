@@ -14,8 +14,7 @@ struct PlayerTransportRow: View {
     static let portraitGap: CGFloat = 26
     private static let landscapeGap: CGFloat = 68
 
-    /// 默认字号下的圆直径。手机屏幕上比系统播放器的 64pt 和 92pt 小一档，少遮挡画面；
-    /// 宽高都是 regular 时屏幕够大，用系统播放器的尺寸。两种都随 Dynamic Type 一起缩放。
+    /// 默认字号下的直径。64pt 和 92pt 是系统播放器的尺寸，手机上小一档，少遮挡画面。
     static func diameters(regular: Bool) -> (skip: CGFloat, play: CGFloat) {
         regular ? (64, 92) : (56, 72)
     }

@@ -3,7 +3,6 @@ import SwiftUI
 struct PlayerBottomBar: View {
     @Bindable var model: PlayerModel
 
-    /// 宽高都是 regular 时底栏放得下，字幕和音轨直接给按钮；手机上收进「更多」菜单。
     @Environment(\.isRegularLayout) private var isRegular
 
     private var isFit: Bool { model.pictureMode == .fit }
@@ -45,7 +44,7 @@ struct PlayerBottomBar: View {
         }
     }
 
-    /// 捏合出的自定义倍数既不是适应也不是填充，按钮改为回到默认的适应。
+    /// 捏合出的自定义倍数既不是适应也不是填充，按钮改为回到适应。
     private var pictureModeSymbol: String {
         switch model.pictureMode {
         case .fit: "arrow.up.left.and.arrow.down.right"
@@ -90,7 +89,7 @@ struct PlayerBottomBar: View {
         }
     }
 
-    /// popover 的箭头要指向打开它的按钮，所以每个按钮各挂一个。
+    /// popover 的箭头指向它所挂的视图，所以每个按钮各挂一个。
     private func panelButton(_ panel: PlayerModel.Panel, title: LocalizedStringKey, systemImage: String) -> some View {
         Button {
             present(panel)

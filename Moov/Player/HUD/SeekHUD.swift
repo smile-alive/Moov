@@ -43,7 +43,7 @@ struct SeekHUD: View {
     }
 
     private var previewFrameSize: CGSize {
-        // 宽高都是 regular 时放大 1.5 倍。预览帧按 3 倍宽度解码，放大后在 2x 屏上仍不糊。
+        // 预览帧按 3 倍宽度解码，在 2x 屏上最多放大 1.5 倍仍清晰。
         let scale = isRegularLayout ? 1.5 : 1
         let box = CGSize(
             width: ScrubPreviewLoader.previewSize.width * scale, height: ScrubPreviewLoader.previewSize.height * scale)

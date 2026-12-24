@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// 片库网格中的视频格。
 struct VideoGridCell: View {
     let video: LibraryVideo
     let previews: MediaPreviewLoader
