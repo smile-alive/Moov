@@ -33,6 +33,14 @@ struct SettingsTests {
         #expect(!PlayerSettings.pictureInPictureOnLeave(in: defaults))
     }
 
+    @Test func opensInLandscapeReadsStoredValueAndDefaultsToOff() {
+        let defaults = makeDefaults()
+        PlayerSettings.registerDefaults(in: defaults)
+        #expect(!PlayerSettings.opensInLandscape(in: defaults))
+        defaults.set(true, forKey: PlayerSettings.Key.opensInLandscape)
+        #expect(PlayerSettings.opensInLandscape(in: defaults))
+    }
+
     @Test func doubleTapSkipSecondsReadsStoredValueAndDefaultsToTen() {
         let defaults = makeDefaults()
         PlayerSettings.registerDefaults(in: defaults)

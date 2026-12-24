@@ -13,6 +13,7 @@ enum PlayerSettings {
         static let backgroundAudio = "player.backgroundAudio"
         static let pictureInPictureOnLeave = "player.pictureInPictureOnLeave"
         static let hardwareDecoding = "player.hardwareDecoding"
+        static let opensInLandscape = "player.opensInLandscape"
     }
 
     enum Default {
@@ -26,6 +27,7 @@ enum PlayerSettings {
         static let backgroundAudio = true
         static let pictureInPictureOnLeave = true
         static let hardwareDecoding = true
+        static let opensInLandscape = false
     }
 
     static let doubleTapSkipOptions = [5, 10, 15]
@@ -45,7 +47,12 @@ enum PlayerSettings {
             Key.backgroundAudio: Default.backgroundAudio,
             Key.pictureInPictureOnLeave: Default.pictureInPictureOnLeave,
             Key.hardwareDecoding: Default.hardwareDecoding,
+            Key.opensInLandscape: Default.opensInLandscape,
         ])
+    }
+
+    static func opensInLandscape(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: Key.opensInLandscape)
     }
 
     static func doubleTapSkipSeconds(in defaults: UserDefaults = .standard) -> Int {
