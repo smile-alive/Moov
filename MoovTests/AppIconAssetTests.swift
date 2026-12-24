@@ -3,7 +3,7 @@ import Testing
 
 @testable import Moov
 
-/// 模拟器能通过 `#filePath` 直接读取仓库里的设计文件。
+/// 模拟器能通过 `#filePath` 直接读取仓库里的图标文件。
 struct AppIconAssetTests {
     private static let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 
@@ -20,16 +20,9 @@ struct AppIconAssetTests {
         return String(match.1)
     }
 
-    private static let designSVG = "design/app-icon/simple/play.svg"
-
-    @Test func iconCopySharesTheDesignPath() throws {
-        let design = try Self.attribute("d", in: Self.text(Self.designSVG))
-        #expect(try Self.attribute("d", in: Self.text("Moov/AppIcon.icon/Assets/play.svg")) == design)
-    }
-
     /// SVG 里每段直线的端点也是圆角的切点。
-    @Test func shapeReproducesDesignPath() throws {
-        let d = try Self.attribute("d", in: Self.text(Self.designSVG))
+    @Test func shapeMatchesIcon() throws {
+        let d = try Self.attribute("d", in: Self.text("Moov/AppIcon.icon/Assets/play.svg"))
         let numbers = d.split(whereSeparator: { !"0123456789.-".contains($0) }).compactMap { Double($0) }
         // 路径从 M 开始，随后交替出现圆弧 A 和直线 L。圆弧终点前有 5 个参数。
         var endpoints = [CGPoint(x: numbers[0], y: numbers[1])]
