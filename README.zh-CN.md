@@ -90,6 +90,7 @@ make device TEAM=<team id> DEVICE=<udid>
 make generate    # 生成工程，使用锁定的依赖版本
 make test        # 在模拟器上运行单元测试，用 SIMULATOR=<名称> 指定模拟器
 make lint        # 检查代码格式和 lint 规则
+make screenshots # 用 Samples 重拍 README 截图
 make help        # 列出全部命令
 ```
 
@@ -103,6 +104,7 @@ make help        # 列出全部命令
 | `Moov/Settings` | 设置页 |
 | `Moov/Shared` | 导航路由和多个功能共用的辅助代码 |
 | `MoovTests` | 单元测试（Swift Testing） |
+| `MoovScreenshots` | README 截图脚本（XCUITest） |
 | `Samples` | 生成的示例视频和字幕，用于截图和播放测试 |
 | `docs/PRD.md` | 产品规则 |
 
