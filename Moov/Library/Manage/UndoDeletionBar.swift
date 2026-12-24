@@ -9,36 +9,61 @@ extension View {
 private struct UndoDeletionBar: ViewModifier {
     let pending: PendingDeletion
 
+    @Environment(\.isRegularLayout) private var isRegularLayout
+    @Environment(\.isSearching) private var isSearching
+
+    @State private var isPortrait = false
+
+    private var isDuoInnerPortrait: Bool {
+        isPortrait && isRegularLayout && UIDevice.current.userInterfaceIdiom == .phone
+    }
+
     func body(content: Content) -> some View {
         content
+            .onGeometryChange(for: Bool.self) {
+                $0.size.height > $0.size.width
+            } action: {
+                isPortrait = $0
+            }
+            // iPhone Duo 搜索时，底部安全区不含键盘上方的搜索框，提示条放在底部会被盖住。
+            .safeAreaInset(edge: .top) {
+                bar(edge: .top, isShown: isSearching)
+            }
             .safeAreaInset(edge: .bottom) {
-                VStack {
-                    if let batch = pending.batch {
-                        HStack(spacing: 12) {
-                            Image(systemName: "checkmark")
-                                .accessibilityHidden(true)
-                            Text(verbatim: batch.message)
-                                .lineLimit(1)
-                            Spacer()
-                            Button {
-                                pending.undo()
-                            } label: {
-                                Text("Undo")
-                                    .fontWeight(.semibold)
-                                    .frame(minWidth: 44, minHeight: 44)
-                                    .contentShape(.rect)
-                            }
-                        }
-                        .padding(.leading, 20)
-                        .padding(.trailing, 8)
-                        .padding(.vertical, 4)
-                        .glassEffect(in: .capsule)
-                        .padding(.horizontal)
-                        .padding(.bottom, 8)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                bar(edge: .bottom, isShown: !isSearching)
+            }
+    }
+
+    private func bar(edge: Edge, isShown: Bool) -> some View {
+        VStack {
+            if isShown, let batch = pending.batch {
+                HStack(spacing: 12) {
+                    Image(systemName: "checkmark")
+                        .accessibilityHidden(true)
+                    Text(verbatim: batch.message)
+                    Spacer()
+                    Button {
+                        pending.undo()
+                    } label: {
+                        Text("Undo")
+                            .fontWeight(.semibold)
+                            .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                            .contentShape(.rect)
                     }
                 }
-                .animation(.default, value: pending.batch?.id)
+                // 字号再大，一行只剩两三个字。
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 4)
+                // 用胶囊形时，多行文字会碰到圆角。
+                .glassEffect(in: .rect(cornerRadius: 26))
+                .padding(.horizontal)
+                // Duo 内屏竖屏的底部安全区比搜索框顶边低 14pt。
+                .padding(.bottom, edge == .bottom && isDuoInnerPortrait ? 30 : 8)
+                .transition(.move(edge: edge).combined(with: .opacity))
             }
+        }
+        .animation(.default, value: pending.batch?.id)
+        .animation(.default, value: isShown)
     }
 }
