@@ -9,7 +9,7 @@
 | 派生位置 | 来源 |
 | --- | --- |
 | `Moov/AppIcon.icon/Assets/play.svg` | `simple/play.svg` 原样复制 |
-| `Moov/App/PlayGlyphShape.swift` | `simple/play.svg` 的三个顶点和圆角半径 |
+| `Moov/Library/PlayGlyphShape.swift` | `simple/play.svg` 的三个顶点和圆角半径 |
 | `Moov/Assets.xcassets/IconGradientTop` / `IconGradientBottom` | `icon.json` 浅色渐变的两端 |
 
 ## 图层设置

@@ -13,13 +13,13 @@ Moov 是一个 iOS 本地视频播放器，用来播放用户放进 App 的视�
 
 ### 非目标
 
-以下能力不在产品范围内：海报墙与元数据刮削、网络协议（SMB / WebDAV / DLNA）、在线字幕搜索、播放列表编辑、投屏、私密相册、iPad 与 Mac 专门适配。
+以下能力不在产品范围内：海报墙与元数据刮削、网络协议（SMB / WebDAV / DLNA）、在线字幕搜索、播放列表编辑、投屏、私密相册、Mac 专门适配。
 
 ## 2. 技术基线
 
 | 项 | 选择 |
 | --- | --- |
-| 平台 | iOS 26+，iPhone，片库和播放页都跟随设备方向 |
+| 平台 | iOS 26+，iPhone（含 iPhone Duo）和 iPad，片库和播放页都跟随设备方向 |
 | UI | SwiftUI；播放画面用 AetherEngine 自带的 `AetherPlayerSurface` |
 | 播放内核 | AetherEngine（https://github.com/superuser404notfound/AetherEngine ，LGPL-3.0），以 Swift Package 接入，版本 7.80.0 起 |
 | 解码 | FFmpeg 解封装，VideoToolbox 硬解后由 `AVPlayerLayer` 上屏；硬解不了的编码由内核自动改走软解，经 `AVSampleBufferDisplayLayer` 上屏 |
@@ -98,7 +98,7 @@ App 共三个页面：片库、播放页、设置。字幕面板和音轨面板�
 
 ### 4.1 导入方式
 
-片库就是 App 沙盒的 `Documents` 目录。开启 `UIFileSharingEnabled` 与 `LSSupportsOpeningDocumentsInPlace`，该目录在文件 App 中显示为「我的 iPhone / Moov」，在 Finder 中可通过 USB 拖入。
+片库就是 App 沙盒的 `Documents` 目录。开启 `UIFileSharingEnabled` 与 `LSSupportsOpeningDocumentsInPlace`，该目录在文件 App 中显示为「我的 iPhone / Moov」（iPad 上是「我的 iPad / Moov」），在 Finder 中可通过 USB 拖入。
 
 | 方式 | 行为 |
 | --- | --- |
