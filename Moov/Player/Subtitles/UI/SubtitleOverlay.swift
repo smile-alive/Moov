@@ -48,8 +48,19 @@ struct SubtitleOverlay: View {
             }
             .ignoresSafeArea()
         }
+        .opacity(isSeekPreviewShown ? 0 : 1)
+        // 等预览图淡出后再显示字幕。
+        .animation(
+            isSeekPreviewShown ? .easeOut(duration: 0.1) : .easeIn(duration: 0.2).delay(0.2), value: isSeekPreviewShown
+        )
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// iPhone 横屏时，居中的预览图和底部按钮之间放不下字幕，所以预览时不显示字幕。
+    private var isSeekPreviewShown: Bool {
+        if case .seek = model.hud { return true }
+        return false
     }
 
     private func pictureRect(in container: CGSize) -> CGRect {

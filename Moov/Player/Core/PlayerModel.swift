@@ -297,7 +297,8 @@ final class PlayerModel {
                 seekExactly(to: target)
             }
         }
-        scheduleHUDClear(after: Self.hudFadeDelay)
+        // 控件显示时，松手后中间的按钮立即恢复，预览图不能再停留。
+        scheduleHUDClear(after: controlsVisible ? .zero : Self.hudFadeDelay)
         scheduleAutoHide()
     }
 
