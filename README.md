@@ -1,10 +1,10 @@
 <div align="center">
 
+<img src="docs/images/icon.png" width="128" alt="Moov app icon">
+
 # Moov
 
-**A native local video player for iPhone.**
-
-Drop in almost any video file and press play without transcoding, accounts, or ads.
+**A native local video player for iPhone and iPad.**
 
 ![iOS 26+](https://img.shields.io/badge/iOS-26%2B-black?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
@@ -15,50 +15,60 @@ English | [简体中文](README.zh-CN.md)
 
 <img src="docs/images/library-en.png" width="260" alt="Library">&nbsp;&nbsp;<img src="docs/images/library-dark-en.png" width="260" alt="Library in dark mode">
 
-<img src="docs/images/player-en.png" width="840" alt="Player gestures: tap to show controls, swipe sideways to scrub with preview, double-tap right to skip, swipe on the left for brightness">
+<img src="docs/images/player-en.png" width="780" alt="Player controls on iPhone">
 
 </div>
 
-## Why Moov
+## Supported formats
 
-- **Plays what you have.** MKV, MP4, MOV, AVI, TS and WebM files with H.264, HEVC, AV1 or VP9 video play directly. When the hardware decoder can't handle a codec, Moov falls back to software decoding on its own.
-- **Native iOS UI.** Uses SwiftUI and Apple's system components, with Liquid Glass controls, Dark Mode, Dynamic Type, and VoiceOver.
-- **Local only.** No sign-in, no online services, and no online movie info lookup. Your files stay on your device.
+| Type | Formats |
+| --- | --- |
+| Files | MKV, MP4, MOV, AVI, TS, WebM |
+| Video codecs | H.264, HEVC, AV1, VP9 |
+| Subtitles | `.srt` `.ass` `.ssa` `.vtt` `.sup` |
+
+Hardware decoding is used when available, with software decoding for other codecs.
 
 ## Features
 
 ### Playback
 
-- Gestures: tap to show controls, double-tap to skip or pause, swipe horizontally to scrub, swipe vertically for brightness and volume, long-press for 2x speed, pinch to zoom from 0.5x to 5x with snapping to fit and fill.
-- Save the current frame to Photos at full resolution.
-- Playback speed from 0.5x to 2x.
-- Switch audio tracks and view media info while playing.
-- A rotate button switches between portrait and landscape, even with Portrait Orientation Lock on.
-- Lock mode to avoid accidental touches.
-- Resumes where you left off without asking.
-- Picture in Picture, background audio, and controls on the Lock Screen and in Control Center.
+- Swipe for position, brightness and volume, double-tap to skip, long-press for 2x speed, pinch to zoom
+- Playback speed from 0.5x to 2x, resume, and audio track selection
+- Picture in Picture, background playback, and Lock Screen and Control Center controls
+- Screenshots at the video's original resolution
+- Control lock and screen rotation
+- Keyboard shortcuts
 
 ### Subtitles
 
-- Subtitles with the same name in the same folder load automatically; you can also pick any subtitle file while playing.
-- Supports `.srt` `.ass` `.ssa` `.vtt` `.sup`.
-- Follows the system caption style in Settings > Accessibility, or uses your own size and outline.
+- Load subtitles with the same name from the same folder, or choose a file
+- Use the system caption style, or set the size and outline
+- Adjust subtitle timing
 
 ### Library
 
-- Folder-based browsing with thumbnails, watch progress, sorting and search.
-- "Continue Watching" at the top of the library.
-- Create, rename, move and delete files and folders, one at a time or in bulk.
-- View media info for any video.
-- Import from the Files app, Finder over USB, the share sheet and AirDrop.
+- Browse by folder, with search, sorting and Continue Watching
+- Create folders, and rename, move and delete files, one at a time or in bulk
+- Import from the Files app, Finder, the share sheet and AirDrop
+- View media info such as codecs, resolution and audio tracks
 
-The interface supports English and Simplified Chinese and follows the system language.
+### System
+
+- iPhone, iPad and iPhone Duo layouts
+- Dark Mode, Dynamic Type and VoiceOver
+- English and Simplified Chinese
+- Videos are stored on the device, with no account required
 
 ## Install
 
-Moov is not on the App Store. Build it with Xcode and install it on your own iPhone.
+Moov is not on the App Store and must be built from source.
 
-Requires Xcode 27, [XcodeGen](https://github.com/yonaskolb/XcodeGen), and an iPhone running iOS 26 or later.
+Requirements:
+
+- Xcode 27
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+- A device running iOS 26 or iPadOS 26 or later
 
 ```sh
 git clone https://github.com/smile-alive/Moov.git
@@ -67,9 +77,10 @@ make generate
 make device TEAM=<team id> DEVICE=<udid>
 ```
 
-- `TEAM` is your Apple Developer team ID; a free Apple ID works. `DEVICE` is the UDID shown by `xcrun devicectl list devices`.
-- Apps signed with a free Apple ID expire after 7 days; run `make device` again to reinstall.
-- On first launch, trust your developer certificate in Settings > General > VPN & Device Management.
+- `TEAM`: Apple Developer team ID. A free Apple ID works.
+- `DEVICE`: device UDID, listed by `xcrun devicectl list devices`.
+- Before the first launch, trust the developer certificate in Settings > General > VPN & Device Management.
+- Apps signed with a free Apple ID expire after 7 days. Run `make device` again to renew.
 
 ## Development
 
@@ -77,29 +88,30 @@ make device TEAM=<team id> DEVICE=<udid>
 
 ```sh
 make generate    # generate the project with the pinned dependency versions
-make test        # run unit tests on the simulator; SIMULATOR=<name> to change it
+make test        # run unit tests on the simulator; set SIMULATOR=<name> to choose one
 make lint        # check formatting and lint rules
 make help        # list all commands
 ```
 
 | Path | Contents |
 | --- | --- |
-| `Moov/App` | Entry point, localization helpers |
+| `Moov/App` | Entry point, app delegate |
 | `Moov/Library` | Library, import, file management |
-| `Moov/Media` | Rules shared by the library and the player: file types, subtitle matching, resume threshold |
+| `Moov/Media` | Rules shared by the library and the player: file types, subtitle matching, resume conditions |
 | `Moov/Player` | Player screen, gestures, controls, subtitles, audio tracks |
 | `Moov/Persistence` | Playback progress and other metadata (SwiftData) |
 | `Moov/Settings` | Settings screen |
+| `Moov/Shared` | Navigation route and helpers used by several features |
 | `MoovTests` | Unit tests (Swift Testing) |
 | `docs/PRD.md` | Product rules (Chinese) |
 
 ## Acknowledgements
 
-Moov plays video through [AetherEngine](https://github.com/superuser404notfound/AetherEngine), which is built on [FFmpeg](https://ffmpeg.org).
+Playback uses [AetherEngine](https://github.com/superuser404notfound/AetherEngine), which is built on [FFmpeg](https://ffmpeg.org).
 
 ## License
 
-Moov's own code is under the [MIT License](LICENSE). It links the following third-party components, each under its own license.
+Moov's code is under the [MIT License](LICENSE). Third-party components use their own licenses:
 
 | Component | License | Linking |
 | --- | --- | --- |
@@ -108,8 +120,8 @@ Moov's own code is under the [MIT License](LICENSE). It links the following thir
 | libdovi | MIT | Static library, via [LibDovi](https://github.com/superuser404notfound/LibDovi) |
 | Anime4K | MIT | Shaders compiled into AetherEngine |
 
-- The AetherEngine source is the 7.80.0 tag linked above. Its license exception allows App Store distribution and does not extend to its own dependencies.
-- FFmpeg must stay dynamically linked so users can replace it with their own build. License texts for each component are in FFmpegBuild's [LICENSES](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0/LICENSES) folder.
+- AetherEngine: the source is linked in the table. Its license exception allows App Store distribution but does not cover its dependencies.
+- FFmpeg: must stay dynamically linked so users can replace it with their own build. License texts are in FFmpegBuild's [LICENSES](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0/LICENSES) folder.
 - libdovi: Copyright (c) quietvoid and contributors, from [dovi_tool](https://github.com/quietvoid/dovi_tool).
 - [Anime4K](https://github.com/bloc97/Anime4K): Copyright (c) 2019-2021 bloc97.
 
