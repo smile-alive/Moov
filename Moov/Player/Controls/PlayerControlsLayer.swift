@@ -28,6 +28,15 @@ struct PlayerControlsLayer: View {
 
     private var othersShown: Bool { !model.isScrubbing }
 
+    /// 控件区较窄时，音量条和快进提示会压到截图按钮。
+    private var snapshotShown: Bool {
+        guard !model.hasWideControls else { return othersShown }
+        return switch model.hud {
+        case .volume, .skip(.forward, _): false
+        default: othersShown
+        }
+    }
+
     var body: some View {
         ZStack {
             LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .top, endPoint: .bottom)
@@ -51,6 +60,7 @@ struct PlayerControlsLayer: View {
         .environment(\.colorScheme, .dark)
         .animation(.linear(duration: 0.15), value: chromeShown)
         .animation(.linear(duration: 0.15), value: othersShown)
+        .animation(.linear(duration: 0.15), value: snapshotShown)
         .animation(.linear(duration: 0.15), value: model.unlockHintVisible)
         .onDisappear {
             if model.isScrubbing { model.scrubEnded(commit: false) }
@@ -110,7 +120,7 @@ struct PlayerControlsLayer: View {
         }
         .overlay(alignment: .trailing) {
             // 对齐闭包是 Sendable，先取出当前值。
-            let isLandscape = model.isLandscape
+            let hasWideControls = model.hasWideControls
             let lift = transportHeight / 2 + Self.snapshotGap
             Button(action: model.saveSnapshot) {
                 Label("Save Screenshot", systemImage: "camera")
@@ -122,13 +132,13 @@ struct PlayerControlsLayer: View {
             .buttonBorderShape(.circle)
             .disabled(model.phase != .ready || model.isSavingSnapshot)
             .dynamicTypeSize(Self.typeSizes)
-            // 竖屏时中间一行几乎占满宽度，截图按钮的底边放到那一行上方。
+            // 控件区较窄时中间一行几乎占满宽度，截图按钮的底边放到那一行上方。
             .alignmentGuide(VerticalAlignment.center) { button in
-                isLandscape ? button[VerticalAlignment.center] : button.height + lift
+                hasWideControls ? button[VerticalAlignment.center] : button.height + lift
             }
             .padding(.horizontal)
-            .opacity(othersShown ? 1 : 0)
-            .allowsHitTesting(othersShown)
+            .opacity(snapshotShown ? 1 : 0)
+            .allowsHitTesting(snapshotShown)
         }
         .opacity(chromeShown ? 1 : 0)
         .allowsHitTesting(chromeShown)

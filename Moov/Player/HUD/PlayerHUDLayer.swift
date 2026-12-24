@@ -95,17 +95,18 @@ struct PlayerHUDLayer: View {
             }
             .accessibilityLabel("Brightness \(HUDFormat.percent(level))%")
         case .skip(let direction, let total):
-            SkipHUD(direction: direction, total: total, isLandscape: model.isLandscape)
+            SkipHUD(direction: direction, total: total, hasWideControls: model.hasWideControls)
                 .dynamicTypeSize(PlayerControlsLayer.typeSizes)
         case .seek(let target, let delta):
-            // 竖屏时横向视频的画面很矮，居中会让时间压住字幕，改为放在上半屏的底部。
+            // 竖屏或控件显示时，居中会让时间压住字幕，改为放在上半屏的底部。
+            let isCentered = model.isLandscape && !model.controlsVisible
             VStack(spacing: 0) {
                 SeekHUD(
                     target: target, delta: delta, duration: model.duration,
                     videoAspect: model.videoAspect, loader: loader
                 )
-                .frame(maxHeight: .infinity, alignment: model.isLandscape ? .center : .bottom)
-                if !model.isLandscape { Color.clear }
+                .frame(maxHeight: .infinity, alignment: isCentered ? .center : .bottom)
+                if !isCentered { Color.clear }
             }
         case .playPause(let isPlaying):
             Image(systemName: isPlaying ? "play.fill" : "pause.fill")
