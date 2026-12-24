@@ -76,7 +76,10 @@ struct PlayerView: View {
         .accessibilityAction(.escape, close)
         .toolbarVisibility(.hidden, for: .navigationBar)
         .statusBarHidden(!PlayerTopBar.keepsStatusBar)
-        .persistentSystemOverlays(.hidden)
+        // iPad 的窗口控制按钮也由它控制显隐。
+        .persistentSystemOverlays(
+            PlayerTopBar.keepsStatusBar && model.controlsVisible && !model.isLocked ? .automatic : .hidden
+        )
         // 隐藏返回按钮也会禁用侧滑返回。
         .navigationBarBackButtonHidden(model.isLocked)
         .onAppear(perform: rotateAsRemembered)

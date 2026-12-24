@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PlayerTopBar: View {
     let model: PlayerModel
+    let windowControlsHeight: CGFloat?
     let onClose: () -> Void
 
     /// iPad 全屏时如果隐藏状态栏，窗口控制按钮会盖住关闭按钮并接走点击。
@@ -61,8 +62,10 @@ struct PlayerTopBar: View {
                 .buttonBorderShape(.circle)
             }
         }
+        .padding(.leading, windowControlsHeight == nil ? 0 : 8)
         // iPad 窗口模式的窗口控制按钮不计入安全区。
         .containerCornerOffset(.leading, sizeToFit: true)
+        .frame(height: windowControlsHeight)
         .font(.title3.weight(.medium))
         // 标题只给读屏和语音控制用，画面上只显示图标。
         .labelStyle(.iconOnly)

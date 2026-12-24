@@ -13,6 +13,7 @@ struct PlayerControlsLayer: View {
     static func topPadding(safeAreaTop: CGFloat) -> CGFloat { max(0, minimumTopGap - safeAreaTop) }
 
     @State private var safeAreaTop: CGFloat = 0
+    @State private var windowControlsHeight: CGFloat?
     @State private var transportHeight: CGFloat = 0
 
     init(model: PlayerModel, onClose: @escaping () -> Void) {
@@ -58,7 +59,7 @@ struct PlayerControlsLayer: View {
 
     private var controls: some View {
         VStack(spacing: 0) {
-            PlayerTopBar(model: model, onClose: onClose)
+            PlayerTopBar(model: model, windowControlsHeight: windowControlsHeight, onClose: onClose)
                 .dynamicTypeSize(Self.typeSizes)
                 .opacity(othersShown ? 1 : 0)
                 .allowsHitTesting(othersShown)
@@ -86,7 +87,16 @@ struct PlayerControlsLayer: View {
             safeAreaTop = $0
         }
         .padding(.horizontal)
-        .padding(.top, Self.topPadding(safeAreaTop: safeAreaTop))
+        .padding(.top, windowControlsHeight == nil ? Self.topPadding(safeAreaTop: safeAreaTop) : 0)
+        .onGeometryChange(for: CGFloat?.self) {
+            // 顶角的值含圆角，左上比右上高才说明有窗口控制按钮。Duo 两角的圆角本就不同，要排除。
+            let corners = $0.containerCornerInsets
+            guard PlayerTopBar.keepsStatusBar, corners.topLeading.height > corners.topTrailing.height
+            else { return nil }
+            return corners.topLeading.height - $0.safeAreaInsets.top
+        } action: {
+            windowControlsHeight = $0
+        }
         .overlay {
             PlayerTransportRow(model: model)
                 .dynamicTypeSize(Self.typeSizes)
