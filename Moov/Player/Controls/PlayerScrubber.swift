@@ -31,6 +31,8 @@ struct PlayerScrubber: View {
         }
         .font(.caption.weight(.medium))
         .monospacedDigit()
+        // iPhone Duo 外屏横过来时，摄像头可能在右下角。
+        .containerCornerOffset(.horizontal, sizeToFit: true)
     }
 
     // 预留最长时间文本的宽度，防止时间位数变化时进度条伸缩。

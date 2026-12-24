@@ -63,8 +63,8 @@ struct PlayerTopBar: View {
             }
         }
         .padding(.leading, windowControlsHeight == nil ? 0 : 8)
-        // iPad 窗口模式的窗口控制按钮不计入安全区。
-        .containerCornerOffset(.leading, sizeToFit: true)
+        // 避开 iPad 的窗口控制按钮和 iPhone Duo 外屏的摄像头，两者都在角上。
+        .containerCornerOffset(.horizontal, sizeToFit: true)
         .frame(height: windowControlsHeight)
         .font(.title3.weight(.medium))
         // 标题只给读屏和语音控制用，画面上只显示图标。

@@ -12,6 +12,7 @@ struct BottomProgressBar: View {
         )
         .tint(.white)
         .padding(.horizontal)
+        .containerCornerOffset(.horizontal, sizeToFit: true)
         .frame(maxHeight: .infinity, alignment: .bottom)
         .accessibilityHidden(true)
     }
