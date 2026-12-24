@@ -98,16 +98,10 @@ struct PlayerHUDLayer: View {
             SkipHUD(direction: direction, total: total, hasWideControls: model.hasWideControls)
                 .dynamicTypeSize(PlayerControlsLayer.typeSizes)
         case .seek(let target, let delta):
-            // 竖屏或控件显示时，居中会让时间压住字幕，改为放在上半屏的底部。
-            let isCentered = model.isLandscape && !model.controlsVisible
-            VStack(spacing: 0) {
-                SeekHUD(
-                    target: target, delta: delta, duration: model.duration,
-                    videoAspect: model.videoAspect, loader: loader
-                )
-                .frame(maxHeight: .infinity, alignment: isCentered ? .center : .bottom)
-                if !isCentered { Color.clear }
-            }
+            SeekHUD(
+                target: target, delta: delta, duration: model.duration,
+                videoAspect: model.videoAspect, loader: loader
+            )
         case .playPause(let isPlaying):
             Image(systemName: isPlaying ? "play.fill" : "pause.fill")
                 .font(.title)

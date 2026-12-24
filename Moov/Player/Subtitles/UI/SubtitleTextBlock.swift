@@ -37,20 +37,11 @@ struct SubtitleTextBlock: View {
 
     private var ignoresUserStyle: Bool { model.subtitles.activeTrack?.ignoresUserStyle ?? false }
 
-    private var bottomProgressShown: Bool {
-        if case .seek = model.hud, model.isScrubbing, !model.controlsVisible { return true }
-        return false
-    }
-
-    /// 竖屏播放时画面底边可能高于屏幕底边，字幕还要避开安全区内的控件和进度条。
+    /// 竖屏播放时画面底边可能高于屏幕底边，字幕还要避开安全区内的控件。
     private func bottomOffset(margin: CGFloat) -> CGFloat {
         let pictureGap = max(0, size.height - picture.maxY)
-        let clearance: CGFloat
-        if model.controlsCoverSubtitles {
-            clearance = insets.bottom + model.bottomControlsHeight + Self.controlsGap
-        } else {
-            clearance = margin + (bottomProgressShown ? insets.bottom : 0)
-        }
+        let clearance =
+            model.controlsCoverSubtitles ? insets.bottom + model.bottomControlsHeight + Self.controlsGap : margin
         return max(pictureGap + margin, clearance)
     }
 
@@ -86,6 +77,5 @@ struct SubtitleTextBlock: View {
         .padding(.bottom, bottomOffset(margin: margin))
         .frame(width: size.width, height: size.height, alignment: .bottom)
         .animation(liftAnimation, value: model.controlsCoverSubtitles)
-        .animation(liftAnimation, value: bottomProgressShown)
     }
 }
