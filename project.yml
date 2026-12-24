@@ -88,7 +88,8 @@ targets:
           - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.moov.app
+        MOOV_BUNDLE_ID: dev.moov.app
+        PRODUCT_BUNDLE_IDENTIFIER: $(MOOV_BUNDLE_ID)
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: false
   MoovTests:
@@ -96,6 +97,14 @@ targets:
     platform: iOS
     sources:
       - MoovTests
+    dependencies:
+      - target: Moov
+  MoovScreenshots:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: MoovScreenshots
+        excludes: ["*.sh"]
     dependencies:
       - target: Moov
 schemes:
@@ -107,3 +116,11 @@ schemes:
     test:
       targets:
         - MoovTests
+  MoovScreenshots:
+    build:
+      targets:
+        Moov: [test]
+        MoovScreenshots: [test]
+    test:
+      targets:
+        - MoovScreenshots

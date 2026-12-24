@@ -90,6 +90,7 @@ make device TEAM=<team id> DEVICE=<udid>
 make generate    # generate the project with the pinned dependency versions
 make test        # run unit tests on the simulator; set SIMULATOR=<name> to choose one
 make lint        # check formatting and lint rules
+make screenshots # retake the README screenshots with Samples
 make help        # list all commands
 ```
 
@@ -103,6 +104,7 @@ make help        # list all commands
 | `Moov/Settings` | Settings screen |
 | `Moov/Shared` | Navigation route and helpers used by several features |
 | `MoovTests` | Unit tests (Swift Testing) |
+| `MoovScreenshots` | README screenshot script (XCUITest) |
 | `Samples` | Generated sample videos and subtitles for screenshots and playback tests |
 | `docs/PRD.md` | Product rules (Chinese) |
 
