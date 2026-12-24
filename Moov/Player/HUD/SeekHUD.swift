@@ -8,6 +8,8 @@ struct SeekHUD: View {
     let videoAspect: CGFloat?
     let loader: ScrubPreviewLoader?
 
+    @Environment(\.isRegularLayout) private var isRegularLayout
+
     var body: some View {
         VStack(spacing: 10) {
             if let loader, loader.isAvailable {
@@ -41,7 +43,10 @@ struct SeekHUD: View {
     }
 
     private var previewFrameSize: CGSize {
-        let box = ScrubPreviewLoader.previewSize
+        // 宽高都是 regular 时放大 1.5 倍。预览帧按 3 倍宽度解码，放大后在 2x 屏上仍不糊。
+        let scale = isRegularLayout ? 1.5 : 1
+        let box = CGSize(
+            width: ScrubPreviewLoader.previewSize.width * scale, height: ScrubPreviewLoader.previewSize.height * scale)
         guard let videoAspect, videoAspect > 0 else { return box }
         return videoAspect > box.width / box.height
             ? CGSize(width: box.width, height: (box.width / videoAspect).rounded())

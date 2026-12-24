@@ -40,5 +40,6 @@ struct MoovApp: App {
                 }
             }
         }
+        .commands { PlayerCommands() }
     }
 }

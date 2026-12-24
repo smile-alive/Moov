@@ -1,10 +1,10 @@
 import CoreGraphics
 
 enum LibraryGridLayout {
-    static let minimumCellWidth: CGFloat = 220
+    /// iPhone Duo 内屏横放时内容宽约 856pt，取 210 刚好放下 4 列。
+    static let minimumCellWidth: CGFloat = 210
 
-    /// 列数取偶数，iPhone Duo 半折时折痕正好落在两列之间。
     static func columnCount(width: CGFloat) -> Int {
-        max(2, Int(width / minimumCellWidth) / 2 * 2)
+        max(2, Int(width / minimumCellWidth))
     }
 }

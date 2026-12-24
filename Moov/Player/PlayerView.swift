@@ -6,16 +6,13 @@ struct PlayerView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.isRegularLayout) private var isRegularLayout
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var departedOrientation: UIInterfaceOrientation?
 
     private var fold: FoldLayout { model.foldLayout ?? .flat }
 
-    private var ignoresOrientationLock: Bool {
-        PlayerOrientation.ignoresRequests(horizontal: horizontalSizeClass, vertical: verticalSizeClass)
-    }
+    private var ignoresOrientationLock: Bool { PlayerOrientation.ignoresRequests(isRegularLayout: isRegularLayout) }
 
     init(engine: AetherEngine, file: VideoFile, store: PlaybackStore) {
         _model = State(initialValue: PlayerModel(engine: engine, file: file, store: store))
@@ -66,7 +63,7 @@ struct PlayerView: View {
             PlayerStatusLayer(model: model, onClose: close)
                 .padding(fold.hud)
         }
-        .modifier(PlayerKeyboardShortcuts(model: model, onClose: close))
+        .focusedSceneValue(\.playerCommandTarget, PlayerCommandTarget(model: model, close: close))
         // 只调整各层边距，不切换视图结构，开合时播放画面不会重建。
         .onGeometryChange(for: FoldLayout?.self) { proxy in
             if #available(iOS 27.1, *) { FoldLayout.make(proxy) } else { nil }
@@ -82,19 +79,6 @@ struct PlayerView: View {
         .persistentSystemOverlays(.hidden)
         // 隐藏返回按钮也会禁用侧滑返回。
         .navigationBarBackButtonHidden(model.isLocked)
-        .sheet(item: $model.presentedPanel) { panel in
-            Group {
-                switch panel {
-                case .subtitles: SubtitlePanel(model: model)
-                case .audio: AudioTrackPanel(model: model)
-                }
-            }
-            .preferredColorScheme(.dark)
-            .presentationDetents([.medium, .large])
-            .scrollContentBackground(.hidden)
-            .presentationBackground { Color.clear.glassEffect(.regular, in: ConcentricRectangle()) }
-            .presentationCompactAdaptation(horizontal: .sheet, vertical: .sheet)
-        }
         .task { await model.start() }
         .onDisappear {
             model.close()

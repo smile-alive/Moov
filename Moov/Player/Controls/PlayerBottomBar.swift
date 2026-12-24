@@ -3,6 +3,9 @@ import SwiftUI
 struct PlayerBottomBar: View {
     @Bindable var model: PlayerModel
 
+    /// 宽高都是 regular 时底栏放得下，字幕和音轨直接给按钮；手机上收进「更多」菜单。
+    @Environment(\.isRegularLayout) private var isRegular
+
     private var isFit: Bool { model.pictureMode == .fit }
 
     var body: some View {
@@ -23,7 +26,13 @@ struct PlayerBottomBar: View {
                             .frame(minWidth: 30, minHeight: 30)
                     }
                     .disabled(model.pictureInPicture.isActive)
-                    moreMenu
+                    if isRegular {
+                        panelButton(.subtitles, title: "Subtitles", systemImage: "captions.bubble")
+                        panelButton(.audio, title: "Audio", systemImage: "waveform")
+                    } else {
+                        moreMenu
+                            .popover(item: $model.presentedPanel) { PlayerPanel(model: model, panel: $0) }
+                    }
                 }
                 .font(.title3.weight(.medium))
                 // 标题只给读屏和语音控制用，画面上只显示图标。
@@ -78,6 +87,23 @@ struct PlayerBottomBar: View {
             Button("Audio", systemImage: "waveform") { present(.audio) }
         } label: {
             Label("More", systemImage: "ellipsis").frame(minWidth: 30, minHeight: 30)
+        }
+    }
+
+    /// popover 的箭头要指向打开它的按钮，所以每个按钮各挂一个。
+    private func panelButton(_ panel: PlayerModel.Panel, title: LocalizedStringKey, systemImage: String) -> some View {
+        Button {
+            present(panel)
+        } label: {
+            Label(title, systemImage: systemImage).frame(minWidth: 30, minHeight: 30)
+        }
+        .popover(
+            isPresented: Binding(
+                get: { model.presentedPanel == panel },
+                set: { if !$0, model.presentedPanel == panel { model.presentedPanel = nil } }
+            )
+        ) {
+            PlayerPanel(model: model, panel: panel, isPopover: true)
         }
     }
 

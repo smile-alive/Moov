@@ -144,7 +144,7 @@
       }
     },
     "Audio" : {
-      "comment" : "Title of the audio track sheet and label of the player menu item that opens it.",
+      "comment" : "Title of the audio track panel and label of the player button or menu item that opens it.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音轨" } }
       }
@@ -715,7 +715,7 @@
       }
     },
     "Playback" : {
-      "comment" : "Settings section header for playback options.",
+      "comment" : "Settings section header for playback options, and the menu bar menu with the player's keyboard commands.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "播放" } }
       }
@@ -943,7 +943,7 @@
       }
     },
     "Subtitles" : {
-      "comment" : "Title of the subtitle sheet and label of the player menu item that opens it.",
+      "comment" : "Title of the subtitle panel and label of the player button or menu item that opens it.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕" } }
       }
