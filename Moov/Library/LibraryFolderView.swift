@@ -18,6 +18,7 @@ struct LibraryFolderView: View {
     @State private var topItem: URL?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isRegularLayout) private var usesGrid
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     init(
         directory: URL, isRoot: Bool, store: PlaybackStore, previews: MediaPreviewLoader,
@@ -45,6 +46,11 @@ struct LibraryFolderView: View {
 
     private var directory: URL { model.directory }
 
+    /// 横屏弹出键盘后，剩下的高度放不下「无结果」和撤销提示条。
+    private var hidesStatus: Bool {
+        model.isSearching && pendingDeletion.batch != nil && verticalSizeClass == .compact
+    }
+
     var body: some View {
         @Bindable var model = model
         Group {
@@ -58,6 +64,7 @@ struct LibraryFolderView: View {
         .disabled(model.busy != nil)
         .overlay {
             LibraryFolderStatus(model: model, showsLoading: showsLoading) { isImporting = true }
+                .opacity(hidesStatus ? 0 : 1)
         }
         // 放在空状态之后，否则删掉最后一个视频时空状态会盖住撤销按钮。
         .undoDeletionBar(pendingDeletion)

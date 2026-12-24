@@ -32,7 +32,7 @@ import SwiftUI
     /// 确认框原本会说明同名字幕一起删，提示条也要说。
     nonisolated static func message(videos: [URL], subtitles: Int, locale: Locale = .current) -> String {
         if videos.count == 1 {
-            let name = DisplayName.truncated(VideoFile(url: videos[0]).name)
+            let name = DisplayName.truncated(VideoFile(url: videos[0]).name, limit: 24)
             return subtitles == 0
                 ? String(localized: "Deleted “\(name)”", in: locale)
                 : String(localized: "Deleted “\(name)” and its subtitles", in: locale)
