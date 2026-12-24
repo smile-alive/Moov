@@ -116,13 +116,13 @@ Moov 的代码使用 [MIT 许可证](LICENSE)，第三方组件使用各自的�
 
 | 组件 | 许可证 | 链接方式 |
 | --- | --- | --- |
-| [AetherEngine](https://github.com/superuser404notfound/AetherEngine/tree/7.80.0) 7.80.0 | LGPL-3.0，带 App Store / DRM 例外 | 静态链接 |
-| [FFmpeg](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0)，由 FFmpegBuild 4.1.0 构建 | LGPL-2.1-or-later | 动态 framework，嵌入 App 的 `Frameworks/` |
+| [AetherEngine](https://github.com/superuser404notfound/AetherEngine/tree/7.86.0) 7.86.0 | LGPL-3.0，带 App Store / DRM 例外 | 静态链接 |
+| [FFmpeg](https://github.com/superuser404notfound/FFmpegBuild/tree/4.2.2)，由 FFmpegBuild 4.2.2 构建 | LGPL-2.1-or-later | 动态 framework，嵌入 App 的 `Frameworks/` |
 | libdovi | MIT | 静态库，经 [LibDovi](https://github.com/superuser404notfound/LibDovi) |
 | Anime4K | MIT | 着色器编译进 AetherEngine |
 
 - AetherEngine：源码见上表链接。许可证的例外条款允许通过 App Store 分发，但不适用于它的依赖。
-- FFmpeg：必须保持动态链接，以便用户替换为自己构建的版本。许可证文本见 FFmpegBuild 的 [LICENSES](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0/LICENSES) 目录。
+- FFmpeg：必须保持动态链接，以便用户替换为自己构建的版本。许可证文本见 FFmpegBuild 的 [LICENSES](https://github.com/superuser404notfound/FFmpegBuild/tree/4.2.2/LICENSES) 目录。
 - libdovi：Copyright (c) quietvoid and contributors，来自 [dovi_tool](https://github.com/quietvoid/dovi_tool)。
 - [Anime4K](https://github.com/bloc97/Anime4K)：Copyright (c) 2019-2021 bloc97。
 
