@@ -59,16 +59,24 @@ struct PlayerView: View {
                 }
             PlayerHUDLayer(model: model)
                 .padding(fold.hud)
+                .fillsVerticalBarArea()
             PlayerControlsLayer(model: model, onClose: close)
+                .fillsVerticalBarArea()
             PlayerStatusLayer(model: model, onClose: close)
                 .padding(fold.hud)
+                .fillsVerticalBarArea()
         }
         .focusedSceneValue(\.playerCommandTarget, PlayerCommandTarget(model: model, close: close))
         // 只调整各层边距，不切换视图结构，开合时播放画面不会重建。
-        .onGeometryChange(for: FoldLayout?.self) { proxy in
-            if #available(iOS 27.1, *) { FoldLayout.make(proxy) } else { nil }
-        } action: {
-            model.foldLayout = $0
+        .background {
+            // 折痕位置要和铺满全宽的控件用同一个坐标系。
+            Color.clear
+                .onGeometryChange(for: FoldLayout?.self) { proxy in
+                    if #available(iOS 27.1, *) { FoldLayout.make(proxy) } else { nil }
+                } action: {
+                    model.foldLayout = $0
+                }
+                .fillsVerticalBarArea()
         }
         .animation(reduceMotion ? nil : .smooth, value: model.foldLayout)
         // 把动作挂在共同祖先上，焦点落在任一控件时都能触发。
