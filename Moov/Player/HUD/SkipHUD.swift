@@ -23,19 +23,16 @@ struct SkipHUD: View {
     private var portraitLift: CGFloat { skipDiameter / 2 + 39 }
 
     var body: some View {
-        let capsule = Label(
-            HUDFormat.skipText(direction, totalSeconds: total),
-            systemImage: direction == .backward ? "backward.fill" : "forward.fill"
-        )
-        .font(.headline)
-        .monospacedDigit()
-        .contentTransition(.numericText(value: Double(total)))
-        .animation(reduceMotion ? nil : .snappy, value: total)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .glassEffect(.regular, in: .capsule)
-        // 按钮所在列可能容不下完整的提示文字。
-        .fixedSize()
+        let capsule = Text(HUDFormat.skipText(direction, totalSeconds: total))
+            .font(.headline)
+            .monospacedDigit()
+            .contentTransition(.numericText(value: Double(total)))
+            .animation(reduceMotion ? nil : .snappy, value: total)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .glassEffect(.regular, in: .capsule)
+            // 按钮所在列可能容不下完整的提示文字。
+            .fixedSize()
         Group {
             if !isLandscape {
                 // 竖屏时按跳转按钮的位置对齐，三等分会使提示贴近屏幕边缘。

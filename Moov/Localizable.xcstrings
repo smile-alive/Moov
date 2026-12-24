@@ -43,12 +43,6 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 声道" } }
       }
     },
-    "%lld s" : {
-      "comment" : "Seconds skipped so far in the double-tap skip HUD, shown after a plus or minus sign, such as +20 s.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 秒" } }
-      }
-    },
     "%@×" : {
       "comment" : "Playback speed in the player speed menu, such as 1.5×. The number is already formatted.",
       "localizations" : {

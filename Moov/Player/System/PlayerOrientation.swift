@@ -2,6 +2,8 @@ import OSLog
 import SwiftUI
 import UIKit
 
+/// 转屏只限制可选方向，不用 `requestGeometryUpdate` 指定方向。系统会一直保留指定的方向，
+/// 而 iPhone Duo 内屏不接受方向请求，展开后撤不掉，界面就不再跟随设备。
 @MainActor enum PlayerOrientation {
     private static let logger = Logger(subsystem: "dev.moov.app", category: "orientation")
     /// 允许的方向须与 Info.plist 中的 `UISupportedInterfaceOrientations` 一致。
@@ -15,70 +17,47 @@ import UIKit
 
     private(set) static var supportedOrientations: UIInterfaceOrientationMask = following
 
-    /// 旧请求的重试不能覆盖新的旋转目标。
-    private static var generation = 0
+    static var interfaceOrientation: UIInterfaceOrientation? { activeScene()?.effectiveGeometry.interfaceOrientation }
 
-    /// 设备转到目标方向前先限制可选方向，否则 UIKit 会立即转回设备方向。
+    /// 保持目标方向，设备转到同一方向后恢复跟随。
     static func rotate(toLandscape: Bool) {
-        guard let scene = activeScene() else { return }
         let target: UIInterfaceOrientationMask = toLandscape ? .landscape : .portrait
-        setSupported(target, in: scene)
-        generation += 1
-        apply(target, generation: generation, retriesLeft: 5)
-        stopWatchingDevice()
-        deviceObserver = Task {
-            for await _ in NotificationCenter.default.notifications(named: UIDevice.orientationDidChangeNotification) {
-                deviceTurned(toward: target)
-            }
-        }
+        hold(target) { target.contains($0) }
     }
 
-    private static var deviceObserver: Task<Void, Never>?
-
-    private static func deviceTurned(toward target: UIInterfaceOrientationMask) {
-        if supportedOrientations == target {
-            guard let device = mask(forDevice: UIDevice.current.orientation), target.contains(device) else {
-                return
-            }
-            unlock()
-        }
-        stopWatchingDevice()
-    }
-
-    /// 锁定方向可能与旋转目标相同。若继续监听，设备转到目标方向时就会误解锁。
-    private static func stopWatchingDevice() {
-        deviceObserver?.cancel()
-        deviceObserver = nil
+    /// 用户离开期间可能转动过设备。保持离开时的方向，直到设备再次转动。
+    static func restore(_ orientation: UIInterfaceOrientation) {
+        // 已经限制方向时，回到前台不会偏离。
+        guard orientation != .unknown, supportedOrientations == following else { return }
+        let target = mask(forInterface: orientation)
+        let current = mask(forDevice: UIDevice.current.orientation)
+        guard current != target else { return }
+        hold(target) { $0 != current }
     }
 
     static func lockToCurrent() {
-        stopWatchingDevice()
-        generation += 1
-        guard let scene = activeScene() else { return }
-        setSupported(mask(forInterface: scene.effectiveGeometry.interfaceOrientation), in: scene)
+        guard let interfaceOrientation else { return }
+        locked = mask(forInterface: interfaceOrientation)
+        updateSupported()
     }
 
     static func unlock() {
-        guard let scene = activeScene() else { return }
-        setSupported(following, in: scene)
+        locked = nil
+        updateSupported()
     }
 
-    static var interfaceOrientation: UIInterfaceOrientation? { activeScene()?.effectiveGeometry.interfaceOrientation }
-
-    /// 开启竖排方向锁定后，系统可能让应用以竖屏返回前台。窗口方向可能还没更新，不能据此跳过恢复。
-    static func restore(_ orientation: UIInterfaceOrientation) {
-        guard orientation != .unknown else { return }
-        generation += 1
-        apply(mask(forInterface: orientation), generation: generation, retriesLeft: 5)
-    }
-
-    /// 用户可能只旋转了播放界面，设备仍保持竖直。
-    static func followDevice() {
-        stopWatchingDevice()
+    static func release() {
+        deviceObserver?.cancel()
+        held = nil
         unlock()
-        generation += 1
-        guard let mask = mask(forDevice: UIDevice.current.orientation) else { return }
-        apply(mask, generation: generation, retriesLeft: 5)
+    }
+
+    /// 用户可能只旋转了播放界面，设备仍保持竖直。放开可选方向不会让界面转回去，空的方向请求才会。
+    static func followDevice() {
+        release()
+        activeScene()?.requestGeometryUpdate(.iOS(interfaceOrientations: [])) { error in
+            logger.error("orientation reset failed: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     nonisolated static func mask(forInterface orientation: UIInterfaceOrientation) -> UIInterfaceOrientationMask {
@@ -103,26 +82,30 @@ import UIKit
         }
     }
 
-    private static func apply(_ mask: UIInterfaceOrientationMask, generation: Int, retriesLeft: Int) {
-        guard generation == Self.generation else { return }
-        let allowed = mask.intersection(supportedOrientations)
-        guard !allowed.isEmpty, let scene = activeScene() else { return }
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: allowed)) { error in
-            let message = error.localizedDescription
-            Task { @MainActor in
-                // 导航转场期间 UIKit 可能拒绝旋转请求，等动画结束后再试。
-                guard retriesLeft > 0 else {
-                    logger.error("orientation request failed: \(message, privacy: .public)")
-                    return
-                }
-                try? await Task.sleep(for: .milliseconds(300))
-                apply(mask, generation: generation, retriesLeft: retriesLeft - 1)
+    /// 锁定期间保留 `held`，否则手机竖着时，解锁会让画面掉回竖屏。
+    private static var held: UIInterfaceOrientationMask?
+    private static var locked: UIInterfaceOrientationMask?
+    private static var deviceObserver: Task<Void, Never>?
+
+    private static func hold(
+        _ target: UIInterfaceOrientationMask, until releases: @escaping (UIInterfaceOrientationMask) -> Bool
+    ) {
+        deviceObserver?.cancel()
+        held = target
+        updateSupported()
+        deviceObserver = Task {
+            for await _ in NotificationCenter.default.notifications(named: UIDevice.orientationDidChangeNotification) {
+                guard !Task.isCancelled else { return }
+                guard let device = mask(forDevice: UIDevice.current.orientation), releases(device) else { continue }
+                held = nil
+                return updateSupported()
             }
         }
     }
 
-    private static func setSupported(_ mask: UIInterfaceOrientationMask, in scene: UIWindowScene) {
-        guard mask != supportedOrientations else { return }
+    private static func updateSupported() {
+        let mask = locked ?? held ?? following
+        guard mask != supportedOrientations, let scene = activeScene() else { return }
         supportedOrientations = mask
         for window in scene.windows {
             window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()

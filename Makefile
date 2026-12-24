@@ -8,7 +8,7 @@ SIMULATOR ?= iPhone 18 Pro
 help:
 	@echo "generate  create Moov.xcodeproj from project.yml with the pinned dependencies"
 	@echo "lock      save the resolved dependency versions after an upgrade"
-	@echo "test      run unit tests on the simulator (SIMULATOR=name to change)"
+	@echo "test      run unit tests on the simulator (SIMULATOR=name to change, SAMPLE=<video> to add playback tests)"
 	@echo "device    build, sign and install on an iPhone (TEAM=<team id> DEVICE=<udid>)"
 	@echo "lint      check formatting and lint rules, fails on any finding"
 	@echo "format    rewrite sources in place"
@@ -22,7 +22,7 @@ lock:
 	cp $(RESOLVED) Package.resolved
 
 test:
-	xcodebuild test -project Moov.xcodeproj -scheme Moov \
+	$(if $(SAMPLE),TEST_RUNNER_MOOV_SAMPLE_VIDEO='$(SAMPLE)') xcodebuild test -project Moov.xcodeproj -scheme Moov \
 		-destination 'platform=iOS Simulator,name=$(SIMULATOR)' \
 		-clonedSourcePackagesDirPath .build/spm -derivedDataPath .build/dd \
 		CODE_SIGNING_ALLOWED=NO

@@ -367,6 +367,12 @@ final class PlayerModel {
         showHUD(.zoom(mode, scale: zoomScale))
     }
 
+    /// 手指重新放下的位置和抬起前不同，要从当前画面重新起算，否则画面会跳到新的中心点。
+    func pinchResumed(at anchor: CGPoint) {
+        guard pinchStart != nil else { return }
+        pinchStart = (zoomScale, zoomOffset, anchor)
+    }
+
     func pinchEnded() {
         let wasPinching = pinchStart != nil
         pinchStart = nil
