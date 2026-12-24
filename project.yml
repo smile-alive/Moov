@@ -13,7 +13,7 @@ settings:
 packages:
   AetherEngine:
     url: https://github.com/superuser404notfound/AetherEngine
-    from: "7.80.0"
+    from: "7.86.0"
 targets:
   Moov:
     type: application
@@ -26,6 +26,8 @@ targets:
       path: Moov/Info.plist
       properties:
         CFBundleDisplayName: Moov
+        CFBundleShortVersionString: "1.1"
+        CFBundleVersion: "2"
         UILaunchScreen: {}
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true

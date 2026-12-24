@@ -116,13 +116,13 @@ Moov's code is under the [MIT License](LICENSE). Third-party components use thei
 
 | Component | License | Linking |
 | --- | --- | --- |
-| [AetherEngine](https://github.com/superuser404notfound/AetherEngine/tree/7.80.0) 7.80.0 | LGPL-3.0 with App Store / DRM exception | Static |
-| [FFmpeg](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0), built by FFmpegBuild 4.1.0 | LGPL-2.1-or-later | Dynamic framework, embedded in the app's `Frameworks/` |
+| [AetherEngine](https://github.com/superuser404notfound/AetherEngine/tree/7.86.0) 7.86.0 | LGPL-3.0 with App Store / DRM exception | Static |
+| [FFmpeg](https://github.com/superuser404notfound/FFmpegBuild/tree/4.2.2), built by FFmpegBuild 4.2.2 | LGPL-2.1-or-later | Dynamic framework, embedded in the app's `Frameworks/` |
 | libdovi | MIT | Static library, via [LibDovi](https://github.com/superuser404notfound/LibDovi) |
 | Anime4K | MIT | Shaders compiled into AetherEngine |
 
 - AetherEngine: the source is linked in the table. Its license exception allows App Store distribution but does not cover its dependencies.
-- FFmpeg: must stay dynamically linked so users can replace it with their own build. License texts are in FFmpegBuild's [LICENSES](https://github.com/superuser404notfound/FFmpegBuild/tree/4.1.0/LICENSES) folder.
+- FFmpeg: must stay dynamically linked so users can replace it with their own build. License texts are in FFmpegBuild's [LICENSES](https://github.com/superuser404notfound/FFmpegBuild/tree/4.2.2/LICENSES) folder.
 - libdovi: Copyright (c) quietvoid and contributors, from [dovi_tool](https://github.com/quietvoid/dovi_tool).
 - [Anime4K](https://github.com/bloc97/Anime4K): Copyright (c) 2019-2021 bloc97.
 

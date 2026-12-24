@@ -21,7 +21,7 @@ Moov 是一个 iOS 本地视频播放器，用来播放用户放进 App 的视�
 | --- | --- |
 | 平台 | iOS 26+，iPhone（含 iPhone Duo）和 iPad，片库和播放页都跟随设备方向 |
 | UI | SwiftUI；播放画面用 AetherEngine 自带的 `AetherPlayerSurface` |
-| 播放内核 | AetherEngine（https://github.com/superuser404notfound/AetherEngine ，LGPL-3.0），以 Swift Package 接入，版本 7.80.0 起 |
+| 播放内核 | AetherEngine（https://github.com/superuser404notfound/AetherEngine ，LGPL-3.0），以 Swift Package 接入，版本 7.86.0 起 |
 | 解码 | FFmpeg 解封装，VideoToolbox 硬解后由 `AVPlayerLayer` 上屏；硬解不了的编码由内核自动改走软解，经 `AVSampleBufferDisplayLayer` 上屏 |
 | 字幕渲染 | 内核只给出字幕条目（`subtitleCues`），由 App 自己叠加绘制；ASS 特效见第 9 节 |
 | 本地数据 | 播放进度、字幕选择等元数据存 SwiftData |
