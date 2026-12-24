@@ -9,8 +9,8 @@ import UIKit
         UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown
 
     /// iPad 窗口和 iPhone Duo 内屏都不遵守应用声明的方向，限制方向只会让系统缩放应用，所以不提供旋转和方向锁定。
-    static func ignoresRequests(horizontal: UserInterfaceSizeClass?, vertical: UserInterfaceSizeClass?) -> Bool {
-        UIDevice.current.userInterfaceIdiom == .pad || (horizontal == .regular && vertical == .regular)
+    static func ignoresRequests(isRegularLayout: Bool) -> Bool {
+        UIDevice.current.userInterfaceIdiom == .pad || isRegularLayout
     }
 
     private(set) static var supportedOrientations: UIInterfaceOrientationMask = following

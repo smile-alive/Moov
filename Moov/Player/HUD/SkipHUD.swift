@@ -8,9 +8,16 @@ struct SkipHUD: View {
     let isLandscape: Bool
 
     // 和中间一排按钮用同样的尺寸，才能对齐到跳转按钮正上方。
-    @ScaledMetric(relativeTo: .title2) private var skipDiameter = PlayerTransportRow.skipDiameter
-    @ScaledMetric(relativeTo: .title) private var playDiameter = PlayerTransportRow.playDiameter
+    @ScaledMetric(relativeTo: .title2) private var skipScale = 1.0
+    @ScaledMetric(relativeTo: .title) private var playScale = 1.0
+    @Environment(\.isRegularLayout) private var isRegularLayout
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var diameters: (skip: CGFloat, play: CGFloat) {
+        PlayerTransportRow.diameters(regular: isRegularLayout)
+    }
+    private var skipDiameter: CGFloat { diameters.skip * skipScale }
+    private var playDiameter: CGFloat { diameters.play * playScale }
 
     /// 提示条中心高于按钮中心的距离：半个按钮高度，加上提示条半高和约 19pt 间隔。
     private var portraitLift: CGFloat { skipDiameter / 2 + 39 }

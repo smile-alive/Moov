@@ -7,7 +7,7 @@ struct LibraryFolderGrid: View {
     @Binding var path: [LibraryRoute]
     @Binding var topItem: URL?
 
-    @State private var width: CGFloat = 0
+    @State private var columnCount = 2
     @State private var visibleItems: Set<URL> = []
 
     var body: some View {
@@ -20,7 +20,7 @@ struct LibraryFolderGrid: View {
     private var grid: some View {
         let columns = Array(
             repeating: GridItem(.flexible(), spacing: 16, alignment: .top),
-            count: LibraryGridLayout.columnCount(width: width))
+            count: columnCount)
         return ScrollView {
             LazyVGrid(columns: columns, alignment: .leading, spacing: 24) {
                 if model.isSearching {
@@ -67,10 +67,10 @@ struct LibraryFolderGrid: View {
             .padding(.horizontal, 20)
             .scenePadding(.bottom)
         }
-        .onGeometryChange(for: CGFloat.self) {
-            $0.size.width
+        .onGeometryChange(for: Int.self) {
+            LibraryGridLayout.columnCount(width: $0.size.width)
         } action: {
-            width = $0
+            columnCount = $0
         }
     }
 }

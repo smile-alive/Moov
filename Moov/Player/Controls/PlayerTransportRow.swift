@@ -14,20 +14,26 @@ struct PlayerTransportRow: View {
     static let portraitGap: CGFloat = 26
     private static let landscapeGap: CGFloat = 68
 
-    // 默认字号下圆直径 56pt 和 72pt，比系统播放器的 64pt 和 92pt 小一档，少遮挡画面；随 Dynamic Type 一起缩放。
-    static let skipDiameter = 56.0
-    static let playDiameter = 72.0
+    /// 默认字号下的圆直径。手机屏幕上比系统播放器的 64pt 和 92pt 小一档，少遮挡画面；
+    /// 宽高都是 regular 时屏幕够大，用系统播放器的尺寸。两种都随 Dynamic Type 一起缩放。
+    static func diameters(regular: Bool) -> (skip: CGFloat, play: CGFloat) {
+        regular ? (64, 92) : (56, 72)
+    }
     /// 玻璃按钮在内容外每侧加 7pt。
     private static let glassPadding = 7.0
 
-    @ScaledMetric(relativeTo: .title2) private var skipContent = skipDiameter - 2 * glassPadding
-    @ScaledMetric(relativeTo: .title) private var playContent = playDiameter - 2 * glassPadding
+    @ScaledMetric(relativeTo: .title2) private var skipScale = 1.0
+    @ScaledMetric(relativeTo: .title) private var playScale = 1.0
 
+    @Environment(\.isRegularLayout) private var isRegular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var backAngle = 0.0
     @State private var forwardAngle = 0.0
 
     private var gap: CGFloat { model.isLandscape ? Self.landscapeGap : Self.portraitGap }
+
+    private var skipContent: CGFloat { (Self.diameters(regular: isRegular).skip - 2 * Self.glassPadding) * skipScale }
+    private var playContent: CGFloat { (Self.diameters(regular: isRegular).play - 2 * Self.glassPadding) * playScale }
 
     var body: some View {
         GlassEffectContainer(spacing: gap) {
@@ -48,7 +54,7 @@ struct PlayerTransportRow: View {
                                 .id(model.isPlaying)
                                 .transition(glyphTransition)
                         }
-                        .font(.title.weight(.medium))
+                        .font((isRegular ? Font.largeTitle : .title).weight(.medium))
                         .frame(width: playContent, height: playContent)
                     }
                 }
@@ -61,7 +67,7 @@ struct PlayerTransportRow: View {
                 .disabled(!model.acceptsSkip(.forward))
                 .accessibilityLabel(Text("Skip Forward \(Self.skipSeconds) Seconds"))
             }
-            .font(.title2.weight(.medium))
+            .font((isRegular ? Font.title : .title2).weight(.medium))
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
         }

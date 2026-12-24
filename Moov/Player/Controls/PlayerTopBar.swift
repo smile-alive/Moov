@@ -4,17 +4,14 @@ struct PlayerTopBar: View {
     let model: PlayerModel
     let onClose: () -> Void
 
-    /// iPad 窗口的左上角归系统的窗口控制按钮，隐藏状态栏后它会盖住关闭按钮并接走点击。保留状态栏，系统会把内容让到它下方。
+    /// iPad 全屏时隐藏状态栏，窗口控制按钮会盖住关闭按钮并接走点击。保留状态栏，系统会把内容让到它下方。
     static let keepsStatusBar = UIDevice.current.userInterfaceIdiom == .pad
 
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.isRegularLayout) private var isRegularLayout
 
     private var isLandscape: Bool { model.isLandscape }
 
-    private var canRotate: Bool {
-        !PlayerOrientation.ignoresRequests(horizontal: horizontalSizeClass, vertical: verticalSizeClass)
-    }
+    private var canRotate: Bool { !PlayerOrientation.ignoresRequests(isRegularLayout: isRegularLayout) }
 
     private var pictureInPictureTitle: LocalizedStringKey {
         model.pictureInPicture.isActive ? "Exit Picture in Picture" : "Start Picture in Picture"
@@ -62,6 +59,8 @@ struct PlayerTopBar: View {
                 .buttonBorderShape(.circle)
             }
         }
+        // iPad 窗口模式下，窗口控制按钮不计入安全区，要单独让开。
+        .containerCornerOffset(.leading, sizeToFit: true)
         .font(.title3.weight(.medium))
         // 标题只给读屏和语音控制用，画面上只显示图标。
         .labelStyle(.iconOnly)

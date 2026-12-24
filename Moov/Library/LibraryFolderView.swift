@@ -17,8 +17,8 @@ struct LibraryFolderView: View {
     /// iPhone Duo 开合时列表和网格互换，靠它回到原来滚到的那一项。
     @State private var topItem: URL?
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// 单列列表在 iPad 和 iPhone Duo 内屏上会被拉得很宽，改用网格。
+    @Environment(\.isRegularLayout) private var usesGrid
 
     init(
         directory: URL, isRoot: Bool, store: PlaybackStore, previews: MediaPreviewLoader,
@@ -45,9 +45,6 @@ struct LibraryFolderView: View {
     }
 
     private var directory: URL { model.directory }
-
-    /// iPad 和 iPhone Duo 内屏宽高都是 regular，单列列表会被拉得很宽，改用网格。Pro Max 横屏只有宽度是 regular，仍用列表。
-    private var usesGrid: Bool { horizontalSizeClass == .regular && verticalSizeClass == .regular }
 
     var body: some View {
         @Bindable var model = model
