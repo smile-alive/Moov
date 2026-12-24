@@ -22,15 +22,19 @@ struct PlayerBottomBar: View {
                         panelButton(.subtitles, title: "Subtitles", systemImage: "captions.bubble")
                         panelButton(.audio, title: "Audio", systemImage: "waveform")
                     }
+                    // 面板会继承字号，所以逐个限制按钮，不加在整行上。
                     speedMenu
+                        .dynamicTypeSize(PlayerControlsLayer.typeSizes)
                     Button(action: togglePictureMode) {
                         Label(pictureModeTitle, systemImage: pictureModeSymbol)
                             .contentTransition(.symbolEffect(.replace))
                             .frame(minWidth: 30, minHeight: 30)
                     }
+                    .dynamicTypeSize(PlayerControlsLayer.typeSizes)
                     .disabled(model.pictureInPicture.isActive)
                     if !isRegular {
                         moreMenu
+                            .dynamicTypeSize(PlayerControlsLayer.typeSizes)
                             .popover(item: $model.presentedPanel) { PlayerPanel(model: model, panel: $0) }
                     }
                 }
@@ -97,6 +101,7 @@ struct PlayerBottomBar: View {
         } label: {
             Label(title, systemImage: systemImage).frame(minWidth: 30, minHeight: 30)
         }
+        .dynamicTypeSize(PlayerControlsLayer.typeSizes)
         .popover(
             isPresented: Binding(
                 get: { model.presentedPanel == panel },

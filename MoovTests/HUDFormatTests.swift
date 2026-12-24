@@ -7,11 +7,9 @@ struct HUDFormatTests {
     private let english = Locale(identifier: "en")
     private let chinese = Locale(identifier: "zh-Hans")
 
-    @Test func skipTextUsesSignedSeconds() {
-        #expect(HUDFormat.skipText(.forward, totalSeconds: 20, locale: english) == "+20 s")
-        #expect(HUDFormat.skipText(.backward, totalSeconds: 20, locale: english) == "\u{2212}20 s")
-        #expect(HUDFormat.skipText(.forward, totalSeconds: 20, locale: chinese) == "+20 秒")
-        #expect(HUDFormat.skipText(.backward, totalSeconds: 20, locale: chinese) == "\u{2212}20 秒")
+    @Test func skipTextShowsOnlySignAndNumber() {
+        #expect(HUDFormat.skipText(.forward, totalSeconds: 20) == "+20")
+        #expect(HUDFormat.skipText(.backward, totalSeconds: 20) == "\u{2212}20")
     }
 
     @Test func seekDetailShowsOffsetAndTotal() {

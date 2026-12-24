@@ -27,6 +27,11 @@ enum PlaybackPolicy {
         min(max(current + delta, 0), duration)
     }
 
+    /// 片头片尾剩余不足一步时，提示里只计实际跳过的秒数。
+    static func skippedSeconds(from current: Double, by delta: Double, duration: Double) -> Int {
+        Int(abs(skipTarget(from: current, by: delta, duration: duration) - current).rounded())
+    }
+
     static func reloadsAfterEnd(target: Double, duration: Double) -> Bool {
         target < duration - endTolerance
     }

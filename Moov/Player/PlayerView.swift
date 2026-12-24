@@ -83,7 +83,7 @@ struct PlayerView: View {
         .task { await model.start() }
         .onDisappear {
             model.close()
-            if ignoresOrientationLock { PlayerOrientation.unlock() } else { PlayerOrientation.followDevice() }
+            if ignoresOrientationLock { PlayerOrientation.release() } else { PlayerOrientation.followDevice() }
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             model.scenePhaseChanged(newPhase)
@@ -99,7 +99,7 @@ struct PlayerView: View {
         // 展开到内屏要解除锁定或旋转按钮留下的方向限制，锁定时合上回到外屏再按当前方向锁定。
         .onChange(of: ignoresOrientationLock) { _, ignores in
             if ignores {
-                PlayerOrientation.unlock()
+                PlayerOrientation.release()
             } else if model.isLocked {
                 PlayerOrientation.lockToCurrent()
             }

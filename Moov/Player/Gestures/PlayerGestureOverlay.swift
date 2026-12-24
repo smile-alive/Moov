@@ -49,6 +49,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
         private var panMode: PanMode?
         private var panEdge: GestureEdge?
         private var volumeGestureEndedAt: TimeInterval?
+        private var pinchLostFinger = false
         private var skipAccumulator = SkipAccumulator()
         private var skipTapTouch: (time: TimeInterval, direction: PlayerModel.SkipDirection)?
         private var resignActiveObserver: Task<Void, Never>?
@@ -179,8 +180,11 @@ struct PlayerGestureOverlay: UIViewRepresentable {
             // 无效跳转不能开始累加，否则同侧单击将无法切换控件。
             guard model.acceptsSkip(direction) else { return }
             let step = PlayerSettings.doubleTapSkipSeconds()
-            let total = skipAccumulator.register(direction, step: step, at: time)
-            model.skip(direction, seconds: step, accumulatedTotal: total)
+            let delta = Double(direction == .forward ? step : -step)
+            let skipped = PlaybackPolicy.skippedSeconds(from: model.currentTime, by: delta, duration: model.duration)
+            let total = skipAccumulator.register(direction, step: skipped, at: time)
+            // 已经在片头或片尾时没有跳过任何内容，不显示「-0」。
+            model.skip(direction, seconds: step, accumulatedTotal: total > 0 ? total : nil)
         }
 
         @objc private func handleTwoFingerDoubleTap() {
@@ -307,15 +311,22 @@ struct PlayerGestureOverlay: UIViewRepresentable {
         @objc private func handlePinch(_ recognizer: UIPinchGestureRecognizer) {
             switch recognizer.state {
             case .began, .changed:
+                if recognizer.state == .began { pinchLostFinger = false }
                 // 抬起一根手指时，中心点会跳到剩下那根手指上。
-                guard recognizer.numberOfTouches == 2 else { return }
+                guard recognizer.numberOfTouches == 2 else {
+                    pinchLostFinger = true
+                    return
+                }
                 let location = recognizer.location(in: view)
                 // 手势层铺满全屏，画面从左上角开始，iPhone Duo 桌面姿态下只占折痕上方。
                 let container = model.containerSize
-                model.pinchChanged(
-                    scale: recognizer.scale,
-                    anchor: CGPoint(x: location.x - container.width / 2, y: location.y - container.height / 2)
-                )
+                let anchor = CGPoint(x: location.x - container.width / 2, y: location.y - container.height / 2)
+                if pinchLostFinger {
+                    pinchLostFinger = false
+                    recognizer.scale = 1
+                    model.pinchResumed(at: anchor)
+                }
+                model.pinchChanged(scale: recognizer.scale, anchor: anchor)
             case .ended, .cancelled, .failed:
                 model.pinchEnded()
             default:

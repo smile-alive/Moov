@@ -29,6 +29,13 @@ struct PlaybackPolicyTests {
         #expect(PlaybackPolicy.skipTarget(from: 595, by: 10, duration: 600) == 600)
     }
 
+    @Test func skippedSecondsStopAtTheEdges() {
+        #expect(PlaybackPolicy.skippedSeconds(from: 100, by: -10, duration: 600) == 10)
+        #expect(PlaybackPolicy.skippedSeconds(from: 4.2, by: -10, duration: 600) == 4)
+        #expect(PlaybackPolicy.skippedSeconds(from: 0, by: -10, duration: 600) == 0)
+        #expect(PlaybackPolicy.skippedSeconds(from: 597, by: 10, duration: 600) == 3)
+    }
+
     @Test func seekingAfterTheEndReloadsOnlyBeforeTheEnd() {
         let back = PlaybackPolicy.skipTarget(from: 600, by: -10, duration: 600)
         #expect(PlaybackPolicy.reloadsAfterEnd(target: back, duration: 600))

@@ -7,6 +7,8 @@ struct PlayerControlsLayer: View {
     /// 隐藏状态栏后，横屏和 iPhone Duo 内屏的顶部安全区可能为零，控件至少要离顶边这么远。
     private static let minimumTopGap: CGFloat = 20
     private static let snapshotGap: CGFloat = 12
+    /// 图标按钮和时钟继续放大会互相压住、撑出圆圈，还会遮挡更多字幕。文件名、进度时间和面板不限制。
+    static let typeSizes = ...DynamicTypeSize.xxxLarge
 
     static func topPadding(safeAreaTop: CGFloat) -> CGFloat { max(0, minimumTopGap - safeAreaTop) }
 
@@ -57,6 +59,7 @@ struct PlayerControlsLayer: View {
     private var controls: some View {
         VStack(spacing: 0) {
             PlayerTopBar(model: model, onClose: onClose)
+                .dynamicTypeSize(Self.typeSizes)
                 .opacity(othersShown ? 1 : 0)
                 .allowsHitTesting(othersShown)
                 // 顶部浮层在控件显示时要让到顶栏下方。
@@ -86,6 +89,7 @@ struct PlayerControlsLayer: View {
         .padding(.top, Self.topPadding(safeAreaTop: safeAreaTop))
         .overlay {
             PlayerTransportRow(model: model)
+                .dynamicTypeSize(Self.typeSizes)
                 .opacity(othersShown ? 1 : 0)
                 .allowsHitTesting(othersShown)
                 .onGeometryChange(for: CGFloat.self) {
@@ -107,6 +111,7 @@ struct PlayerControlsLayer: View {
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
             .disabled(model.phase != .ready || model.isSavingSnapshot)
+            .dynamicTypeSize(Self.typeSizes)
             // 竖屏时中间一行几乎占满宽度，截图按钮的底边放到那一行上方。
             .alignmentGuide(VerticalAlignment.center) { button in
                 isLandscape ? button[VerticalAlignment.center] : button.height + lift
