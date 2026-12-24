@@ -107,12 +107,6 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正值延后，负值提前。" } }
       }
     },
-    "Add videos to On My iPhone > Moov in the Files app." : {
-      "comment" : "Empty library hint. On My iPhone is the location name the Files app shows.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将视频添加到「文件」>「我的 iPhone」>「Moov」。" } }
-      }
-    },
     "All Videos" : {
       "comment" : "Header of the library section listing folders and videos.",
       "localizations" : {
@@ -437,12 +431,6 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "适应画面" } }
       }
     },
-    "Folder Is Empty" : {
-      "comment" : "Title shown when a library subfolder has no videos or folders.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "文件夹为空" } }
-      }
-    },
     "Font Size" : {
       "comment" : "Subtitle style setting.",
       "localizations" : {
@@ -483,12 +471,6 @@
       "comment" : "Button on the empty library and empty folder page that opens the document picker to copy videos and subtitles into the current folder.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导入视频" } }
-      }
-    },
-    "Import videos to start watching." : {
-      "comment" : "Line under the app name on the empty library page.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导入视频，开始观看。" } }
       }
     },
     "Importing…" : {
@@ -670,6 +652,18 @@
       "comment" : "Subtitle style summary in Settings when subtitle text has no outline.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无描边" } }
+      }
+    },
+    "No videos in “%@” yet" : {
+      "comment" : "Title shown when a library subfolder is empty. The placeholder is the folder name.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "「%@」里还没有视频" } }
+      }
+    },
+    "No videos yet" : {
+      "comment" : "Title shown when the whole library is empty.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "还没有视频" } }
       }
     },
     "Off" : {
@@ -1074,16 +1068,16 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "视频编码" } }
       }
     },
-    "Videos you import appear here." : {
-      "comment" : "Description shown under the title when a library subfolder is empty.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "导入的视频会显示在这里。" } }
-      }
-    },
     "Volume %lld%%" : {
       "comment" : "VoiceOver label of the volume HUD, as a percentage.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音量 %lld%%" } }
+      }
+    },
+    "You can also add them to On My %@ > Moov in the Files app." : {
+      "comment" : "Empty library hint. The placeholder is iPhone or iPad; On My iPhone is the location name the Files app shows.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "也可以在「文件」App 里放进「我的 %@」>「Moov」。" } }
       }
     },
     "“%@” already exists." : {
