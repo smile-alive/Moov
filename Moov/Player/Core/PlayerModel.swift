@@ -148,6 +148,9 @@ final class PlayerModel {
     /// 折叠屏内屏横竖都是 regular 尺寸类，只能按画面区域的宽高判断横屏。
     var isLandscape: Bool { containerSize.width > containerSize.height }
 
+    /// 书本姿态下控件只占半屏，按竖屏的间距排列。
+    var hasWideControls: Bool { isLandscape && foldLayout?.isTabletop != false }
+
     var canSkip: Bool { canSeek && !isLocked }
 
     func acceptsSkip(_ direction: SkipDirection) -> Bool {

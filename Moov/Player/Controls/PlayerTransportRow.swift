@@ -29,7 +29,7 @@ struct PlayerTransportRow: View {
     @State private var backAngle = 0.0
     @State private var forwardAngle = 0.0
 
-    private var gap: CGFloat { model.isLandscape ? Self.landscapeGap : Self.portraitGap }
+    private var gap: CGFloat { model.hasWideControls ? Self.landscapeGap : Self.portraitGap }
 
     private var skipContent: CGFloat { (Self.diameters(regular: isRegular).skip - 2 * Self.glassPadding) * skipScale }
     private var playContent: CGFloat { (Self.diameters(regular: isRegular).play - 2 * Self.glassPadding) * playScale }
