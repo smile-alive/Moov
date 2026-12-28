@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import SwiftUI
 
-/// 删除视频后先从片库隐藏，提示条到时、再删一次、发起其他文件操作或 app 进入后台时才真正删除。
+/// 删除视频或文件夹后先从片库隐藏，提示条到时、再删一次、发起其他文件操作或 app 进入后台时才真正删除。
 /// 撤销只需取消待删，文件和播放记录都没动过。
 @Observable @MainActor final class PendingDeletion {
     struct Batch: Identifiable {
@@ -14,6 +14,7 @@ import SwiftUI
     private(set) var batch: Batch?
     /// 待删项，以及刚删完、片库还没重新加载掉的项。
     private(set) var hidden: Set<URL> = []
+    @ObservationIgnored private(set) var deleted: Set<URL> = []
     private(set) var commits = 0
     var errorMessage: String?
 
@@ -29,21 +30,22 @@ import SwiftUI
         self.delay = delay
     }
 
-    /// 确认框原本会说明同名字幕一起删，提示条也要说。
-    nonisolated static func message(videos: [URL], subtitles: Int, locale: Locale = .current) -> String {
-        if videos.count == 1 {
-            let name = DisplayName.truncated(VideoFile(url: videos[0]).name, limit: 24)
-            return subtitles == 0
-                ? String(localized: "Deleted “\(name)”", in: locale)
-                : String(localized: "Deleted “\(name)” and its subtitles", in: locale)
+    nonisolated static func message(
+        for items: [URL], counts: LibraryFiles.Counts, locale: Locale = .current
+    ) -> String {
+        if counts.folders == 0 {
+            return items.count == 1
+                ? String(localized: "Deleted “\(VideoFile(url: items[0]).name)”", in: locale)
+                : String(localized: "Deleted \(items.count) videos", in: locale)
         }
-        return subtitles == 0
-            ? String(localized: "Deleted \(videos.count) videos", in: locale)
-            : String(localized: "Deleted \(videos.count) videos and their subtitles", in: locale)
+        return items.count == 1
+            ? String(localized: "Deleted “\(items[0].lastPathComponent)” (\(counts.videos) videos)", in: locale)
+            : String(localized: "Deleted \(items.count) items (\(counts.videos) videos)", in: locale)
     }
 
     func schedule(_ items: [URL], message: String) async {
-        await commit()
+        // 没有待删时不提交。提交会放出刚删完、片库还没重新加载掉的项，它们会闪回来。
+        if batch != nil { await commit() }
         batch = Batch(items: items, message: message)
         hidden.formUnion(items)
         // 提示条会自动收起，VoiceOver 不播报就听不到还能撤销。
@@ -66,6 +68,7 @@ import SwiftUI
         if let committing { await committing.value }
         // 上一批的重新加载早已完成，不再需要隐藏。同名文件可能已经重新导入。
         hidden = Set(batch?.items ?? [])
+        deleted = []
         guard let batch else { return }
         timer?.cancel()
         self.batch = nil
@@ -92,5 +95,6 @@ import SwiftUI
             }) ?? items
         store.removed(items.filter { !remaining.contains($0) })
         hidden.subtract(remaining)
+        deleted = Set(items).subtracting(remaining)
     }
 }

@@ -44,23 +44,22 @@ struct LibraryManageTests {
     }
 
     @Test func undoBarTextForVideos() {
-        #expect(PendingDeletion.message(videos: [url("a.mkv")], subtitles: 0, locale: english) == "Deleted “a”")
-        #expect(PendingDeletion.message(videos: [url("a.mkv")], subtitles: 2, locale: chinese) == "已删除「a」及其字幕")
+        let one = [url("a.mkv")]
+        #expect(PendingDeletion.message(for: one, counts: (1, 1, 0), locale: english) == "Deleted “a”")
+        #expect(PendingDeletion.message(for: one, counts: (1, 1, 0), locale: chinese) == "已删除「a」")
         let two = [url("a.mkv"), url("b.mkv")]
-        #expect(PendingDeletion.message(videos: two, subtitles: 0, locale: english) == "Deleted 2 videos")
-        #expect(PendingDeletion.message(videos: two, subtitles: 1, locale: chinese) == "已删除 2 个视频及其字幕")
+        #expect(PendingDeletion.message(for: two, counts: (2, 0, 0), locale: english) == "Deleted 2 videos")
+        #expect(PendingDeletion.message(for: two, counts: (2, 0, 0), locale: chinese) == "已删除 2 个视频")
     }
 
-    @Test func deletionTextForFolders() {
-        let folder = DeletionRequest(items: [url("Films")], videos: 4, subtitles: 0, folders: 1)
-        #expect(folder.title(locale: english) == "Delete 1 item?")
-        #expect(folder.message(locale: english) == "Includes 4 videos. This can't be undone.")
-        #expect(folder.message(locale: chinese) == "包含 4 个视频。删除后无法恢复。")
-        let mixed = DeletionRequest(items: [url("Films"), url("a.mkv")], videos: 5, subtitles: 1, folders: 1)
-        #expect(mixed.title(locale: chinese) == "删除 2 项？")
-        #expect(mixed.message(locale: english) == "Includes 5 videos and 1 matching subtitle. This can't be undone.")
-        let empty = DeletionRequest(items: [url("Empty")], videos: 0, subtitles: 0, folders: 1)
-        #expect(empty.message(locale: chinese) == "删除后无法恢复。")
+    @Test func undoBarTextForFolders() {
+        let one = [url("Vol. 1")]
+        #expect(PendingDeletion.message(for: one, counts: (4, 0, 1), locale: english) == "Deleted “Vol. 1” (4 videos)")
+        #expect(PendingDeletion.message(for: one, counts: (1, 0, 1), locale: english) == "Deleted “Vol. 1” (1 video)")
+        #expect(PendingDeletion.message(for: one, counts: (0, 0, 1), locale: chinese) == "已删除「Vol. 1」（0 个视频）")
+        let mixed = [url("Films"), url("a.mkv")]
+        #expect(PendingDeletion.message(for: mixed, counts: (5, 1, 1), locale: english) == "Deleted 2 items (5 videos)")
+        #expect(PendingDeletion.message(for: mixed, counts: (5, 1, 1), locale: chinese) == "已删除 2 项（5 个视频）")
     }
 
     @Test func incomingFileLocation() {

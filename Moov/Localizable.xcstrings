@@ -294,27 +294,34 @@
       }
     },
     "Delete" : {
-      "comment" : "Library action that deletes files or folders, and the confirm button of the delete dialog.",
+      "comment" : "Library action that deletes files or folders.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除" } }
       }
     },
-    "Delete %lld items?" : {
-      "comment" : "Delete confirmation title when the selection includes folders. The number counts the selected files and folders.",
+    "Deleted %lld items (%lld videos)" : {
+      "comment" : "Undo bar text after several items including folders were deleted. The first number counts the selected files and folders and is always 2 or more. The second counts videos, including those inside the folders.",
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : { "stringUnit" : { "state" : "translated", "value" : "Delete %lld item?" } },
-              "other" : { "stringUnit" : { "state" : "translated", "value" : "Delete %lld items?" } }
+          "stringUnit" : { "state" : "translated", "value" : "Deleted %1$lld items (%#@videos@)" },
+          "substitutions" : {
+            "videos" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg video" } },
+                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg videos" } }
+                }
+              }
             }
           }
         },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除 %lld 项？" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已删除 %1$lld 项（%2$lld 个视频）" } }
       }
     },
     "Deleted %lld videos" : {
-      "comment" : "Undo bar text after several videos were deleted. Matching subtitles go with them only when mentioned.",
+      "comment" : "Undo bar text after several videos were deleted.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -327,36 +334,31 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已删除 %lld 个视频" } }
       }
     },
-    "Deleted %lld videos and their subtitles" : {
-      "comment" : "Undo bar text after several videos and their matching subtitle files were deleted.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : { "stringUnit" : { "state" : "translated", "value" : "Deleted %lld video and its subtitles" } },
-              "other" : { "stringUnit" : { "state" : "translated", "value" : "Deleted %lld videos and their subtitles" } }
-            }
-          }
-        },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已删除 %lld 个视频及其字幕" } }
-      }
-    },
     "Deleted “%@”" : {
       "comment" : "Undo bar text after one video was deleted. The value is the video name.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已删除「%@」" } }
       }
     },
-    "Deleted “%@” and its subtitles" : {
-      "comment" : "Undo bar text after one video and its matching subtitle files were deleted. The value is the video name.",
+    "Deleted “%@” (%lld videos)" : {
+      "comment" : "Undo bar text after one folder was deleted. The value is the folder name, and the number counts the videos inside it.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已删除「%@」及其字幕" } }
-      }
-    },
-    "Deleting…" : {
-      "comment" : "Progress label while library files are being deleted.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在删除…" } }
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Deleted “%1$@” (%#@videos@)" },
+          "substitutions" : {
+            "videos" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg video" } },
+                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg videos" } }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已删除「%1$@」（%2$lld 个视频）" } }
       }
     },
     "Deselect All" : {
@@ -491,51 +493,6 @@
           }
         },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "含 %lld 个同名字幕" } }
-      }
-    },
-    "Includes %lld videos and %lld matching subtitles. This can't be undone." : {
-      "comment" : "Delete confirmation message when folders and videos are deleted. The first number counts videos, including those inside folders, and the second counts subtitle files deleted with the selected videos.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : { "state" : "translated", "value" : "Includes %#@videos@ and %#@subtitles@. This can't be undone." },
-          "substitutions" : {
-            "subtitles" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg matching subtitle" } },
-                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg matching subtitles" } }
-                }
-              }
-            },
-            "videos" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg video" } },
-                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg videos" } }
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "包含 %1$lld 个视频和 %2$lld 个同名字幕。删除后无法恢复。" } }
-      }
-    },
-    "Includes %lld videos. This can't be undone." : {
-      "comment" : "Delete confirmation message when folders are deleted. The number counts videos, including those inside the folders.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : { "stringUnit" : { "state" : "translated", "value" : "Includes %lld video. This can't be undone." } },
-              "other" : { "stringUnit" : { "state" : "translated", "value" : "Includes %lld videos. This can't be undone." } }
-            }
-          }
-        },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "包含 %lld 个视频。删除后无法恢复。" } }
       }
     },
     "Keep Both" : {
@@ -1002,18 +959,6 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "视频正在加载，请稍后再试。" } }
       }
     },
-    "Items changed before deletion. Nothing was deleted. Try again." : {
-      "comment" : "Library delete error when files changed while the delete confirmation was open, so the confirmed counts no longer match.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "所选项目已变动，未删除任何内容，请重试。" } }
-      }
-    },
-    "This can't be undone." : {
-      "comment" : "Delete confirmation message.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除后无法恢复。" } }
-      }
-    },
     "Time Offset" : {
       "comment" : "Setting that shifts subtitles earlier or later.",
       "localizations" : {
@@ -1021,7 +966,7 @@
       }
     },
     "Undo" : {
-      "comment" : "Button in the bar shown after deleting videos. Restores them before they are removed from disk.",
+      "comment" : "Button in the bar shown after deleting videos or folders. Restores them before they are removed from disk.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "撤销" } }
       }
@@ -1074,10 +1019,10 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音量 %lld%%" } }
       }
     },
-    "You can also add them to On My %@ > Moov in the Files app." : {
-      "comment" : "Empty library hint. The placeholder is iPhone or iPad; On My iPhone is the location name the Files app shows.",
+    "You can also add them in the Files app." : {
+      "comment" : "Empty library hint, shown under “No videos yet”.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "也可以在「文件」App 里放进「我的 %@」>「Moov」。" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "也可以在「文件」App 中添加。" } }
       }
     },
     "“%@” already exists." : {

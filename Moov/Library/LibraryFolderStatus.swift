@@ -20,12 +20,11 @@ struct LibraryFolderStatus: View {
         } else if model.listing == nil {
             if showsLoading { ProgressView() }
         } else if model.showsEmptyState {
-            // 覆盖层不继承列表的禁用状态。
             LibraryEmptyState(
                 folderName: model.isRoot ? nil : DisplayName.truncated(model.directory.lastPathComponent, limit: 32),
+                movesIn: model.hasShownItems,
                 onImport: onImport
             )
-            .disabled(model.busy != nil)
         }
     }
 }

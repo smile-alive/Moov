@@ -5,7 +5,6 @@ struct EmptyVideoRows: View {
     private static let samples = [
         (title: "Weekend by the sea", detail: "10:00 · MP4 · 1080p"),
         (title: "Birthday party", detail: "3:25 · MOV · 4K"),
-        (title: "Mountain trip day 2", detail: "42:10 · MKV"),
     ]
 
     let count: Int
@@ -42,7 +41,7 @@ struct EmptyVideoRows: View {
                             .strokeBorder(.separator, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
                     }
                 }
-                .opacity([1, 0.6, 0.3][index])
+                .opacity(index == 0 ? 1 : 0.6)
             }
         }
         .accessibilityHidden(true)

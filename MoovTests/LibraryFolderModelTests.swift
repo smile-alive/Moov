@@ -62,14 +62,43 @@ struct LibraryFolderModelTests {
             model.editMode = .active
             model.selection = model.selectable
             await pending.schedule([first.file.url], message: "")
-            model.pendingDeletionChanged()
+            await model.pendingDeletionChanged()
             #expect(model.videos.map(\.file.name) == ["b"])
             #expect(model.selectable == [second.id])
             #expect(model.selection == [second.id])
 
             pending.undo()
-            model.pendingDeletionChanged()
+            await model.pendingDeletionChanged()
             #expect(model.videos.map(\.file.name) == ["a", "b"])
+        }
+    }
+
+    @Test func continueWatchingMovesToNextVideoWhileDeletionIsPending() async throws {
+        try await withFiles(["older.mkv", "newer.mkv"]) { root in
+            let container = try ModelContainer(
+                for: PlaybackRecord.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+            let store = PlaybackStore(container: container, documents: root)
+            addRecord(store, root.appending(path: "older.mkv"))
+            addRecord(store, root.appending(path: "newer.mkv"))
+            let pending = PendingDeletion(store: store, delay: .seconds(60))
+            let model = LibraryFolderModel(
+                directory: root, isRoot: true, store: store, pendingDeletion: pending, leaveDirectory: { false },
+                playing: { nil })
+            await model.reload()
+            let newer = try #require(model.continueWatching?.video.file)
+            #expect(newer.name == "newer")
+
+            await pending.schedule([newer.url], message: "")
+            await model.reload()
+            #expect(model.videos.count == 2)
+            #expect(model.continueWatching?.video.file.name == "newer")
+            await model.pendingDeletionChanged()
+            #expect(model.videos.map(\.file.name) == ["older"])
+            #expect(model.continueWatching?.video.file.name == "older")
+
+            pending.undo()
+            await model.pendingDeletionChanged()
+            #expect(model.continueWatching?.video.file.name == "newer")
         }
     }
 
@@ -111,65 +140,54 @@ struct LibraryFolderModelTests {
         }
     }
 
-    @Test func partialDeleteForgetsOnlyItemsGoneFromDisk() async throws {
-        try await withFiles(["a.mkv", "b.mkv", "c.mkv"]) { root in
-            let store = try makeStore()
-            let model = makeModel(root, store)
+    @Test func pendingFolderHidesEverythingInside() async throws {
+        let paths = ["Films/Clip 1.mkv", "Films/Sub/Clip 2.mkv", "Films 2/Clip 3.mkv", "Clip 4.mkv", "Clip 5.mkv"]
+        try await withFiles(paths) { root in
+            let container = try ModelContainer(
+                for: PlaybackRecord.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+            let store = PlaybackStore(container: container, documents: root)
+            addRecord(store, root.appending(path: "Clip 5.mkv"))
+            addRecord(store, root.appending(path: "Films/Sub/Clip 2.mkv"))
+            let pending = PendingDeletion(store: store, delay: .seconds(60))
+            let model = LibraryFolderModel(
+                directory: root, isRoot: true, store: store, pendingDeletion: pending, leaveDirectory: { false },
+                playing: { nil })
             await model.reload()
-            let videos = try #require(model.listing?.videos)
-            #expect(videos.map(\.file.name) == ["a", "b", "c"])
-            for video in videos { addRecord(store, video.file.url) }
-            // 模拟第二个视频在 App 外被删除，让批量删除在中途失败。
-            try FileManager.default.removeItem(at: videos[1].file.url)
+            #expect(model.continueWatching?.video.file.name == "Clip 2")
+            let folder = try #require(model.folders.first { $0.name == "Films" })
+            let video = try #require(model.videos.first { $0.file.name == "Clip 4" })
 
-            await #expect(throws: (any Error).self) { try await model.delete(videos.map(\.file.url), playing: nil) }
-
-            #expect(store.existingRecord(for: videos[0].file) == nil)
-            #expect(store.existingRecord(for: videos[1].file) == nil)
-            #expect(store.existingRecord(for: videos[2].file) != nil)
-            #expect(names(model.listing?.videos) == ["c"])
-            #expect(model.progress(of: videos[2]) != nil)
-            #expect(model.progress(of: videos[0]) == nil)
-        }
-    }
-
-    @Test func deleteRefusedForPlayingVideoForgetsNothing() async throws {
-        try await withFiles(["a.mkv"]) { root in
-            let store = try makeStore()
-            let model = makeModel(root, store)
-            await model.reload()
-            let video = try #require(model.listing?.videos.first)
-            addRecord(store, video.file.url)
-
-            await #expect(throws: LibraryError.playing(video.file.url)) {
-                try await model.delete([video.file.url], playing: video.file.url)
-            }
-
-            #expect(store.existingRecord(for: video.file) != nil)
-            #expect(names(model.listing?.videos) == ["a"])
-        }
-    }
-
-    @Test func deletedRowsDisappearBeforeReload() async throws {
-        try await withFiles(["Films/Clip 1.mkv", "Films/Sub/Clip 2.mkv", "Clip 3.mkv", "Clip 4.mkv"]) { root in
-            let store = try makeStore()
-            let model = makeModel(root, store)
-            await model.reload()
+            await pending.schedule([folder.url, video.file.url], message: "")
+            await model.pendingDeletionChanged()
+            #expect(model.folders.map(\.name) == ["Films 2"])
+            #expect(names(model.videos) == ["Clip 5"])
+            #expect(model.continueWatching?.video.file.name == "Clip 5")
             await model.applyQuery("Clip")
-            #expect(names(model.searchPool) == ["Clip 1", "Clip 2", "Clip 3", "Clip 4"])
-            let listing = try #require(model.listing)
-            let folder = try #require(listing.folders.first)
-            let video = try #require(listing.videos.first { $0.file.name == "Clip 3" })
-            addRecord(store, root.appending(path: "Films/Clip 1.mkv"))
+            #expect(names(model.searchResults) == ["Clip 3", "Clip 5"])
 
-            try await model.delete([folder.url, video.file.url], playing: nil)
+            pending.undo()
+            await model.pendingDeletionChanged()
+            #expect(names(model.searchResults) == ["Clip 1", "Clip 2", "Clip 3", "Clip 4", "Clip 5"])
+            #expect(model.continueWatching?.video.file.name == "Clip 2")
+        }
+    }
 
-            #expect(model.listing?.folders.isEmpty == true)
-            #expect(names(model.listing?.videos) == ["Clip 4"])
-            #expect(names(model.searchPool) == ["Clip 4"])
-            #expect(names(model.searchResults) == ["Clip 4"])
-            // 父目录已删除，旧路径可能解析出不同的键。按旧路径查询会漏掉残留记录。
-            #expect(store.allRecords().isEmpty)
+    @Test func newFolderCanReuseTheNameOfADeletedOne() async throws {
+        try await withFiles(["Films/a.mkv"]) { root in
+            let store = try makeStore()
+            let pending = PendingDeletion(store: store, delay: .seconds(60))
+            let model = LibraryFolderModel(
+                directory: root, isRoot: false, store: store, pendingDeletion: pending, leaveDirectory: { false },
+                playing: { nil })
+            await model.reload()
+            await pending.schedule([try #require(model.folders.first).url], message: "")
+            await model.pendingDeletionChanged()
+
+            model.requestNewFolder()
+            try await #require(model.namePrompt).commit("Films")
+
+            #expect(model.folders.map(\.name) == ["Films"])
+            #expect(model.folders.first?.videoCount == 0)
         }
     }
 

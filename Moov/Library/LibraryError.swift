@@ -7,7 +7,6 @@ enum LibraryError: Error, Equatable {
     case moveIntoItself(URL)
     case conflict([URL])
     case playing(URL)
-    case changedSinceConfirmation
 }
 
 extension LibraryError: LocalizedError {
@@ -24,8 +23,6 @@ extension LibraryError: LocalizedError {
                 localized:
                     "Can't modify “\(DisplayName.truncated(url.lastPathComponent))” while it's playing."
             )
-        case .changedSinceConfirmation:
-            String(localized: "Items changed before deletion. Nothing was deleted. Try again.")
         }
     }
 }

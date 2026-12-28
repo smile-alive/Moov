@@ -41,9 +41,14 @@ import SwiftData
         fetch(FetchDescriptor(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]))
     }
 
-    func continueWatchingSnapshot() -> (file: VideoFile, snapshot: PlaybackSnapshot)? {
+    func continueWatchingSnapshot(
+        excluding hidden: Set<URL> = []
+    ) -> (file: VideoFile, snapshot: PlaybackSnapshot)? {
+        let hiddenPaths = hidden.map { Self.relativePath(for: $0, documents: documents) }
         for record in allRecords()
-        where ResumePolicy.startPosition(saved: record.position, duration: record.duration) > 0 {
+        where ResumePolicy.startPosition(saved: record.position, duration: record.duration) > 0
+            && !hiddenPaths.contains(where: { Self.isAtOrUnder($0, record.relativePath) })
+        {
             let url = Self.url(forRelativePath: record.relativePath, documents: documents)
             guard let size = Self.fileSize(at: url),
                 Self.isSameFile(recordedSize: record.fileSize, currentSize: size)

@@ -41,6 +41,8 @@ private struct UndoDeletionBar: ViewModifier {
                     Image(systemName: "checkmark")
                         .accessibilityHidden(true)
                     Text(verbatim: batch.message)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                     Spacer()
                     Button {
                         pending.undo()
@@ -55,15 +57,14 @@ private struct UndoDeletionBar: ViewModifier {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 4)
-                // 用胶囊形时，多行文字会碰到圆角。
-                .glassEffect(in: .rect(cornerRadius: 26))
+                .glassEffect()
                 .padding(.horizontal)
                 // Duo 内屏竖屏的底部安全区比搜索框顶边低 14pt。
                 .padding(.bottom, edge == .bottom && isDuoInnerPortrait ? 30 : 8)
                 .transition(.move(edge: edge).combined(with: .opacity))
             }
         }
-        .animation(.default, value: pending.batch?.id)
+        .animation(.libraryChange, value: pending.batch?.id)
         .animation(.default, value: isShown)
     }
 }

@@ -27,7 +27,7 @@ struct EmptyVideoStack: View {
 
     private var blank: some View {
         frame
-            .fill(Color(.secondarySystemBackground))
+            .fill(Color(.secondarySystemGroupedBackground))
             .strokeBorder(.separator)
             .frame(width: 192, height: 108)
     }

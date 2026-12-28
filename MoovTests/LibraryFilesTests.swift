@@ -323,18 +323,6 @@ final class LibraryFilesTests {
         #expect(try names("Movie.srt") == ["Family.mp4"])
     }
 
-    @Test func deleteRefusesWhenTheGroupChangedAfterConfirmation() throws {
-        try touch("Movie.mkv")
-        let confirmed = try LibraryFiles.counts(for: [url("Movie.mkv")])
-        try touch("Movie.srt")
-
-        #expect(throws: LibraryError.changedSinceConfirmation) {
-            try LibraryFiles.delete([self.url("Movie.mkv")], confirmed: confirmed)
-        }
-        #expect(try names() == ["Movie.mkv", "Movie.srt"])
-        #expect(try LibraryFiles.delete([url("Movie.mkv")], confirmed: (1, 1, 0)) == [url("Movie.mkv")])
-    }
-
     @Test func deleteStopsAtTheFirstFailure() throws {
         try touch("A.mkv", "A.srt", "C.mkv")
 

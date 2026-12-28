@@ -16,6 +16,7 @@ enum LibrarySelection {
     }
 
     static func removing<Element>(_ removed: [URL], from elements: [Element], url: (Element) -> URL) -> [Element] {
+        guard !removed.isEmpty else { return elements }
         let removed = Set(removed.map(normalizedPath))
         return elements.filter { element in
             let path = normalizedPath(url(element))

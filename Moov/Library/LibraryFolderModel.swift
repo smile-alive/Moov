@@ -3,6 +3,10 @@ import OSLog
 import Observation
 import SwiftUI
 
+extension Animation {
+    static let libraryChange = Animation.smooth(duration: 0.25)
+}
+
 @Observable @MainActor final class LibraryFolderModel {
     let directory: URL
     let isRoot: Bool
@@ -15,6 +19,8 @@ import SwiftUI
     private(set) var appliedQuery = "" { didSet { rebuild() } }
     private(set) var searchPool: [LibraryVideo]? { didSet { rebuild() } }
     private var resumeEntry: (video: LibraryVideo, snapshot: PlaybackSnapshot)? { didSet { rebuild() } }
+    /// 不直接读 `PendingDeletion`：提交上一批会触发重新加载，加载会抢在动画之前去掉刚删的行。
+    private var hidden: Set<URL> { didSet { rebuild() } }
     /// `@AppStorage` 不能放进 `@Observable`，由视图在排序变化时写入。
     var sort = LibrarySort.dateAdded { didSet { rebuild() } }
 
@@ -24,6 +30,7 @@ import SwiftUI
     private(set) var searchResults: [LibraryVideo] = []
     private(set) var continueWatching: (video: LibraryVideo, snapshot: PlaybackSnapshot)?
     private(set) var selectable: Set<URL> = []
+    private(set) var hasShownItems = false
 
     /// 当前显示的文件夹和视频，按界面上的顺序排列。
     var itemOrder: [URL] {
@@ -34,10 +41,8 @@ import SwiftUI
     var selection: Set<URL> = []
     var namePrompt: NamePrompt?
     var moveRequest: MoveRequest?
-    var deletion: DeletionRequest?
     var infoVideo: LibraryVideo?
     var errorMessage: String?
-    private(set) var busy: LocalizedStringResource?
 
     @ObservationIgnored private let store: PlaybackStore
     @ObservationIgnored private let pendingDeletion: PendingDeletion
@@ -62,6 +67,7 @@ import SwiftUI
         self.pendingDeletion = pendingDeletion
         self.leaveDirectory = leaveDirectory
         self.playing = playing
+        hidden = pendingDeletion.hidden
     }
 
     var isSearching: Bool { !appliedQuery.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -77,26 +83,37 @@ import SwiftUI
     }
 
     /// 待删项由 `PendingDeletion` 持有，不在本模型的观察范围内，变化时由视图通知。
-    func pendingDeletionChanged() { rebuild() }
+    func pendingDeletionChanged() async {
+        let hidden = pendingDeletion.hidden
+        let next = await continueWatchingVideo(excluding: hidden)
+        guard hidden == pendingDeletion.hidden else { return }
+        // 从空状态撤销时直接换回列表，否则列表会淡入。
+        withAnimation(showsEmptyState ? nil : .libraryChange) {
+            self.hidden = hidden
+            resumeEntry = next
+        }
+    }
 
     private func rebuild() {
-        let hidden = pendingDeletion.hidden
         let lastPlayed = records.mapValues(\.updatedAt)
-        folders = listing?.folders ?? []
+        let hidden = Array(hidden)
+        folders = LibrarySelection.removing(hidden, from: listing?.folders ?? [], url: \.url)
         videos = sort.sorted(
-            (listing?.videos ?? []).filter { !hidden.contains($0.file.url) }, lastPlayed: lastPlayed)
+            LibrarySelection.removing(hidden, from: listing?.videos ?? [], url: \.file.url), lastPlayed: lastPlayed)
         if isSearching {
             let query = appliedQuery.trimmingCharacters(in: .whitespaces)
             searchResults = sort.sorted(
-                (searchPool ?? []).filter {
-                    !hidden.contains($0.file.url) && $0.file.name.localizedStandardContains(query)
-                }, lastPlayed: lastPlayed)
+                LibrarySelection.removing(hidden, from: searchPool ?? [], url: \.file.url)
+                    .filter { $0.file.name.localizedStandardContains(query) }, lastPlayed: lastPlayed)
         } else {
             searchResults = []
         }
-        continueWatching = resumeEntry.flatMap { hidden.contains($0.video.file.url) ? nil : $0 }
+        continueWatching = resumeEntry.flatMap {
+            LibrarySelection.removing(hidden, from: [$0.video], url: \.file.url).isEmpty ? nil : $0
+        }
         selectable = Set(itemOrder)
         selection = LibrarySelection.pruned(selection, selectable: selectable)
+        if !selectable.isEmpty { hasShownItems = true }
     }
 
     // MARK: 选择
@@ -119,11 +136,11 @@ import SwiftUI
     }
 
     func beginEditing() {
-        withAnimation { editMode = .active }
+        withAnimation(.libraryChange) { editMode = .active }
     }
 
     func endEditing() {
-        withAnimation {
+        withAnimation(.libraryChange) {
             editMode = .inactive
             selection = []
         }
@@ -134,6 +151,7 @@ import SwiftUI
     func reload() async {
         let generation = beginLoad()
         let directory = directory
+        let deleted = pendingDeletion.deleted
         let result: Result<FolderListing, any Error>
         do {
             result = .success(try await OffMain.run { try FolderListing.load(directory) })
@@ -141,6 +159,8 @@ import SwiftUI
             result = .failure(error)
         }
         await finishLoad(result, generation: generation, leaveDirectory: leaveDirectory)
+        // 删完之后才读的目录里还有同名项，那就是新建或新导入的，不能再隐藏。
+        if generation == loadGeneration { hidden.subtract(deleted) }
     }
 
     func beginLoad() -> Int {
@@ -162,7 +182,7 @@ import SwiftUI
             loadError = error.localizedDescription
         }
         records = store.snapshots()
-        let next = await continueWatchingVideo()
+        let next = await continueWatchingVideo(excluding: hidden)
         guard generation == loadGeneration else { return }
         resumeEntry = next
         // 保留旧结果直到新列表就绪，避免滚动位置丢失。
@@ -174,8 +194,10 @@ import SwiftUI
         }
     }
 
-    private func continueWatchingVideo() async -> (video: LibraryVideo, snapshot: PlaybackSnapshot)? {
-        guard isRoot, let entry = store.continueWatchingSnapshot() else { return nil }
+    private func continueWatchingVideo(
+        excluding hidden: Set<URL>
+    ) async -> (video: LibraryVideo, snapshot: PlaybackSnapshot)? {
+        guard isRoot, let entry = store.continueWatchingSnapshot(excluding: hidden) else { return nil }
         if let video = listing?.videos.first(where: { $0.file.url == entry.file.url }) {
             return (video, entry.snapshot)
         }
@@ -260,26 +282,6 @@ import SwiftUI
         if let resume { resumeEntry = (video, resume) }
     }
 
-    func delete(_ items: [URL], confirmed: LibraryFiles.Counts? = nil, playing: URL?) async throws {
-        let gone: [URL]
-        var failure: (any Error)?
-        do {
-            gone = try await OffMain.run {
-                try LibraryFiles.ensureNotPlaying(items, playing: playing)
-                return try LibraryFiles.delete(items, confirmed: confirmed)
-            }
-        } catch {
-            gone =
-                (try? await OffMain.run {
-                    items.filter { !FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) }
-                }) ?? []
-            failure = error
-        }
-        store.removed(gone)
-        forget(gone)
-        if let failure { throw failure }
-    }
-
     /// 重载期间列表仍可点击，先移除失效路径。
     private func forget(_ urls: [URL]) {
         records = store.snapshots()
@@ -303,6 +305,8 @@ import SwiftUI
             title: "New Folder", message: "Will be created in “\(location)”.", confirmLabel: "Create",
             text: String(localized: "Untitled Folder")
         ) { [weak self] name in
+            // 待删的文件夹还占着名字。
+            await self?.pendingDeletion.commit()
             _ = try await OffMain.run { try LibraryFiles.createFolder(named: name, in: directory) }
             await self?.reload()
         }
@@ -328,47 +332,24 @@ import SwiftUI
         }
     }
 
-    /// 只删视频时可以撤销。文件夹里有什么用户看不到，仍要确认。
-    func requestDelete(_ items: [URL], anchor: URL?) {
+    func requestDelete(_ items: [URL]) {
         let items = LibrarySelection.removingDescendants(items)
         Task {
-            // 确认框核对的数量要按上一批删完后的磁盘状态算。
+            // 提示条里的数量要按上一批删完后的磁盘状态算。
             await pendingDeletion.commit()
             do {
                 let counts = try await OffMain.run { try LibraryFiles.counts(for: items) }
                 guard playing() == nil else { return }
-                guard counts.folders > 0 else {
-                    await pendingDeletion.schedule(
-                        items, message: PendingDeletion.message(videos: items, subtitles: counts.subtitles))
-                    endEditing()
-                    return
-                }
-                deletion = DeletionRequest(
-                    items: items, videos: counts.videos, subtitles: counts.subtitles, folders: counts.folders,
-                    anchor: anchor)
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-        }
-    }
-
-    func confirmDelete(_ request: DeletionRequest) {
-        Task {
-            busy = "Deleting…"
-            do {
-                try await delete(request.items, confirmed: request.counts, playing: playing())
+                await pendingDeletion.schedule(items, message: PendingDeletion.message(for: items, counts: counts))
                 endEditing()
             } catch {
                 errorMessage = error.localizedDescription
             }
-            busy = nil
-            await reload()
         }
     }
 
     /// 播放页出现时收起所有弹窗，它们不应盖在播放页上。
     func dismissPresentations() {
-        deletion = nil
         namePrompt = nil
         moveRequest = nil
         infoVideo = nil

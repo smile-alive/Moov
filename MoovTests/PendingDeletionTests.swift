@@ -17,8 +17,12 @@ struct PendingDeletionTests {
     private func withFiles(_ paths: [String], _ body: (URL) async throws -> Void) async throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "PendingDeletionTests-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        for path in paths { try Data().write(to: root.appending(path: path)) }
+        for path in paths {
+            let url = root.appending(path: path)
+            try FileManager.default.createDirectory(
+                at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data().write(to: url)
+        }
         try await body(root)
     }
 
@@ -71,6 +75,48 @@ struct PendingDeletionTests {
         }
     }
 
+    @Test func folderKeepsItsContentsUntilCommit() async throws {
+        try await withFiles(["Films/a.mkv", "Films/Sub/b.mkv", "c.mkv"]) { root in
+            let store = try makeStore()
+            let folder = root.appending(path: "Films", directoryHint: .isDirectory)
+            addRecord(store, root.appending(path: "Films/a.mkv"))
+            addRecord(store, root.appending(path: "Films/Sub/b.mkv"))
+            let pending = PendingDeletion(store: store, delay: .seconds(60))
+
+            await pending.schedule([folder], message: "")
+            pending.undo()
+            #expect(exists(root.appending(path: "Films/Sub/b.mkv")))
+            #expect(store.allRecords().count == 2)
+
+            await pending.schedule([folder], message: "")
+            await pending.commit()
+            #expect(!exists(folder))
+            #expect(exists(root.appending(path: "c.mkv")))
+            // 父目录已删除，旧路径可能解析出不同的键。按旧路径查询会漏掉残留记录。
+            #expect(store.allRecords().isEmpty)
+        }
+    }
+
+    @Test func partialDeleteForgetsOnlyItemsGoneFromDisk() async throws {
+        try await withFiles(["a.mkv", "b.mkv", "c.mkv"]) { root in
+            let store = try makeStore()
+            let videos = ["a.mkv", "b.mkv", "c.mkv"].map { root.appending(path: $0) }
+            for video in videos { addRecord(store, video) }
+            // 模拟第二个视频在 App 外被删除，让批量删除在中途失败。
+            try FileManager.default.removeItem(at: videos[1])
+            let pending = PendingDeletion(store: store, delay: .seconds(60))
+
+            await pending.schedule(videos, message: "")
+            await pending.commit()
+
+            #expect(pending.errorMessage != nil)
+            #expect(pending.hidden == [videos[0], videos[1]])
+            #expect(store.existingRecord(for: VideoFile(url: videos[0])) == nil)
+            #expect(store.existingRecord(for: VideoFile(url: videos[1])) == nil)
+            #expect(store.existingRecord(for: VideoFile(url: videos[2])) != nil)
+        }
+    }
+
     @Test func timeoutCommits() async throws {
         try await withFiles(["a.mkv"]) { root in
             let video = root.appending(path: "a.mkv")
@@ -91,6 +137,7 @@ struct PendingDeletionTests {
             let pending = PendingDeletion(store: try makeStore(), delay: .seconds(60))
 
             await pending.schedule([first], message: "")
+            await pending.commit()
             await pending.schedule([second], message: "")
 
             #expect(!exists(first))

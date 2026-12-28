@@ -15,7 +15,7 @@ struct ItemMenuSections: View {
             Button("Move To…", systemImage: "folder") { model.requestMove([url]) }
         }
         Section {
-            Button("Delete", systemImage: "trash", role: .destructive) { model.requestDelete([url], anchor: url) }
+            Button("Delete", systemImage: "trash", role: .destructive) { model.requestDelete([url]) }
         }
     }
 }

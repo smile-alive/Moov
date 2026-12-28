@@ -136,7 +136,7 @@ enum LibraryFiles {
         return result
     }
 
-    /// 等待用户确认期间可能开始播放，执行文件操作前要重新检查。
+    /// 等待用户输入或撤销期间可能开始播放，执行文件操作前要重新检查。
     static func ensureNotPlaying(_ items: [URL], playing: URL?) throws {
         guard let playing else { return }
         let path = canonicalPath(playing)
@@ -148,25 +148,19 @@ enum LibraryFiles {
 
     typealias Counts = (videos: Int, subtitles: Int, folders: Int)
 
-    /// 确认框打开期间文件数量可能改变。删除中途失败时，调用方需按磁盘现状清理播放记录。
-    static func delete(_ items: [URL], confirmed: Counts? = nil) throws -> [URL] {
+    /// 删除中途失败时，调用方需按磁盘现状清理播放记录。
+    static func delete(_ items: [URL]) throws -> [URL] {
         // 先确定全部字幕归属，删除任一视频都可能改变匹配结果。
         let groups = try groups(items)
-        if let confirmed, try counts(of: groups) != confirmed { throw LibraryError.changedSinceConfirmation }
         for group in groups {
             for url in [group.item] + group.subtitles { try FileManager.default.removeItem(at: url) }
         }
         return groups.map(\.item)
     }
 
-    /// 文件夹内的字幕不计入确认框的字幕数。
     static func counts(for items: [URL]) throws -> Counts {
-        try counts(of: groups(items))
-    }
-
-    private static func counts(of groups: [(item: URL, subtitles: [URL])]) throws -> Counts {
         var counts = (videos: 0, subtitles: 0, folders: 0)
-        for group in groups {
+        for group in try groups(items) {
             if isDirectory(group.item) {
                 counts.folders += 1
                 counts.videos += try videoCount(in: group.item)

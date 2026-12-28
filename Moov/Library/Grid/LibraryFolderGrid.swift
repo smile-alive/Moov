@@ -20,6 +20,8 @@ struct LibraryFolderGrid: View {
         let columns = Array(
             repeating: GridItem(.flexible(), spacing: 16, alignment: .top),
             count: columnCount)
+        // 被删的项画在补位的项上面，要赶在补位前淡完，否则两张封面会混在一起。
+        let removal = AnyTransition.opacity.animation(.easeOut(duration: 0.12))
         return ScrollView {
             LazyVGrid(columns: columns, alignment: .leading, spacing: 24) {
                 if model.isSearching {
@@ -30,6 +32,7 @@ struct LibraryFolderGrid: View {
                             previews: previews, model: model, path: $path
                         )
                         .modifier(ScrollVisibilityTracker(id: video.id, visibleItems: $visibleItems))
+                        .transition(removal)
                     }
                 } else {
                     if !model.isEditing, let continueWatching = model.continueWatching {
@@ -51,10 +54,12 @@ struct LibraryFolderGrid: View {
                             ForEach(model.folders) {
                                 FolderGridItem(folder: $0, model: model, path: $path)
                                     .modifier(ScrollVisibilityTracker(id: $0.id, visibleItems: $visibleItems))
+                                    .transition(removal)
                             }
                             ForEach(model.videos) {
                                 VideoGridItem(video: $0, subfolder: nil, previews: previews, model: model, path: $path)
                                     .modifier(ScrollVisibilityTracker(id: $0.id, visibleItems: $visibleItems))
+                                    .transition(removal)
                             }
                         } header: {
                             LibraryGridHeader(title: "All Videos")

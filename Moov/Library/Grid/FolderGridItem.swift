@@ -2,7 +2,7 @@ import SwiftUI
 
 struct FolderGridItem: View {
     let folder: LibraryFolder
-    @Bindable var model: LibraryFolderModel
+    let model: LibraryFolderModel
     @Binding var path: [LibraryRoute]
 
     var body: some View {
@@ -12,6 +12,5 @@ struct FolderGridItem: View {
         .contextMenu {
             ItemMenuSections(model: model, url: folder.url, renameText: folder.name, fileExtension: nil)
         }
-        .deletionConfirmation($model.deletion, anchor: folder.url, onConfirm: model.confirmDelete)
     }
 }

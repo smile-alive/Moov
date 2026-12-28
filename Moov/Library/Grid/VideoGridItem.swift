@@ -5,7 +5,7 @@ struct VideoGridItem: View {
     let video: LibraryVideo
     let subfolder: String?
     let previews: MediaPreviewLoader
-    @Bindable var model: LibraryFolderModel
+    let model: LibraryFolderModel
     @Binding var path: [LibraryRoute]
 
     var body: some View {
@@ -24,6 +24,5 @@ struct VideoGridItem: View {
         } preview: {
             VideoMenuPreview(video: video, previews: previews)
         }
-        .deletionConfirmation($model.deletion, anchor: url, onConfirm: model.confirmDelete)
     }
 }

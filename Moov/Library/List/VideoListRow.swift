@@ -4,7 +4,7 @@ struct VideoListRow: View {
     let video: LibraryVideo
     let subfolder: String?
     let previews: MediaPreviewLoader
-    @Bindable var model: LibraryFolderModel
+    let model: LibraryFolderModel
     @Binding var path: [LibraryRoute]
 
     var body: some View {
@@ -24,6 +24,5 @@ struct VideoListRow: View {
             VideoMenuPreview(video: video, previews: previews)
         }
         .swipeActions { SwipeDeleteButton(model: model, url: url) }
-        .deletionConfirmation($model.deletion, anchor: url, onConfirm: model.confirmDelete)
     }
 }

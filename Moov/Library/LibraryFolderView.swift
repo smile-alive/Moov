@@ -5,7 +5,6 @@ struct LibraryFolderView: View {
     let previews: MediaPreviewLoader
     let pendingDeletion: PendingDeletion
     let refreshToken: Int
-    let isTransferring: Bool
     let onImport: ([URL], URL) -> Void
     @Binding var path: [LibraryRoute]
 
@@ -23,13 +22,12 @@ struct LibraryFolderView: View {
     init(
         directory: URL, isRoot: Bool, store: PlaybackStore, previews: MediaPreviewLoader,
         pendingDeletion: PendingDeletion, refreshToken: Int,
-        isTransferring: Bool, onImport: @escaping ([URL], URL) -> Void, path: Binding<[LibraryRoute]>
+        onImport: @escaping ([URL], URL) -> Void, path: Binding<[LibraryRoute]>
     ) {
         self.store = store
         self.previews = previews
         self.pendingDeletion = pendingDeletion
         self.refreshToken = refreshToken
-        self.isTransferring = isTransferring
         self.onImport = onImport
         _path = path
         _model = State(
@@ -60,19 +58,16 @@ struct LibraryFolderView: View {
                 LibraryFolderList(model: model, previews: previews, path: $path, topItem: $topItem)
             }
         }
+        .background(Color(.systemGroupedBackground))
         .environment(\.editMode, $model.editMode)
-        .disabled(model.busy != nil)
         .overlay {
             LibraryFolderStatus(model: model, showsLoading: showsLoading) { isImporting = true }
                 .opacity(hidesStatus ? 0 : 1)
+                // 空状态的滚动视图带动画出现时，导航栏大标题会跟着闪。
+                .transaction(value: model.showsEmptyState) { $0.animation = nil }
         }
-        // 放在空状态之后，否则删掉最后一个视频时空状态会盖住撤销按钮。
+        // 放在空状态之后，否则删掉最后一项时空状态会盖住撤销按钮。
         .undoDeletionBar(pendingDeletion)
-        .overlay {
-            if let busy = model.busy, !isTransferring {
-                ProgressCard(title: busy)
-            }
-        }
         .navigationTitle(title)
         .navigationBarBackButtonHidden(model.isEditing)
         .committedSearchable($query)
@@ -93,7 +88,7 @@ struct LibraryFolderView: View {
         }
         // 排序存放在 `@AppStorage`，待删项存放在 `PendingDeletion`，模型都观察不到，只能在变化时通知。
         .onChange(of: sort, initial: true) { model.sort = sort }
-        .onChange(of: pendingDeletion.hidden) { model.pendingDeletionChanged() }
+        .onChange(of: pendingDeletion.hidden) { Task { await model.pendingDeletionChanged() } }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.reload() } }
         }
@@ -138,7 +133,6 @@ struct LibraryFolderView: View {
     }
 
     @ToolbarContentBuilder private var toolbarContent: some ToolbarContent {
-        @Bindable var model = model
         if model.isEditing {
             ToolbarItem(placement: .topBarLeading) {
                 Button(model.allSelected ? "Deselect All" : "Select All", action: model.toggleSelectAll)
@@ -149,13 +143,12 @@ struct LibraryFolderView: View {
             }
             ToolbarItemGroup(placement: .bottomBar) {
                 Button("Move", systemImage: "folder") { model.requestMove(model.selectedItems) }
-                    .disabled(model.selection.isEmpty || model.busy != nil)
+                    .disabled(model.selection.isEmpty)
                 Spacer()
                 Button("Delete", systemImage: "trash", role: .destructive) {
-                    model.requestDelete(model.selectedItems, anchor: nil)
+                    model.requestDelete(model.selectedItems)
                 }
-                .disabled(model.selection.isEmpty || model.busy != nil)
-                .deletionConfirmation($model.deletion, anchor: nil, onConfirm: model.confirmDelete)
+                .disabled(model.selection.isEmpty)
             }
         } else {
             ToolbarItem(placement: .topBarTrailing) {
@@ -174,7 +167,6 @@ struct LibraryFolderView: View {
                         Button("Settings", systemImage: "gearshape") { path.append(.settings) }
                     }
                 }
-                .disabled(model.busy != nil)
             }
         }
     }

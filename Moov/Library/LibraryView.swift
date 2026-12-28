@@ -45,7 +45,7 @@ struct LibraryView: View {
             LibraryFolderView(
                 directory: .documentsDirectory, isRoot: true, store: store, previews: previews,
                 pendingDeletion: pendingDeletion, refreshToken: refreshToken,
-                isTransferring: isTransferring, onImport: startImport, path: stackPath
+                onImport: startImport, path: stackPath
             )
             .navigationDestination(for: LibraryRoute.self) { route in
                 switch route {
@@ -53,7 +53,7 @@ struct LibraryView: View {
                     LibraryFolderView(
                         directory: url, isRoot: false, store: store, previews: previews,
                         pendingDeletion: pendingDeletion, refreshToken: refreshToken,
-                        isTransferring: isTransferring, onImport: startImport, path: stackPath)
+                        onImport: startImport, path: stackPath)
                 case .settings:
                     SettingsView(engine: engine)
                 case .subtitleStyle:

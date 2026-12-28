@@ -50,6 +50,8 @@ struct LibraryFolderList: View {
                     }
                 }
             }
+            // 列表为空时系统会换成白底，删掉最后一个视频时整页会闪一下。
+            .scrollContentBackground(.hidden)
             .restoresTopItem($topItem, visibleItems: visibleItems, order: model.itemOrder, proxy: proxy)
         }
     }
