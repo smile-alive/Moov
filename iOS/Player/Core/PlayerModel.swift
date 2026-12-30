@@ -459,18 +459,16 @@ final class PlayerModel {
         restartAutoHideIfVisible()
     }
 
-    /// 屏幕上的画面经过缩放和字幕叠加，截图直接从文件解码当前这一帧，保留原始分辨率。
+    /// 屏幕上的画面经过缩放和字幕叠加，所以向引擎要正在显示的这一帧，保留原始分辨率。
     func saveSnapshot() {
         guard phase == .ready, !isSavingSnapshot else { return }
         restartAutoHideIfVisible()
         isSavingSnapshot = true
-        let time = currentTime
-        let url = file.url
         snapshotTask = Task {
             defer { isSavingSnapshot = false }
-            let image = await FrameExtractor(url: url).snapshot(at: time)
+            let image = await engine.captureDisplayedFrame()?.image
             let saved = if let image { await PhotoLibrarySaver.save(image) } else { false }
-            if image == nil { log.error("snapshot decode failed at \(time, privacy: .public)s") }
+            if image == nil { log.error("snapshot failed at \(self.currentTime, privacy: .public)s") }
             // 播放页已关闭时照片照常保存，只是不再提示。
             guard !Task.isCancelled else { return }
             showHUD(.snapshot(saved ? image : nil), clearAfter: Self.snapshotHUDDuration)

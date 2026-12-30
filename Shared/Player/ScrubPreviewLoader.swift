@@ -25,10 +25,13 @@ import Observation
     func request(at seconds: Double) {
         guard isAvailable, let first = queue.request(seconds) else { return }
         let scrub = scrub
-        Task { [extractor] in
+        Task { [extractor, engine] in
             var target: Double? = first
             while let seconds = target {
-                let frame = await extractor.thumbnail(at: seconds, maxWidth: Int(Self.previewSize.width) * 3)
+                // 进度从 0 起算，取帧要用文件自带的时间戳。TS 的时间戳通常不从 0 开始。
+                let start = engine.sourceTime - engine.currentTime
+                let frame = await extractor.thumbnail(
+                    at: seconds + start, maxWidth: Int(Self.previewSize.width) * 3)
                 guard scrub == self.scrub else { return }
                 if let frame { image = frame }
                 target = queue.finished()
