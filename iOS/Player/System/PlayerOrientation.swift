@@ -21,18 +21,16 @@ import UIKit
 
     /// 保持目标方向，设备转到同一方向后恢复跟随。
     static func rotate(toLandscape: Bool) {
-        let target: UIInterfaceOrientationMask = toLandscape ? .landscape : .portrait
-        hold(target) { target.contains($0) }
+        hold(.rotating(toLandscape: toLandscape))
     }
 
     /// 用户离开期间可能转动过设备。保持离开时的方向，直到设备再次转动。
     static func restore(_ orientation: UIInterfaceOrientation) {
         // 已经限制方向时，回到前台不会偏离。
-        guard orientation != .unknown, supportedOrientations == following else { return }
-        let target = mask(forInterface: orientation)
-        let current = mask(forDevice: UIDevice.current.orientation)
-        guard current != target else { return }
-        hold(target) { $0 != current }
+        guard supportedOrientations == following,
+            let hold = OrientationHold.restoring(orientation, device: mask(forDevice: UIDevice.current.orientation))
+        else { return }
+        self.hold(hold)
     }
 
     static func lockToCurrent() {
@@ -87,16 +85,16 @@ import UIKit
     private static var locked: UIInterfaceOrientationMask?
     private static var deviceObserver: Task<Void, Never>?
 
-    private static func hold(
-        _ target: UIInterfaceOrientationMask, until releases: @escaping (UIInterfaceOrientationMask) -> Bool
-    ) {
+    private static func hold(_ hold: OrientationHold) {
         deviceObserver?.cancel()
-        held = target
+        held = hold.target
         updateSupported()
         deviceObserver = Task {
             for await _ in NotificationCenter.default.notifications(named: UIDevice.orientationDidChangeNotification) {
                 guard !Task.isCancelled else { return }
-                guard let device = mask(forDevice: UIDevice.current.orientation), releases(device) else { continue }
+                guard let device = mask(forDevice: UIDevice.current.orientation), hold.releases(device) else {
+                    continue
+                }
                 held = nil
                 return updateSupported()
             }

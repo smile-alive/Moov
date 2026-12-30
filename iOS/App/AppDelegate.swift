@@ -20,10 +20,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
-    /// 最低版本升到 iOS 27 后改用 `UIWindowSceneDelegate.supportedInterfaceOrientations(for:)`。
     func application(
-        _ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?
-    ) -> UIInterfaceOrientationMask {
-        PlayerOrientation.supportedOrientations
+        _ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        if connectingSceneSession.role == .windowApplication {
+            configuration.delegateClass = SceneDelegate.self
+        }
+        return configuration
     }
 }
