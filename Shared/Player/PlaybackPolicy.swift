@@ -13,7 +13,19 @@ enum PlaybackPolicy {
     /// 引擎会把最后 0.5 秒视为片尾，从这段时间重载会跳回片头。
     static let endTolerance: Double = 1
 
-    static func savedPosition(phase: PlayerModel.Phase, position: Double, duration: Double) -> Double? {
+    /// 播完后引擎可能自己重建会话并继续播放，要回到 `.ready`。
+    static func phase(
+        _ phase: PlayerPhase, after state: PlaybackState, failure: @autoclosure () -> PlayerPhase.Failure
+    ) -> PlayerPhase {
+        switch state {
+        case .playing, .paused: phase == .ended ? .ready : phase
+        case .ended: phase == .ready ? .ended : phase
+        case .error: phase == .loading || phase == .ready ? .failed(failure()) : phase
+        case .idle, .loading, .seeking: phase
+        }
+    }
+
+    static func savedPosition(phase: PlayerPhase, position: Double, duration: Double) -> Double? {
         guard duration > 0, position.isFinite else { return nil }
         switch phase {
         // 最后一次时钟回调可能早于片尾，按总时长记录才算看完。
@@ -37,7 +49,7 @@ enum PlaybackPolicy {
     }
 
     static func seekAction(
-        phase: PlayerModel.Phase, reloadingAfterEnd: Bool, target: Double, duration: Double
+        phase: PlayerPhase, reloadingAfterEnd: Bool, target: Double, duration: Double
     ) -> SeekAction {
         switch phase {
         case .ready: .seek
@@ -49,7 +61,7 @@ enum PlaybackPolicy {
 
     /// 片尾重载期间仍接受跳转，连续双击才能累加。
     static func acceptsSkip(
-        _ direction: PlayerModel.SkipDirection, phase: PlayerModel.Phase, canSeek: Bool, reloadingAfterEnd: Bool
+        _ direction: SkipDirection, phase: PlayerPhase, canSeek: Bool, reloadingAfterEnd: Bool
     ) -> Bool {
         switch phase {
         case .ready: canSeek
@@ -82,13 +94,13 @@ enum PlaybackPolicy {
         event.isTerminal && event.outcome != .superseded && abs(event.target - target) < 0.5
     }
 
-    static func failure(forFileAt url: URL) -> PlayerModel.Failure {
+    static func failure(forFileAt url: URL) -> PlayerPhase.Failure {
         FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) ? .unplayable : .fileMissing
     }
 
     static func autoHides(
         controlsVisible: Bool, isPlaying: Bool, isScrubbing: Bool, panelOpen: Bool,
-        phase: PlayerModel.Phase, voiceOverRunning: Bool
+        phase: PlayerPhase, voiceOverRunning: Bool
     ) -> Bool {
         controlsVisible && isPlaying && !isScrubbing && !panelOpen && phase == .ready && !voiceOverRunning
     }

@@ -122,7 +122,7 @@ struct PlayerScrubber: View {
         model.scrubEnded(commit: true)
     }
 
-    private func skip(_ direction: PlayerModel.SkipDirection) {
+    private func skip(_ direction: SkipDirection) {
         model.skip(direction, seconds: PlayerTransportRow.skipSeconds, accumulatedTotal: nil)
     }
 }

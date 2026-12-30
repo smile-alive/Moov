@@ -16,11 +16,39 @@ struct PlaybackPolicyTests {
     }
 
     @Test func unreliableReadingsAreNotSaved() {
-        for phase: PlayerModel.Phase in [.idle, .loading, .failed(.unplayable), .failed(.fileMissing)] {
+        for phase: PlayerPhase in [.idle, .loading, .failed(.unplayable), .failed(.fileMissing)] {
             #expect(PlaybackPolicy.savedPosition(phase: phase, position: 42, duration: 600) == nil)
         }
         #expect(PlaybackPolicy.savedPosition(phase: .ready, position: 42, duration: 0) == nil)
         #expect(PlaybackPolicy.savedPosition(phase: .ready, position: .nan, duration: 600) == nil)
+    }
+
+    @Test func playingOrPausedAfterTheEndReturnsToReady() {
+        #expect(phase(.ended, after: .playing) == .ready)
+        #expect(phase(.ended, after: .paused) == .ready)
+    }
+
+    @Test func errorsFailOnlyALoadingOrReadyPage() {
+        let error = PlaybackState.error("boom")
+        #expect(phase(.loading, after: error) == .failed(.unplayable))
+        #expect(phase(.ready, after: error) == .failed(.unplayable))
+        #expect(phase(.ended, after: error) == .ended)
+        #expect(phase(.failed(.fileMissing), after: error) == .failed(.fileMissing))
+    }
+
+    @Test func reloadingWhileReadyStaysReady() {
+        #expect(phase(phase(.ready, after: .loading), after: .paused) == .ready)
+    }
+
+    @Test func onlyAReadyPageEnds() {
+        #expect(phase(.ready, after: .ended) == .ended)
+        for other: PlayerPhase in [.idle, .loading, .ended, .failed(.unplayable)] {
+            #expect(phase(other, after: .ended) == other)
+        }
+    }
+
+    private func phase(_ phase: PlayerPhase, after state: PlaybackState) -> PlayerPhase {
+        PlaybackPolicy.phase(phase, after: state, failure: .unplayable)
     }
 
     @Test func skipStaysInsideTheVideo() {
@@ -53,7 +81,7 @@ struct PlaybackPolicyTests {
 
     @Test func seekActionFollowsThePhase() {
         func action(
-            _ phase: PlayerModel.Phase, reloading: Bool = false, target: Double = 14
+            _ phase: PlayerPhase, reloading: Bool = false, target: Double = 14
         ) -> PlaybackPolicy.SeekAction {
             PlaybackPolicy.seekAction(phase: phase, reloadingAfterEnd: reloading, target: target, duration: 30)
         }
@@ -152,7 +180,7 @@ struct PlaybackPolicyTests {
 
     private func autoHides(
         controlsVisible: Bool = true, isPlaying: Bool = true, isScrubbing: Bool = false, panelOpen: Bool = false,
-        phase: PlayerModel.Phase = .ready, voiceOverRunning: Bool = false
+        phase: PlayerPhase = .ready, voiceOverRunning: Bool = false
     ) -> Bool {
         PlaybackPolicy.autoHides(
             controlsVisible: controlsVisible, isPlaying: isPlaying, isScrubbing: isScrubbing, panelOpen: panelOpen,

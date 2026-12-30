@@ -6,16 +6,10 @@ import SwiftUI
 /// SwiftUI 可能丢弃刚创建的实例，因此在 `start()` 中订阅事件、启动计时器。
 @Observable @MainActor
 final class PlayerModel {
-    enum Phase: Equatable {
-        case idle, loading, ready, ended
-        case failed(Failure)
-    }
-    enum Failure: Equatable { case fileMissing, unplayable }
     enum Panel: String, Identifiable {
         case subtitles, audio
         var id: String { rawValue }
     }
-    enum SkipDirection { case backward, forward }
     enum HUD: Equatable {
         case speed  // 固定 2x
         case volume(Double)  // 0...1
@@ -33,7 +27,7 @@ final class PlayerModel {
     let subtitles: SubtitleModel
     let pictureInPicture: PictureInPictureController
 
-    private(set) var phase: Phase = .idle
+    private(set) var phase: PlayerPhase = .idle
     private(set) var isPlaying = false {
         didSet { UIApplication.shared.isIdleTimerDisabled = isPlaying }
     }
@@ -117,7 +111,7 @@ final class PlayerModel {
     /// 精确 seek 完成前，时钟仍可能报告旧位置。
     @ObservationIgnored private var landingTarget: Double?
     private(set) var containerSize: CGSize = .zero
-    /// 切换音轨或回到前台时，页面仍处于 `.ready`，引擎会短暂把进度和时长置零。
+    /// 切换音轨或回到前台时，页面仍处于 `.ready` 或 `.ended`，引擎会短暂把进度和时长置零。
     @ObservationIgnored private var engineIsLoading = false
     @ObservationIgnored private var seekableAtEnd = false
     /// 片尾跳转重载时保持目标位置，忽略 `stop()` 发布的零值。
@@ -228,15 +222,22 @@ final class PlayerModel {
         case .ended:
             Task { await replay() }
         case .ready:
-            // 引擎在 seek 期间忽略切换，不能提前显示 HUD。
-            guard engine.state != .seeking else { return }
             if !controlsVisible {
                 showHUD(.playPause(isPlaying: !isPlaying), clearAfter: Self.hudFadeDelay)
                 AccessibilityNotification.Announcement(
                     isPlaying ? String(localized: "Pause") : String(localized: "Play")
                 ).post()
             }
-            engine.togglePlayPause()
+            // 引擎在 seek 期间忽略 `togglePlayPause()`，`play()` 和 `pause()` 仍然有效。
+            // 落地前不会发布新状态，要自己更新 `isPlaying`，否则连点两次都会当成暂停。
+            if engine.state == .seeking {
+                let play = !isPlaying
+                if play { engine.play() } else { engine.pause() }
+                playingChanged(to: play)
+            } else {
+                // 不按 `isPlaying` 判断，引擎读的是 AVPlayer 的实时状态。
+                engine.togglePlayPause()
+            }
         case .idle, .loading, .failed:
             break
         }
@@ -673,7 +674,7 @@ final class PlayerModel {
             .store(in: &subscriptions)
     }
 
-    private var isEngineReloading: Bool { engineIsLoading && phase == .ready }
+    private var isEngineReloading: Bool { engineIsLoading && (phase == .ready || phase == .ended) }
 
     private func engineStateChanged(_ state: PlaybackState) {
         if state != .seeking {
@@ -682,29 +683,37 @@ final class PlayerModel {
             // 暂停时重建会话后，时钟不会再主动更新。
             if wasReloading, !engineIsLoading, !isScrubbing { currentTime = engine.currentTime }
         }
+        let next = PlaybackPolicy.phase(phase, after: state, failure: PlaybackPolicy.failure(forFileAt: file.url))
         switch state {
-        case .playing:
-            isPlaying = true
-            scheduleAutoHide()
-        case .paused:
-            isPlaying = false
-            speedBoostEnded()
-            autoHideTask?.cancel()
+        case .playing, .paused:
+            // 先切换阶段，自动隐藏要求 `.ready`。
+            phase = next
+            playingChanged(to: state == .playing)
         case .ended:
-            guard phase == .ready else { return }
+            guard next != phase else { return }
             // `willSet` 仍能读到结束前的 `canSeek`。播放结束后它恒为 false。
             seekableAtEnd = engine.canSeek
-            phase = .ended
+            phase = next
             isPlaying = false
             speedBoostEnded()
             savePosition(duration)
             autoHideTask?.cancel()
             if !isLocked { controlsVisible = true }
         case .error(let message):
-            guard phase == .loading || phase == .ready else { return }
+            guard next != phase else { return }
             fail(engine.errorInfo?.message ?? message)
         case .idle, .loading, .seeking:
             break
+        }
+    }
+
+    private func playingChanged(to playing: Bool) {
+        isPlaying = playing
+        if playing {
+            scheduleAutoHide()
+        } else {
+            speedBoostEnded()
+            autoHideTask?.cancel()
         }
     }
 

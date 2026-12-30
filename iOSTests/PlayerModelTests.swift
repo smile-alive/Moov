@@ -110,6 +110,20 @@ struct PlayerModelPlaybackTests {
         #expect(await lands(model, at: target))
     }
 
+    @Test func pausingDuringASeekIsKept() async throws {
+        let model = try await playingModel()
+        defer { model.close() }
+        jump(model, to: 60)
+        // 软解跳转只要几毫秒，按 50 毫秒轮询会错过。
+        let deadline = ContinuousClock.now + .seconds(5)
+        while model.engine.state != .seeking, ContinuousClock.now < deadline { await Task.yield() }
+        try #require(model.engine.state == .seeking)
+        model.togglePlayPause()
+        #expect(!model.isPlaying)
+        #expect(await waits { model.engine.state == .paused })
+        #expect(!model.isPlaying)
+    }
+
     @Test func reopeningResumesFromTheSavedPosition() async throws {
         let first = try await playingModel()
         jump(first, to: 60)

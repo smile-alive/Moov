@@ -47,7 +47,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
         private var volumeGestureEndedAt: TimeInterval?
         private var pinchLostFinger = false
         private var skipAccumulator = SkipAccumulator()
-        private var skipTapTouch: (time: TimeInterval, direction: PlayerModel.SkipDirection)?
+        private var skipTapTouch: (time: TimeInterval, direction: SkipDirection)?
         private var resignActiveObserver: Task<Void, Never>?
         private var becomeActiveObserver: Task<Void, Never>?
 
@@ -171,7 +171,7 @@ struct PlayerGestureOverlay: UIViewRepresentable {
 
         /// 计时基准须与 `UITouch.timestamp` 一致。
         private func skip(
-            _ direction: PlayerModel.SkipDirection, at time: TimeInterval = ProcessInfo.processInfo.systemUptime
+            _ direction: SkipDirection, at time: TimeInterval = ProcessInfo.processInfo.systemUptime
         ) {
             // 无效跳转不能开始累加，否则同侧单击将无法切换控件。
             guard model.acceptsSkip(direction) else { return }

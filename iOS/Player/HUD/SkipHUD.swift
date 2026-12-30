@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 双击跳转提示，出现在对应方向的跳转按钮一侧。
 struct SkipHUD: View {
-    let direction: PlayerModel.SkipDirection
+    let direction: SkipDirection
     let total: Int
     let hasWideControls: Bool
 

@@ -14,7 +14,7 @@ enum HUDFormat {
             .units(allowed: [.hours, .minutes, .seconds], width: .wide).locale(locale))
     }
 
-    static func skipText(_ direction: PlayerModel.SkipDirection, totalSeconds: Int) -> String {
+    static func skipText(_ direction: SkipDirection, totalSeconds: Int) -> String {
         (direction == .backward ? TimeFormat.minus : "+") + "\(totalSeconds)"
     }
 

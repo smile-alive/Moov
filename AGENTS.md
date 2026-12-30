@@ -29,12 +29,12 @@ iPhone、iPad 和 iPhone Duo 上的本地视频播放器。只播放放进 App �
 | `Shared/` | 图标、界面文字，以及不依赖 UIKit、别的端也能用的模型和规则。不引用 `iOS/` 里的类型 |
 | `Shared/Media` | 片库和播放器共用的规则，不引用界面和引擎 |
 | `Shared/Library` | 片库的数据和文件操作。`LibraryFiles` 读写文件，`Manage/` 是拷贝、移动和待删除状态 |
-| `Shared/Player` | 播放设置、片源信息、时间和缩放的规则。设置的键和默认值在 `PlayerSettings.swift` |
+| `Shared/Player` | 播放设置、播放阶段和判断规则（`PlaybackPolicy`）、片源信息、时间和缩放的规则。设置的键和默认值在 `PlayerSettings.swift` |
 | `Shared/Subtitles` | 选轨、时间偏移、编码转换、字幕时钟 |
 | `Shared/Persistence` | SwiftData 播放记录。视图只拿 `PlaybackSnapshot`，不拿记录对象 |
 | `iOS/App` | 入口。全 App 共用一个引擎和一个 `PlaybackStore`，在 `MoovApp` 里创建后往下传 |
 | `iOS/Library` | 片库界面，`LibraryFolderModel` 算列表。`List/` 给 iPhone 和 Duo 外屏，`Grid/` 给 iPad 和 Duo 内屏，`Manage/` 是导入、移动、改名和删除的界面，`Preview/` 是缩略图的生成和缓存 |
-| `iOS/Player/Core` | `PlayerModel` 管播放状态，`PlaybackPolicy` 是它的判断规则，`FoldLayout` 是 Duo 半折的布局 |
+| `iOS/Player/Core` | `PlayerModel` 管播放状态，`FoldLayout` 是 Duo 半折的布局 |
 | `iOS/Player` 的 `Controls/`、`Gestures/`、`HUD/` | 按钮和进度条、UIKit 手势层、手势提示 |
 | `iOS/Player/Subtitles` | 字幕绘制、样式和字幕面板 |
 | `iOS/Player/System` | 画中画、锁屏信息、转屏、存照片 |
