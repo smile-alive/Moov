@@ -106,7 +106,7 @@ make help        # 列出全部命令
 | `MoovTests` | 单元测试（Swift Testing） |
 | `MoovScreenshots` | README 截图脚本（XCUITest） |
 | `Samples` | 生成的示例视频和字幕，用于截图和播放测试 |
-| `docs/PRD.md` | 产品规则 |
+| `docs/prd.md` | 产品规则 |
 
 ## 致谢
 

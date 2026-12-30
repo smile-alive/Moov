@@ -6,7 +6,7 @@ import Testing
 struct DocumentedFormatsTests {
     private static let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 
-    @Test(arguments: ["README.md", "README.zh-CN.md", "docs/PRD.md"])
+    @Test(arguments: ["README.md", "README.zh-CN.md", "docs/prd.md"])
     func subtitleExtensionsMatchCode(_ path: String) throws {
         let text = try String(contentsOf: Self.root.appending(path: path), encoding: .utf8)
         let line = try #require(text.split(separator: "\n").first { $0.contains("`.srt`") }, "\(path)")

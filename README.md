@@ -106,7 +106,7 @@ make help        # list all commands
 | `MoovTests` | Unit tests (Swift Testing) |
 | `MoovScreenshots` | README screenshot script (XCUITest) |
 | `Samples` | Generated sample videos and subtitles for screenshots and playback tests |
-| `docs/PRD.md` | Product rules (Chinese) |
+| `docs/prd.md` | Product rules (Chinese) |
 
 ## Acknowledgements
 
