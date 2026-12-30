@@ -28,7 +28,7 @@ struct LibraryView: View {
     @State private var isPortrait = true
     @Environment(\.scenePhase) private var scenePhase
 
-    private static let log = Logger(subsystem: "dev.moov.app", category: "Library")
+    private static let log = Logger(subsystem: "app.moov.Moov", category: "Library")
 
     init(engine: AetherEngine, store: PlaybackStore) {
         self.engine = engine

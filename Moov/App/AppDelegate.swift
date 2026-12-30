@@ -2,7 +2,7 @@ import OSLog
 import UIKit
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    private static let log = Logger(subsystem: "dev.moov.app", category: "Library")
+    private static let log = Logger(subsystem: "app.moov.Moov", category: "Library")
 
     func application(
         _ application: UIApplication,

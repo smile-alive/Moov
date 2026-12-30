@@ -119,7 +119,7 @@ final class PlayerModel {
     /// `stop()` 会清除用户选中的音轨，重载时按流索引恢复。
     @ObservationIgnored private var chosenAudioTrackID: Int?
 
-    private let log = Logger(subsystem: "dev.moov.app", category: "Player")
+    private let log = Logger(subsystem: "app.moov.Moov", category: "Player")
 
     /// 150 毫秒是估算值。调整间隔前先在真机测量每秒能完成的 seek 次数。
     private static let scrubSeekInterval: Duration = .milliseconds(150)

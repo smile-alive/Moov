@@ -55,7 +55,7 @@ extension Animation {
         (generation: Int, task: Task<Result<[LibraryVideo], any Error>, Never>)?
     @ObservationIgnored private var loadGeneration = 0
 
-    private static let log = Logger(subsystem: "dev.moov.app", category: "Library")
+    private static let log = Logger(subsystem: "app.moov.Moov", category: "Library")
 
     init(
         directory: URL, isRoot: Bool, store: PlaybackStore, pendingDeletion: PendingDeletion,

@@ -12,7 +12,7 @@ import UIKit
     @ObservationIgnored private var queue = MediaPreviewQueue()
     @ObservationIgnored private var worker: Task<Void, Never>?
 
-    private nonisolated static let log = Logger(subsystem: "dev.moov.app", category: "MediaPreview")
+    private nonisolated static let log = Logger(subsystem: "app.moov.Moov", category: "MediaPreview")
     private nonisolated static let thumbnailWidth = 480
 
     func request(_ video: LibraryVideo) {

@@ -1,6 +1,5 @@
 name: Moov
 options:
-  bundleIdPrefix: dev.moov
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
@@ -9,6 +8,11 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     DEVELOPMENT_TEAM: ""
+    # 由 Makefile 按同名环境变量传入。在 Xcode 里打开工程时读不到环境变量，用的是这里的默认值。
+    APP_BUNDLE_PREFIX: app
+    # 测试 target 的 ID 写成 $(APP_BUNDLE_ID).<后缀>。
+    APP_BUNDLE_ID: $(APP_BUNDLE_PREFIX).moov.Moov
+    PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
     SWIFT_EMIT_LOC_STRINGS: YES
 packages:
   AetherEngine:
@@ -88,8 +92,6 @@ targets:
           - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        MOOV_BUNDLE_ID: dev.moov.app
-        PRODUCT_BUNDLE_IDENTIFIER: $(MOOV_BUNDLE_ID)
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: false
   MoovTests:
@@ -99,6 +101,9 @@ targets:
       - MoovTests
     dependencies:
       - target: Moov
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
   MoovScreenshots:
     type: bundle.ui-testing
     platform: iOS
@@ -107,6 +112,9 @@ targets:
         excludes: ["*.sh"]
     dependencies:
       - target: Moov
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).screenshots
 schemes:
   Moov:
     build:

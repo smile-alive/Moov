@@ -8,7 +8,7 @@ import UIKit
 enum MediaCache {
     static let directory = URL.cachesDirectory.appending(path: "LibraryPreviews", directoryHint: .isDirectory)
 
-    private static let log = Logger(subsystem: "dev.moov.app", category: "MediaCache")
+    private static let log = Logger(subsystem: "app.moov.Moov", category: "MediaCache")
 
     /// `MediaInfo` 格式变化时递增版本号。若批量移动后重复取帧影响性能，改用卷和文件编号代替路径。
     static func key(relativePath: String, size: Int, modified: Date) -> String {

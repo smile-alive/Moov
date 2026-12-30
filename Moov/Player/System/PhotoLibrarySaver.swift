@@ -4,7 +4,7 @@ import UIKit
 
 /// 只申请「添加照片」权限，Moov 不需要读取相册。
 enum PhotoLibrarySaver {
-    private static let log = Logger(subsystem: "dev.moov.app", category: "Snapshot")
+    private static let log = Logger(subsystem: "app.moov.Moov", category: "Snapshot")
 
     static func save(_ image: CGImage) async -> Bool {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)

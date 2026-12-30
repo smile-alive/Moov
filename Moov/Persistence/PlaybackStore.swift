@@ -5,7 +5,7 @@ import SwiftData
 @MainActor final class PlaybackStore {
     private let container: ModelContainer
     private let documents: URL
-    private let log = Logger(subsystem: "dev.moov.app", category: "PlaybackStore")
+    private let log = Logger(subsystem: "app.moov.Moov", category: "PlaybackStore")
 
     init(container: ModelContainer, documents: URL = .documentsDirectory) {
         self.container = container

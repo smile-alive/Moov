@@ -10,7 +10,7 @@ import Observation
     private(set) var isActive = false
     @ObservationIgnored var onWillStart: (() -> Void)?
 
-    fileprivate static let logger = Logger(subsystem: "dev.moov.app", category: "pip")
+    fileprivate static let logger = Logger(subsystem: "app.moov.Moov", category: "pip")
 
     @ObservationIgnored private let engine: AetherEngine
     @ObservationIgnored private var pip: AVPictureInPictureController?

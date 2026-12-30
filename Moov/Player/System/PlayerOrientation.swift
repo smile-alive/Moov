@@ -5,7 +5,7 @@ import UIKit
 /// 转屏只限制可选方向，不用 `requestGeometryUpdate` 指定方向。系统会一直保留指定的方向，
 /// 而 iPhone Duo 内屏不接受方向请求，展开后撤不掉，界面就不再跟随设备。
 @MainActor enum PlayerOrientation {
-    private static let logger = Logger(subsystem: "dev.moov.app", category: "orientation")
+    private static let logger = Logger(subsystem: "app.moov.Moov", category: "orientation")
     /// 允许的方向须与 Info.plist 中的 `UISupportedInterfaceOrientations` 一致。
     private static let following: UIInterfaceOrientationMask =
         UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown

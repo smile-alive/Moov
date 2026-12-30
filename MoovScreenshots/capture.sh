@@ -5,14 +5,15 @@ cd "$(dirname "$0")/.."
 command -v magick >/dev/null || { echo "ImageMagick not found: brew install imagemagick" >&2; exit 1; }
 
 simulator=$1
-# 用单独的 bundle id 安装，不碰模拟器里已有的 Moov 和它的片库。
-bundle=dev.moov.app.screenshots
+# 用另一个前缀构建，Bundle ID 就和已装的 Moov 不同，不碰它的片库。
+prefix=shots
+bundle=$prefix.moov.Moov
 derived=.build/dd-screenshots
 raw=$PWD/.build/screenshots
 build_args=(-project Moov.xcodeproj -scheme MoovScreenshots
 	-destination "platform=iOS Simulator,name=$simulator"
 	-clonedSourcePackagesDirPath .build/spm -derivedDataPath "$derived"
-	CODE_SIGNING_ALLOWED=NO "MOOV_BUNDLE_ID=$bundle")
+	CODE_SIGNING_ALLOWED=NO "APP_BUNDLE_PREFIX=$prefix")
 
 xcodebuild build-for-testing -quiet "${build_args[@]}"
 
@@ -20,7 +21,7 @@ xcrun simctl bootstatus "$simulator" -b >/dev/null
 appearance=$(xcrun simctl ui "$simulator" appearance)
 restore() {
 	xcrun simctl uninstall "$simulator" "$bundle"
-	xcrun simctl uninstall "$simulator" dev.moov.MoovScreenshots.xctrunner
+	xcrun simctl uninstall "$simulator" "$bundle.screenshots.xctrunner"
 	xcrun simctl status_bar "$simulator" clear
 	xcrun simctl ui "$simulator" appearance "$appearance"
 }

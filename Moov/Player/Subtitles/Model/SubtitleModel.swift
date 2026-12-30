@@ -61,7 +61,7 @@ import Observation
     }
 
     @ObservationIgnored private let engine: AetherEngine
-    @ObservationIgnored private let log = Logger(subsystem: "dev.moov.app", category: "SubtitleModel")
+    @ObservationIgnored private let log = Logger(subsystem: "app.moov.Moov", category: "SubtitleModel")
     @ObservationIgnored private var subscriptions = Set<AnyCancellable>()
     @ObservationIgnored private var clock = SubtitleClock()
     @ObservationIgnored private var offsetSaveTask: Task<Void, Never>?

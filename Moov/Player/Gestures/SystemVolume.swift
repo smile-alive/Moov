@@ -9,7 +9,7 @@ final class SystemVolume {
     var onChange: ((Double) -> Void)?
 
     private let volumeView = MPVolumeView(frame: CGRect(x: 0, y: 0, width: 1, height: 1))
-    private let log = Logger(subsystem: "dev.moov.app", category: "Gestures")
+    private let log = Logger(subsystem: "app.moov.Moov", category: "Gestures")
     private var observation: NSKeyValueObservation?
 
     init(host: UIView) {
