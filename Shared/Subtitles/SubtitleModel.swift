@@ -147,7 +147,10 @@ import Observation
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
         do {
-            let destination = try Self.placeImport(url, besideVideo: session.file.url)
+            let video = session.file.url
+            let destination = try await OffMain.run { try Self.placeImport(url, besideVideo: video) }
+            // 拷贝期间会话可能结束或换了视频。文件留在视频旁边，下次打开时自动加载。
+            guard self.session?.file.url == video else { return }
             let name = destination.lastPathComponent
             let trackID: Int
             if let existing = tracks.first(where: { $0.key == .external(fileName: name) }) {
@@ -165,12 +168,24 @@ import Observation
         }
     }
 
-    static func placeImport(_ url: URL, besideVideo video: URL) throws -> URL {
-        let destination = try SubtitleMatcher.importDestination(for: url, video: video)
-        if !FileManager.default.fileExists(atPath: destination.path(percentEncoded: false)) {
-            // 同步复制大型 .sup 文件可能阻塞主线程。若导入时出现卡顿，将复制移出 MainActor。
-            try FileManager.default.copyItem(at: url, to: destination)
-        }
+    /// 先拷进暂存目录再移到视频旁边，中断后不会留下残缺字幕。会阻塞调用线程。
+    nonisolated static func placeImport(
+        _ url: URL, besideVideo video: URL, staging: URL = LibraryFiles.importStaging
+    ) throws -> URL {
+        let fileManager = FileManager.default
+        func exists(_ file: URL) -> Bool { fileManager.fileExists(atPath: file.path(percentEncoded: false)) }
+
+        let existing = try SubtitleMatcher.importDestination(for: url, video: video)
+        if exists(existing) { return existing }
+
+        let batch = staging.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try fileManager.createDirectory(at: batch, withIntermediateDirectories: true)
+        defer { try? fileManager.removeItem(at: batch) }
+        let staged = batch.appending(path: url.lastPathComponent)
+        try FileCopy.copy(url, to: staged) { _ in }
+        // 拷贝期间目标名可能被占用，重新分配。
+        let destination = try SubtitleMatcher.importDestination(for: staged, video: video)
+        if !exists(destination) { try fileManager.moveItem(at: staged, to: destination) }
         return destination
     }
 
