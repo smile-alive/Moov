@@ -19,7 +19,9 @@
 
 </div>
 
-## 支持的格式
+## 功能
+
+### 支持的格式
 
 | 类型 | 格式 |
 | --- | --- |
@@ -28,8 +30,6 @@
 | 字幕 | `.srt` `.ass` `.ssa` `.vtt` `.sup` |
 
 优先使用硬件解码，硬件不支持的编码使用软件解码。
-
-## 功能
 
 ### 播放
 
@@ -116,11 +116,11 @@ Xcode 读不到上面的环境变量，要签名的构建都走 `make`。
 | `iOSScreenshots` | README 截图脚本（XCUITest） |
 | `Samples` | 生成的示例视频和字幕，用于截图和播放测试 |
 | `docs/prd.md` | 需求文档 |
-## 致谢
-
-播放内核使用 [AetherEngine](https://github.com/superuser404notfound/AetherEngine)，它基于 [FFmpeg](https://ffmpeg.org)。
+| `docs/dev-plan.md` | 开发方案 |
 
 ## 许可证
+
+播放内核使用 [AetherEngine](https://github.com/superuser404notfound/AetherEngine)，它基于 [FFmpeg](https://ffmpeg.org)。
 
 Moov 的代码使用 [MIT 许可证](LICENSE)，第三方组件使用各自的许可证：
 

@@ -19,7 +19,9 @@ English | [简体中文](README.zh-CN.md)
 
 </div>
 
-## Supported formats
+## Features
+
+### Supported formats
 
 | Type | Formats |
 | --- | --- |
@@ -28,8 +30,6 @@ English | [简体中文](README.zh-CN.md)
 | Subtitles | `.srt` `.ass` `.ssa` `.vtt` `.sup` |
 
 Hardware decoding is used when available, with software decoding for other codecs.
-
-## Features
 
 ### Playback
 
@@ -116,11 +116,11 @@ Xcode does not read the variables above. Signed builds go through `make`.
 | `iOSScreenshots` | README screenshot script (XCUITest) |
 | `Samples` | Generated sample videos and subtitles for screenshots and playback tests |
 | `docs/prd.md` | Product requirements (Chinese) |
-## Acknowledgements
-
-Playback uses [AetherEngine](https://github.com/superuser404notfound/AetherEngine), which is built on [FFmpeg](https://ffmpeg.org).
+| `docs/dev-plan.md` | Implementation notes (Chinese) |
 
 ## License
+
+Playback uses [AetherEngine](https://github.com/superuser404notfound/AetherEngine), which is built on [FFmpeg](https://ffmpeg.org).
 
 Moov's code is under the [MIT License](LICENSE). Third-party components use their own licenses:
 
