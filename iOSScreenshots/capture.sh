@@ -10,7 +10,7 @@ prefix=shots
 bundle=$prefix.moov.Moov
 derived=.build/dd-screenshots
 raw=$PWD/.build/screenshots
-build_args=(-project Moov.xcodeproj -scheme MoovScreenshots
+build_args=(-project Moov.xcodeproj -scheme Moov-iOSScreenshots
 	-destination "platform=iOS Simulator,name=$simulator"
 	-clonedSourcePackagesDirPath .build/spm -derivedDataPath "$derived"
 	CODE_SIGNING_ALLOWED=NO "APP_BUNDLE_PREFIX=$prefix")

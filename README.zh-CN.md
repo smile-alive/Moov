@@ -96,18 +96,12 @@ make help        # 列出全部命令
 
 | 路径 | 内容 |
 | --- | --- |
-| `Moov/App` | 入口、AppDelegate |
-| `Moov/Library` | 片库、导入、文件管理 |
-| `Moov/Media` | 片库和播放器共用的规则：文件类型、字幕匹配、续播条件 |
-| `Moov/Player` | 播放页、手势、控件、字幕、音轨 |
-| `Moov/Persistence` | 播放进度等元数据（SwiftData） |
-| `Moov/Settings` | 设置页 |
-| `Moov/Shared` | 导航路由和多个功能共用的辅助代码 |
-| `MoovTests` | 单元测试（Swift Testing） |
-| `MoovScreenshots` | README 截图脚本（XCUITest） |
+| `Shared` | 文件操作、播放记录、字幕和播放的规则，界面文字和图标。不依赖 UIKit |
+| `iOS` | iPhone 和 iPad 应用，包括片库、播放页和设置 |
+| `iOSTests` | 单元测试（Swift Testing） |
+| `iOSScreenshots` | README 截图脚本（XCUITest） |
 | `Samples` | 生成的示例视频和字幕，用于截图和播放测试 |
-| `docs/prd.md` | 产品规则 |
-
+| `docs/prd.md` | 需求文档 |
 ## 致谢
 
 播放内核使用 [AetherEngine](https://github.com/superuser404notfound/AetherEngine)，它基于 [FFmpeg](https://ffmpeg.org)。

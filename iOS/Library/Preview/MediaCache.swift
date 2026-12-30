@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import OSLog
 import UIKit
@@ -9,12 +8,6 @@ enum MediaCache {
     static let directory = URL.cachesDirectory.appending(path: "LibraryPreviews", directoryHint: .isDirectory)
 
     private static let log = Logger(subsystem: "app.moov.Moov", category: "MediaCache")
-
-    /// `MediaInfo` 格式变化时递增版本号。若批量移动后重复取帧影响性能，改用卷和文件编号代替路径。
-    static func key(relativePath: String, size: Int, modified: Date) -> String {
-        let source = "2\n\(relativePath)\n\(size)\n\(modified.timeIntervalSince1970)"
-        return SHA256.hash(data: Data(source.utf8)).map { ($0 < 16 ? "0" : "") + String($0, radix: 16) }.joined()
-    }
 
     static func read(_ key: String, in directory: URL = directory) -> MediaPreview? {
         guard let data = try? Data(contentsOf: directory.appending(path: key + ".json")),

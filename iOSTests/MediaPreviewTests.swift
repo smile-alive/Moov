@@ -8,14 +8,17 @@ struct MediaPreviewTests {
 
     @Test func cacheKeyIsStableAndChangesWithTheFile() {
         let date = Date(timeIntervalSince1970: 1_700_000_000.5)
-        let key = MediaCache.key(relativePath: "Films/Movie.mkv", size: 100, modified: date)
+        func key(_ path: String, size: Int = 100, modified: Date = date) -> String {
+            LibraryVideo.cacheKey(relativePath: path, size: size, modified: modified)
+        }
+        let original = key("Films/Movie.mkv")
 
-        #expect(key == MediaCache.key(relativePath: "Films/Movie.mkv", size: 100, modified: date))
-        #expect(key.count == 64)
-        #expect(key.allSatisfy { $0.isHexDigit })
-        #expect(key != MediaCache.key(relativePath: "Films/Movie.mkv", size: 101, modified: date))
-        #expect(key != MediaCache.key(relativePath: "Films/Movie.mkv", size: 100, modified: date.addingTimeInterval(1)))
-        #expect(key != MediaCache.key(relativePath: "Movie.mkv", size: 100, modified: date))
+        #expect(original == key("Films/Movie.mkv"))
+        #expect(original.count == 64)
+        #expect(original.allSatisfy { $0.isHexDigit })
+        #expect(original != key("Films/Movie.mkv", size: 101))
+        #expect(original != key("Films/Movie.mkv", modified: date.addingTimeInterval(1)))
+        #expect(original != key("Movie.mkv"))
     }
 
     @Test func cacheRoundTripsInfoAndRemembersMissingThumbnails() throws {

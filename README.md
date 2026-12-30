@@ -96,18 +96,12 @@ make help        # list all commands
 
 | Path | Contents |
 | --- | --- |
-| `Moov/App` | Entry point, app delegate |
-| `Moov/Library` | Library, import, file management |
-| `Moov/Media` | Rules shared by the library and the player: file types, subtitle matching, resume conditions |
-| `Moov/Player` | Player screen, gestures, controls, subtitles, audio tracks |
-| `Moov/Persistence` | Playback progress and other metadata (SwiftData) |
-| `Moov/Settings` | Settings screen |
-| `Moov/Shared` | Navigation route and helpers used by several features |
-| `MoovTests` | Unit tests (Swift Testing) |
-| `MoovScreenshots` | README screenshot script (XCUITest) |
+| `Shared` | File operations, playback records, subtitle and playback rules, localization and icon. No UIKit |
+| `iOS` | iPhone and iPad app: library, player and settings |
+| `iOSTests` | Unit tests (Swift Testing) |
+| `iOSScreenshots` | README screenshot script (XCUITest) |
 | `Samples` | Generated sample videos and subtitles for screenshots and playback tests |
-| `docs/prd.md` | Product rules (Chinese) |
-
+| `docs/prd.md` | Product requirements (Chinese) |
 ## Acknowledgements
 
 Playback uses [AetherEngine](https://github.com/superuser404notfound/AetherEngine), which is built on [FFmpeg](https://ffmpeg.org).

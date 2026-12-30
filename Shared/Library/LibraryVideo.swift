@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 struct LibraryVideo: Identifiable, Hashable {
@@ -9,6 +10,12 @@ struct LibraryVideo: Identifiable, Hashable {
     var size: Int64 = 0
 
     var id: URL { file.url }
+
+    /// `MediaInfo` 格式变化时递增版本号。若批量移动后重复取帧影响性能，改用卷和文件编号代替路径。
+    static func cacheKey(relativePath: String, size: Int, modified: Date) -> String {
+        let source = "2\n\(relativePath)\n\(size)\n\(modified.timeIntervalSince1970)"
+        return SHA256.hash(data: Data(source.utf8)).map { ($0 < 16 ? "0" : "") + String($0, radix: 16) }.joined()
+    }
 
     static func subfolderPath(of file: URL, in directory: URL) -> String? {
         let parent = file.deletingLastPathComponent().standardizedFileURL.path(percentEncoded: false)
@@ -29,7 +36,7 @@ extension LibraryVideo {
             file: file,
             relativePath: relativePath,
             added: values.addedToDirectoryDate ?? values.creationDate ?? .distantPast,
-            cacheKey: MediaCache.key(
+            cacheKey: Self.cacheKey(
                 relativePath: relativePath, size: values.fileSize ?? 0,
                 modified: values.contentModificationDate ?? .distantPast),
             size: Int64(values.fileSize ?? 0))
@@ -43,7 +50,7 @@ extension LibraryVideo {
             return true
         }
         return cacheKey
-            != MediaCache.key(
+            != Self.cacheKey(
                 relativePath: relativePath, size: values.fileSize ?? 0,
                 modified: values.contentModificationDate ?? .distantPast)
     }

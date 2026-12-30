@@ -1,4 +1,4 @@
-SWIFT_SOURCES := Moov MoovTests MoovScreenshots
+SWIFT_SOURCES := Shared iOS iOSTests iOSScreenshots
 # Moov.xcodeproj 是生成物、不进版本控制，依赖锁文件放在仓库根目录，生成工程后拷进去。
 RESOLVED := Moov.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 SIMULATOR ?= iPhone 18 Pro
@@ -30,7 +30,7 @@ test:
 		CODE_SIGNING_ALLOWED=NO
 
 screenshots:
-	MoovScreenshots/capture.sh "$(SIMULATOR)"
+	iOSScreenshots/capture.sh "$(SIMULATOR)"
 
 device:
 	@test -n "$(TEAM)" || { echo "usage: make device TEAM=<team id> DEVICE=<device udid>"; exit 1; }

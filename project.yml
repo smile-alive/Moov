@@ -23,11 +23,12 @@ targets:
     type: application
     platform: iOS
     sources:
-      - Moov
+      - Shared
+      - iOS
     dependencies:
       - package: AetherEngine
     info:
-      path: Moov/Info.plist
+      path: Config/Info.plist
       properties:
         CFBundleDisplayName: Moov
         CFBundleShortVersionString: "1.2"
@@ -94,41 +95,41 @@ targets:
       base:
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: false
-  MoovTests:
+    scheme:
+      testTargets: [Moov-iOSTests]
+
+  # 播放器和片库的规则都在 app target 里，单元测试要由 app 承载，在模拟器上跑。
+  Moov-iOSTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - MoovTests
+      - iOSTests
     dependencies:
       - target: Moov
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
-  MoovScreenshots:
+        PRODUCT_NAME: MoovTests
+
+  # 只由 make screenshots 运行，单独一个 scheme，不混进 make test。
+  Moov-iOSScreenshots:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: MoovScreenshots
+      - path: iOSScreenshots
         excludes: ["*.sh"]
     dependencies:
       - target: Moov
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).screenshots
+        PRODUCT_NAME: MoovScreenshots
+
 schemes:
-  Moov:
-    build:
-      targets:
-        Moov: all
-        MoovTests: [test]
-    test:
-      targets:
-        - MoovTests
-  MoovScreenshots:
+  Moov-iOSScreenshots:
     build:
       targets:
         Moov: [test]
-        MoovScreenshots: [test]
+        Moov-iOSScreenshots: [test]
     test:
-      targets:
-        - MoovScreenshots
+      targets: [Moov-iOSScreenshots]

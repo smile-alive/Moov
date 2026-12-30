@@ -22,7 +22,7 @@ struct AppIconAssetTests {
 
     /// SVG 里每段直线的端点也是圆角的切点。
     @Test func shapeMatchesIcon() throws {
-        let d = try Self.attribute("d", in: Self.text("Moov/AppIcon.icon/Assets/play.svg"))
+        let d = try Self.attribute("d", in: Self.text("Shared/AppIcon.icon/Assets/play.svg"))
         let numbers = d.split(whereSeparator: { !"0123456789.-".contains($0) }).compactMap { Double($0) }
         // 路径从 M 开始，随后交替出现圆弧 A 和直线 L。圆弧终点前有 5 个参数。
         var endpoints = [CGPoint(x: numbers[0], y: numbers[1])]
@@ -66,7 +66,7 @@ struct AppIconAssetTests {
     }
 
     private static func rgb(colorset name: String) throws -> [Int] {
-        let root = try #require(json("Moov/Assets.xcassets/\(name).colorset/Contents.json") as? [String: Any])
+        let root = try #require(json("Shared/Assets.xcassets/\(name).colorset/Contents.json") as? [String: Any])
         let colors = try #require(root["colors"] as? [[String: Any]])
         let entry = try #require(colors.first { $0["appearances"] == nil })
         let components = try #require((entry["color"] as? [String: Any])?["components"] as? [String: String])
@@ -74,7 +74,7 @@ struct AppIconAssetTests {
     }
 
     @Test func emptyStateGradientMatchesIcon() throws {
-        let icon = try #require(Self.json("Moov/AppIcon.icon/icon.json") as? [String: Any])
+        let icon = try #require(Self.json("Shared/AppIcon.icon/icon.json") as? [String: Any])
         let backgrounds = try #require(icon["fill-specializations"] as? [[String: Any]])
         let light = try #require(backgrounds.first { $0["appearance"] as? String != "dark" })
         let stops = try #require((light["value"] as? [String: Any])?["linear-gradient"] as? [String])
