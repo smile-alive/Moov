@@ -28,7 +28,6 @@ struct SettingsView: View {
             playbackSection
             languageSection
         }
-        .readableWidth()
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: backgroundAudio) { _, enabled in
@@ -45,7 +44,7 @@ struct SettingsView: View {
     }
 
     private var playbackSection: some View {
-        Section {
+        Section("Playback") {
             Picker("Double-Tap Skip", selection: $skipSeconds) {
                 ForEach(PlayerSettings.doubleTapSkipOptions, id: \.self) { seconds in
                     Text("\(seconds) seconds").tag(seconds)
@@ -54,15 +53,11 @@ struct SettingsView: View {
             Toggle("Hardware Decoding", isOn: $hardwareDecoding)
             Toggle("Background Audio", isOn: $backgroundAudio)
             Toggle("Start PiP Automatically", isOn: $pictureInPictureOnLeave)
-        } header: {
-            Text("Playback")
-        } footer: {
-            Text("Hardware decoding takes effect the next time you open a video.")
         }
     }
 
     private var languageSection: some View {
-        Section {
+        Section("Subtitles & Audio") {
             Picker("Preferred Subtitle Language", selection: $subtitleLanguage) {
                 ForEach(LanguageOption.codes, id: \.self) { code in
                     Text(verbatim: LanguageOption.name(for: code)).tag(code)
@@ -83,12 +78,6 @@ struct SettingsView: View {
                             fontScale: fontScale, outline: outline, usesSystemStyle: usesSystemStyle))
                 }
             }
-        } header: {
-            Text("Subtitles & Audio")
-        } footer: {
-            Text(
-                "Applies only to plain-text subtitles such as SRT and VTT."
-            )
         }
     }
 }

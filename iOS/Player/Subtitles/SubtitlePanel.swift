@@ -80,15 +80,6 @@ struct SubtitlePanel: View {
             }
             Button("Reset Offset") { subtitles.offset = 0 }
                 .disabled(subtitles.offset == 0)
-        } footer: {
-            let amount = abs(subtitles.offset).formatted(.number.precision(.fractionLength(1)))
-            if subtitles.offset > 0 {
-                Text("Subtitles appear \(amount) s later.")
-            } else if subtitles.offset < 0 {
-                Text("Subtitles appear \(amount) s earlier.")
-            } else {
-                Text("Positive delays subtitles; negative advances them.")
-            }
         }
         .disabled(!subtitles.isSessionLoaded)
     }

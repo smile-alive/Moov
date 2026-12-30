@@ -101,12 +101,6 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "不能将文件夹移入自身或其子文件夹。" } }
       }
     },
-    "Positive delays subtitles; negative advances them." : {
-      "comment" : "Footer under the subtitle time offset stepper when the offset is zero.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正值延后，负值提前。" } }
-      }
-    },
     "All Videos" : {
       "comment" : "Header of the library section listing folders and videos.",
       "localizations" : {
@@ -455,12 +449,6 @@
       "comment" : "Settings toggle to decode video with the device's hardware decoder when possible.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "硬件解码" } }
-      }
-    },
-    "Hardware decoding takes effect the next time you open a video." : {
-      "comment" : "Footer under the playback settings. Explains that the hardware decoding toggle does not affect the video being played.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "硬件解码设置在下次打开视频时生效。" } }
       }
     },
     "Import" : {
@@ -875,12 +863,6 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕样式" } }
       }
     },
-    "Applies only to plain-text subtitles such as SRT and VTT." : {
-      "comment" : "Footer under the subtitle style settings. ASS is drawn as plain text without its own styling.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "仅适用于 SRT、VTT 等纯文本字幕。" } }
-      }
-    },
     "Subtitle Tracks" : {
       "comment" : "Section header of the subtitle track list.",
       "localizations" : {
@@ -897,18 +879,6 @@
       "comment" : "Settings section header for subtitle and audio track preferences.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕与音轨" } }
-      }
-    },
-    "Subtitles appear %@ s earlier." : {
-      "comment" : "Footer under the subtitle time offset stepper when the offset is negative. The value is the offset in seconds without a sign and with one decimal, such as 0.5.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕提前 %@ 秒。" } }
-      }
-    },
-    "Subtitles appear %@ s later." : {
-      "comment" : "Footer under the subtitle time offset stepper when the offset is positive. The value is the offset in seconds without a sign and with one decimal, such as 0.5.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕延后 %@ 秒。" } }
       }
     },
     "Subtitles Imported" : {

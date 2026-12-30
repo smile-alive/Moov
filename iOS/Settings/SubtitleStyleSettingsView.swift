@@ -17,18 +17,12 @@ struct SubtitleStyleSettingsView: View {
             Section {
                 SubtitleStyleControls()
             } footer: {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(
-                        "Applies only to plain-text subtitles such as SRT and VTT."
-                    )
-                    if usesSystemStyle {
-                        // 系统没有公开跳到「字幕样式」页的链接，只能说明路径。
-                        Text("Configure in Settings > Accessibility > Subtitles & Captioning > Style.")
-                    }
+                if usesSystemStyle {
+                    // 系统没有公开跳到「字幕样式」页的链接，只能说明路径。
+                    Text("Configure in Settings > Accessibility > Subtitles & Captioning > Style.")
                 }
             }
         }
-        .readableWidth()
         .navigationTitle("Subtitle Style")
         .navigationBarTitleDisplayMode(.inline)
     }
