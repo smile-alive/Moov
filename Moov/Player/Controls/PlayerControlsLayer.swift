@@ -98,12 +98,11 @@ struct PlayerControlsLayer: View {
         }
         .padding(.horizontal)
         .padding(.top, windowControlsHeight == nil ? Self.topPadding(safeAreaTop: safeAreaTop) : 0)
-        .onGeometryChange(for: CGFloat?.self) {
+        .onGeometryChange(for: CGFloat?.self) { [keepsStatusBar = PlayerTopBar.keepsStatusBar] proxy in
             // 顶角的值含圆角，左上比右上高才说明有窗口控制按钮。Duo 两角的圆角本就不同，要排除。
-            let corners = $0.containerCornerInsets
-            guard PlayerTopBar.keepsStatusBar, corners.topLeading.height > corners.topTrailing.height
-            else { return nil }
-            return corners.topLeading.height - $0.safeAreaInsets.top
+            let corners = proxy.containerCornerInsets
+            guard keepsStatusBar, corners.topLeading.height > corners.topTrailing.height else { return nil }
+            return corners.topLeading.height - proxy.safeAreaInsets.top
         } action: {
             windowControlsHeight = $0
         }
