@@ -1,4 +1,5 @@
 import AetherEngine
+import CoreGraphics
 import Foundation
 import SwiftData
 import Testing

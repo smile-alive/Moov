@@ -1,6 +1,6 @@
 import Foundation
 
-enum FileCopy {
+nonisolated enum FileCopy {
     /// 同步拷贝会阻塞调用线程。中断后由调用方清理残留文件。
     /// 同卷克隆不触发进度回调，调用方要在拷贝结束后再次检查取消状态。
     static func copy(

@@ -1,6 +1,6 @@
 import Foundation
 
-struct FolderListing {
+nonisolated struct FolderListing {
     var folders: [LibraryFolder]
     var videos: [LibraryVideo]
 

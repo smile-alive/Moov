@@ -1,6 +1,6 @@
 import Foundation
 
-enum SubtitleMatcher {
+nonisolated enum SubtitleMatcher {
     static let extensions: Set<String> = ["srt", "ass", "ssa", "vtt", "sup"]
 
     static func isSubtitle(_ url: URL) -> Bool {

@@ -3,7 +3,8 @@ import Testing
 
 @testable import Moov
 
-struct SubtitleTranscoderTests {
+// `@Test` 的参数在主 actor 之外求值，用到的数据不能隔离。
+nonisolated struct SubtitleTranscoderTests {
     private static func encoding(_ cf: CFStringEncodings) -> String.Encoding {
         String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(cf.rawValue)))
     }

@@ -1,4 +1,4 @@
-import Foundation
+import CoreGraphics
 
 struct PanAxisLock {
     enum Axis { case horizontal, vertical }

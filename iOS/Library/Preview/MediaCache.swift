@@ -4,7 +4,7 @@ import UIKit
 
 /// 只有 JSON 没有 JPEG 时，按取帧失败处理，同一缓存键不再重试。
 /// 旧条目由系统清理。若缓存过大，再按片库中的文件筛除过期条目。
-enum MediaCache {
+nonisolated enum MediaCache {
     static let directory = URL.cachesDirectory.appending(path: "LibraryPreviews", directoryHint: .isDirectory)
 
     private static let log = Logger(subsystem: "app.moov.Moov", category: "MediaCache")

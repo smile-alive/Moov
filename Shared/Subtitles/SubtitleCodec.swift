@@ -1,7 +1,7 @@
 import Foundation
 
 /// 引擎没有公开判断位图字幕的方法。
-enum SubtitleCodec {
+nonisolated enum SubtitleCodec {
     private static let bitmapMarkers = ["pgs", "hdmv", "dvb_sub", "dvbsub", "dvd_sub", "dvdsub", "vobsub", "xsub"]
 
     static func isBitmap(_ codec: String) -> Bool {

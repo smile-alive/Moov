@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// iPhone Duo 半折时折痕两侧的分工。边距相对读取折痕的视图，直接用作各层的 `padding`。
-struct FoldLayout: Equatable {
+nonisolated struct FoldLayout: Equatable {
     /// 画面、字幕和提示所在区域。
     var video: EdgeInsets
     /// 控件所在区域。

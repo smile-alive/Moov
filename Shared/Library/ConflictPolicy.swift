@@ -1,6 +1,6 @@
 import Foundation
 
-enum ConflictPolicy: Sendable {
+nonisolated enum ConflictPolicy: Sendable {
     case keepBoth
     case fail
 }

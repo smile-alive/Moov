@@ -14,7 +14,8 @@ enum PhotoLibrarySaver {
         }
         let photo = UIImage(cgImage: image)
         do {
-            try await PHPhotoLibrary.shared().performChanges {
+            // 系统在后台队列执行这个闭包，继承主线程隔离会在运行时崩溃。
+            try await PHPhotoLibrary.shared().performChanges { @Sendable in
                 PHAssetChangeRequest.creationRequestForAsset(from: photo)
             }
             return true

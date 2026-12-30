@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-struct LibraryVideo: Identifiable, Hashable {
+nonisolated struct LibraryVideo: Identifiable, Hashable {
     let file: VideoFile
     let relativePath: String
     /// 移动不会改变创建日期，优先用文件进入当前目录的时间。
@@ -27,7 +27,7 @@ struct LibraryVideo: Identifiable, Hashable {
     }
 }
 
-extension LibraryVideo {
+nonisolated extension LibraryVideo {
     init(file: VideoFile, documents: URL = .documentsDirectory) throws {
         let values = try file.url.resourceValues(
             forKeys: [.fileSizeKey, .contentModificationDateKey, .addedToDirectoryDateKey, .creationDateKey])

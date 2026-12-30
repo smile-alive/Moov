@@ -1,6 +1,6 @@
 import Foundation
 
-enum TrackLabel {
+nonisolated enum TrackLabel {
     static func languageName(_ language: String?, locale: Locale = .current) -> String? {
         guard let language, !language.isEmpty, language.lowercased() != "und" else { return nil }
         return locale.localizedString(forIdentifier: language) ?? language.uppercased()

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// `sun.max.fill` 没有可变图层，无法按亮度调整光芒长度。
-struct SunGlyph: Shape {
+nonisolated struct SunGlyph: Shape {
     var level: Double
 
     var animatableData: Double {

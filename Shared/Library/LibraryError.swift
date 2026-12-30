@@ -1,6 +1,6 @@
 import Foundation
 
-enum LibraryError: Error, Equatable {
+nonisolated enum LibraryError: Error, Equatable {
     case importInterrupted
     case invalidName
     case nameTaken(URL)
@@ -9,7 +9,7 @@ enum LibraryError: Error, Equatable {
     case playing(URL)
 }
 
-extension LibraryError: LocalizedError {
+nonisolated extension LibraryError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .importInterrupted:

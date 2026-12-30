@@ -1,6 +1,6 @@
 import Foundation
 
-enum LibraryFiles {
+nonisolated enum LibraryFiles {
     /// 系统用根目录的 Inbox 接收文件，片库会隐藏这个目录。
     static let inboxName = "Inbox"
 

@@ -1,6 +1,6 @@
 import Foundation
 
-enum TimeFormat {
+nonisolated enum TimeFormat {
     static let minus = "\u{2212}"
 
     static func clock(_ seconds: Double) -> String {

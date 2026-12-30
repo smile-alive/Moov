@@ -1,4 +1,4 @@
-struct MediaInfoRow: Identifiable, Equatable {
+nonisolated struct MediaInfoRow: Identifiable, Equatable {
     let label: String
     let value: String
 

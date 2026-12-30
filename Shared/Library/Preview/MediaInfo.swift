@@ -1,7 +1,7 @@
 import AetherEngine
 import Foundation
 
-struct MediaInfo: Codable, Equatable {
+nonisolated struct MediaInfo: Codable, Equatable {
     /// 秒；0 表示未知。
     var duration: Double
     var containerFormat: String?
@@ -42,7 +42,7 @@ struct MediaInfo: Codable, Equatable {
     }
 }
 
-extension MediaInfo {
+nonisolated extension MediaInfo {
     init(probe: SourceProbe) {
         self.init(
             duration: probe.durationSeconds.isFinite ? max(probe.durationSeconds, 0) : 0,

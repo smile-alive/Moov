@@ -1,6 +1,6 @@
 import Foundation
 
-struct LibraryFolder: Identifiable, Hashable {
+nonisolated struct LibraryFolder: Identifiable, Hashable {
     let url: URL
     /// 含子文件夹里的视频。
     let videoCount: Int

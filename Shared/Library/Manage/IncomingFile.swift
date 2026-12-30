@@ -1,6 +1,6 @@
 import Foundation
 
-enum IncomingFile {
+nonisolated enum IncomingFile {
     enum Location: Equatable {
         case inbox
         case library

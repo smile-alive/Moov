@@ -1,6 +1,6 @@
 import Foundation
 
-enum LibrarySelection {
+nonisolated enum LibrarySelection {
     static func pruned(_ selection: Set<URL>, selectable: Set<URL>) -> Set<URL> {
         Set(removingDescendants(Array(selection.intersection(selectable))))
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-struct VideoFile: Identifiable, Hashable {
+nonisolated struct VideoFile: Identifiable, Hashable {
     static let extensions: Set<String> = ["mkv", "mp4", "m4v", "mov", "avi", "ts", "m2ts", "webm", "flv", "wmv"]
 
     static func isVideo(_ url: URL) -> Bool {

@@ -2,7 +2,7 @@ import Foundation
 import OSLog
 
 /// libavcodec 会丢弃非 UTF-8 的字幕条。
-enum SubtitleTranscoder {
+nonisolated enum SubtitleTranscoder {
     private static let log = Logger(subsystem: "app.moov.Moov", category: "SubtitleTranscoder")
 
     // 检测器返回的是 Foundation 的 `.shiftJIS` 编码值。

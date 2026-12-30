@@ -1,7 +1,7 @@
 import AetherEngine
 import Foundation
 
-enum MediaInfoFormatter {
+nonisolated enum MediaInfoFormatter {
     static func videoRows(
         containerFormat: String?,
         fileExtension: String,
