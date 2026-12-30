@@ -9,7 +9,7 @@ struct VideoListRow: View {
 
     var body: some View {
         let url = video.file.url
-        // 缩略图在 `VideoRow` 内读取，每生成一张只刷新对应的行。
+        // 缩略图在 `VideoRow` 内读取，生成时不重算这一层的菜单和链接。
         NavigationLink(value: LibraryRoute.video(video.file)) {
             VideoRow(video: video, previews: previews, progress: model.progress(of: video), subfolder: subfolder)
         }

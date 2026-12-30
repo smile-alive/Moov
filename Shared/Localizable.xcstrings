@@ -144,8 +144,16 @@
       }
     },
     "Back %lld seconds" : {
-      "comment" : "VoiceOver label of the double-tap skip HUD. The number is a multiple of 10.",
+      "comment" : "VoiceOver label of the double-tap skip HUD: the total seconds skipped.",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "Back %lld second" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "Back %lld seconds" } }
+            }
+          }
+        },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "后退 %lld 秒" } }
       }
     },
@@ -434,8 +442,16 @@
       }
     },
     "Forward %lld seconds" : {
-      "comment" : "VoiceOver label of the double-tap skip HUD. The number is a multiple of 10.",
+      "comment" : "VoiceOver label of the double-tap skip HUD: the total seconds skipped.",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "Forward %lld second" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "Forward %lld seconds" } }
+            }
+          }
+        },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "前进 %lld 秒" } }
       }
     },
@@ -495,10 +511,10 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "片库" } }
       }
     },
-    "Lock Screen" : {
+    "Lock Controls" : {
       "comment" : "VoiceOver label of the button that locks the player controls against touches.",
       "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "锁定屏幕" } }
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "锁定控件" } }
       }
     },
     "Locked. Double-tap to show the Unlock button." : {

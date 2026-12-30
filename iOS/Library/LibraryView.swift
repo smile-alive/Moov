@@ -73,7 +73,7 @@ struct LibraryView: View {
                     title: openings.isEmpty ? "Importing…" : "Opening…", progress: transferProgress,
                     onCancel: cancelTransfers
                 )
-                // 竖屏使用大字号时，进度卡片仍可能遮挡顶栏。播放页支持嵌入卡片后再由它安排位置。
+                // 52pt 是避开播放页顶栏的估计值，竖屏大字号时仍可能遮挡。要彻底解决，得让播放页自己摆放这张卡片。
                 .padding(.top, isPlayerVisible && isPortrait ? 52 : 0)
             }
         }

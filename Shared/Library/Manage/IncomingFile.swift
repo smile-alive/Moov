@@ -13,7 +13,7 @@ nonisolated enum IncomingFile {
         return path.hasPrefix(LibraryFiles.inboxName + "/") ? .inbox : .library
     }
 
-    /// 按文件名和大小复用片库副本，保留续播进度。若误开不同内容的同名文件，再逐字节比较。
+    /// 按文件名和大小复用片库副本，保留续播进度。只比大小，内容不同的同名同大小文件会被当成一个，真遇到时改成逐字节比较。
     /// 只有从外部复制时才回报进度并响应取消。
     static func place(
         _ url: URL, documents: URL = .documentsDirectory, progress: (Double) -> Void = { _ in }

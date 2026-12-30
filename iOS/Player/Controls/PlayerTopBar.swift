@@ -54,7 +54,7 @@ struct PlayerTopBar: View {
                         }
                     }
                     Button(action: model.lock) {
-                        Label("Lock Screen", systemImage: "lock.open.fill").frame(minWidth: 30, minHeight: 30)
+                        Label("Lock Controls", systemImage: "lock.open.fill").frame(minWidth: 30, minHeight: 30)
                     }
                     .sensoryFeedback(.impact(weight: .light), trigger: model.isLocked) { _, locked in locked }
                 }

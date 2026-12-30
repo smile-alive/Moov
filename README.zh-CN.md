@@ -25,7 +25,7 @@
 
 | 类型 | 格式 |
 | --- | --- |
-| 文件 | MKV、MP4、MOV、AVI、TS、WebM |
+| 文件 | MKV、MP4、M4V、MOV、AVI、TS、M2TS、WebM、FLV、WMV |
 | 视频编码 | H.264、HEVC、AV1、VP9 |
 | 字幕 | `.srt` `.ass` `.ssa` `.vtt` `.sup` |
 

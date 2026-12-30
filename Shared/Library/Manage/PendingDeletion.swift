@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import SwiftUI
 
-/// 删除视频或文件夹后先从片库隐藏，提示条到时、再删一次、发起其他文件操作或 app 进入后台时才真正删除。
+/// 删除视频或文件夹后先从片库隐藏，提示条到时、再删一次、进入播放页、发起其他文件操作或 app 进入后台时才真正删除。
 /// 撤销只需取消待删，文件和播放记录都没动过。
 @Observable @MainActor final class PendingDeletion {
     struct Batch: Identifiable {

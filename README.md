@@ -25,7 +25,7 @@ English | [简体中文](README.zh-CN.md)
 
 | Type | Formats |
 | --- | --- |
-| Files | MKV, MP4, MOV, AVI, TS, WebM |
+| Files | MKV, MP4, M4V, MOV, AVI, TS, M2TS, WebM, FLV, WMV |
 | Video codecs | H.264, HEVC, AV1, VP9 |
 | Subtitles | `.srt` `.ass` `.ssa` `.vtt` `.sup` |
 
