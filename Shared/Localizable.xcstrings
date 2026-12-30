@@ -445,12 +445,6 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "帧率" } }
       }
     },
-    "Hardware Decoding" : {
-      "comment" : "Settings toggle to decode video with the device's hardware decoder when possible.",
-      "localizations" : {
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "硬件解码" } }
-      }
-    },
     "Import" : {
       "comment" : "Item in the library More menu that opens the document picker to copy videos and subtitles into the current folder.",
       "localizations" : {

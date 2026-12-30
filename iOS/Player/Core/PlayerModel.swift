@@ -532,7 +532,6 @@ final class PlayerModel {
 
         var options = LoadOptions()
         options.preferredAudioLanguages = PlayerSettings.preferredAudioLanguages()
-        options.preferredDecodePath = PlayerSettings.decodePath()
         do {
             try subtitles.prepareLoad(for: file, options: &options)
         } catch {

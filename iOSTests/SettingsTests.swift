@@ -1,4 +1,3 @@
-import AetherEngine
 import Foundation
 import Testing
 
@@ -10,19 +9,6 @@ struct SettingsTests {
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         return defaults
-    }
-
-    @Test func hardwareDecodingMapsToDecodePath() {
-        #expect(PlayerSettings.decodePath(hardwareDecoding: true) == .automatic)
-        #expect(PlayerSettings.decodePath(hardwareDecoding: false) == .software)
-    }
-
-    @Test func decodePathReadsStoredValueAndDefaultsToAutomatic() {
-        let defaults = makeDefaults()
-        PlayerSettings.registerDefaults(in: defaults)
-        #expect(PlayerSettings.decodePath(in: defaults) == .automatic)
-        defaults.set(false, forKey: PlayerSettings.Key.hardwareDecoding)
-        #expect(PlayerSettings.decodePath(in: defaults) == .software)
     }
 
     @Test func pictureInPictureOnLeaveDefaultsToOn() {

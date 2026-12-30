@@ -1,4 +1,3 @@
-import AetherEngine
 import Foundation
 
 enum PlayerSettings {
@@ -12,7 +11,6 @@ enum PlayerSettings {
         static let subtitleBottomMargin = "player.subtitleBottomMargin"
         static let backgroundAudio = "player.backgroundAudio"
         static let pictureInPictureOnLeave = "player.pictureInPictureOnLeave"
-        static let hardwareDecoding = "player.hardwareDecoding"
         static let opensInLandscape = "player.opensInLandscape"
     }
 
@@ -26,7 +24,6 @@ enum PlayerSettings {
         static let subtitleBottomMargin = 24.0
         static let backgroundAudio = true
         static let pictureInPictureOnLeave = true
-        static let hardwareDecoding = true
         static let opensInLandscape = false
     }
 
@@ -46,7 +43,6 @@ enum PlayerSettings {
             Key.subtitleBottomMargin: Default.subtitleBottomMargin,
             Key.backgroundAudio: Default.backgroundAudio,
             Key.pictureInPictureOnLeave: Default.pictureInPictureOnLeave,
-            Key.hardwareDecoding: Default.hardwareDecoding,
             Key.opensInLandscape: Default.opensInLandscape,
         ])
     }
@@ -61,14 +57,6 @@ enum PlayerSettings {
 
     static func pictureInPictureOnLeave(in defaults: UserDefaults = .standard) -> Bool {
         defaults.bool(forKey: Key.pictureInPictureOnLeave)
-    }
-
-    static func decodePath(hardwareDecoding: Bool) -> DecodePath {
-        hardwareDecoding ? .automatic : .software
-    }
-
-    static func decodePath(in defaults: UserDefaults = .standard) -> DecodePath {
-        decodePath(hardwareDecoding: defaults.bool(forKey: Key.hardwareDecoding))
     }
 
     static func preferredSubtitleLanguages(in defaults: UserDefaults = .standard) -> [String] {

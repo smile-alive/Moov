@@ -6,8 +6,6 @@ struct SettingsView: View {
 
     @AppStorage(PlayerSettings.Key.doubleTapSkipSeconds) private var skipSeconds = PlayerSettings.Default
         .doubleTapSkipSeconds
-    @AppStorage(PlayerSettings.Key.hardwareDecoding) private var hardwareDecoding = PlayerSettings.Default
-        .hardwareDecoding
     @AppStorage(PlayerSettings.Key.backgroundAudio) private var backgroundAudio = PlayerSettings.Default.backgroundAudio
     @AppStorage(PlayerSettings.Key.pictureInPictureOnLeave) private var pictureInPictureOnLeave =
         PlayerSettings.Default.pictureInPictureOnLeave
@@ -50,7 +48,6 @@ struct SettingsView: View {
                     Text("\(seconds) seconds").tag(seconds)
                 }
             }
-            Toggle("Hardware Decoding", isOn: $hardwareDecoding)
             Toggle("Background Audio", isOn: $backgroundAudio)
             Toggle("Start PiP Automatically", isOn: $pictureInPictureOnLeave)
         }
