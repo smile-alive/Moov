@@ -59,6 +59,10 @@ enum PlayerSettings {
         defaults.bool(forKey: Key.pictureInPictureOnLeave)
     }
 
+    static func backgroundAudio(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: Key.backgroundAudio)
+    }
+
     static func preferredSubtitleLanguages(in defaults: UserDefaults = .standard) -> [String] {
         defaults.stringArray(forKey: Key.preferredSubtitleLanguages) ?? Default.preferredSubtitleLanguages
     }

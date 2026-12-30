@@ -13,6 +13,7 @@ import Observation
     fileprivate static let logger = Logger(subsystem: "app.moov.Moov", category: "pip")
 
     @ObservationIgnored private let engine: AetherEngine
+    @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var pip: AVPictureInPictureController?
     /// 同一视频源重复发布时，重建控制器会关闭正在播放的小窗。
     @ObservationIgnored private var hostedObject: ObjectIdentifier?
@@ -20,11 +21,19 @@ import Observation
     @ObservationIgnored private var possibleObserver: AnyCancellable?
     @ObservationIgnored private var startWhenPossible = false
 
-    private var startsAutomatically: Bool { PlayerSettings.pictureInPictureOnLeave() }
+    private var startsAutomatically: Bool { PlayerSettings.pictureInPictureOnLeave(in: defaults) }
 
-    init(engine: AetherEngine) {
+    init(engine: AetherEngine, defaults: UserDefaults = .standard) {
         self.engine = engine
+        self.defaults = defaults
         super.init()
+    }
+
+    func windowStateChanged(isActive: Bool) {
+        // 这个开关关着时，引擎进后台会释放画面，连小窗一起关掉，所以小窗打开期间要临时打开。
+        engine.backgroundPlaybackEnabled = isActive || PlayerSettings.backgroundAudio(in: defaults)
+        engine.pictureInPictureActive = isActive
+        self.isActive = isActive
     }
 
     func sessionDidLoad() {
@@ -99,13 +108,15 @@ import Observation
         pip = made
         made.delegate = self
         made.canStartPictureInPictureAutomaticallyFromInline = startsAutomatically
-        possibleObserver = made.publisher(for: \.isPictureInPicturePossible).sink { [weak self, weak made] possible in
-            Task { @MainActor in
-                guard let self, let made, made === self.pip else { return }
+        // 控制器不是 `Sendable`，只带标识过去，回到主线程后再比对。
+        let id = ObjectIdentifier(made)
+        possibleObserver = made.publisher(for: \.isPictureInPicturePossible).sink { @Sendable [weak self] possible in
+            Task { @MainActor [weak self] in
+                guard let self, let pip = self.pip, ObjectIdentifier(pip) == id else { return }
                 if self.startsAutomatically { self.isPossible = possible }
                 if possible, self.startWhenPossible {
                     self.startWhenPossible = false
-                    made.startPictureInPicture()
+                    pip.startPictureInPicture()
                 }
             }
         }
@@ -128,10 +139,7 @@ import Observation
         startWhenPossible = false
         hostedObject = nil
         isPossible = false
-        if isActive {
-            isActive = false
-            engine.pictureInPictureActive = false
-        }
+        if isActive { windowStateChanged(isActive: false) }
     }
 }
 
@@ -139,16 +147,14 @@ import Observation
 extension PictureInPictureController: AVPictureInPictureControllerDelegate {
     nonisolated func pictureInPictureControllerWillStartPictureInPicture(_ controller: AVPictureInPictureController) {
         MainActor.assumeIsolated {
-            engine.pictureInPictureActive = true
-            isActive = true
+            windowStateChanged(isActive: true)
             onWillStart?()
         }
     }
 
     nonisolated func pictureInPictureControllerDidStopPictureInPicture(_ controller: AVPictureInPictureController) {
         MainActor.assumeIsolated {
-            engine.pictureInPictureActive = false
-            isActive = false
+            windowStateChanged(isActive: false)
             releaseOnDemandController()
         }
     }
@@ -159,8 +165,7 @@ extension PictureInPictureController: AVPictureInPictureControllerDelegate {
     ) {
         MainActor.assumeIsolated {
             Self.logger.error("PiP failed to start: \(error.localizedDescription, privacy: .public)")
-            engine.pictureInPictureActive = false
-            isActive = false
+            windowStateChanged(isActive: false)
             releaseOnDemandController()
         }
     }

@@ -18,7 +18,7 @@ struct MoovApp: App {
             engine.ownsVideoNowPlayingSession = true
             engine.ownsVideoNowPlayingCommands = true
             engine.ownsSoftwareNowPlaying = true
-            engine.backgroundPlaybackEnabled = UserDefaults.standard.bool(forKey: PlayerSettings.Key.backgroundAudio)
+            engine.backgroundPlaybackEnabled = PlayerSettings.backgroundAudio()
             self.engine = engine
         } catch {
             fatalError("AetherEngine init failed: \(error)")
