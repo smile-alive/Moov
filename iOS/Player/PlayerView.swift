@@ -72,7 +72,7 @@ struct PlayerView: View {
             // 折痕位置要和铺满全宽的控件用同一个坐标系。
             Color.clear
                 .onGeometryChange(for: FoldLayout?.self) { proxy in
-                    if #available(iOS 27.1, *) { FoldLayout.make(proxy) } else { nil }
+                    FoldLayout.make(proxy)
                 } action: {
                     model.foldLayout = $0
                 }

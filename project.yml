@@ -1,23 +1,42 @@
 name: Moov
+
 options:
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "27.2"
   createIntermediateGroups: true
+  # 系统语言没有对应翻译时用它。
   developmentLanguage: en
-settings:
-  base:
-    SWIFT_VERSION: "6.0"
-    DEVELOPMENT_TEAM: ""
-    # 由 Makefile 按同名环境变量传入。在 Xcode 里打开工程时读不到环境变量，用的是这里的默认值。
-    APP_BUNDLE_PREFIX: app
-    # 测试 target 的 ID 写成 $(APP_BUNDLE_ID).<后缀>。
-    APP_BUNDLE_ID: $(APP_BUNDLE_PREFIX).moov.Moov
-    PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
-    SWIFT_EMIT_LOC_STRINGS: YES
+
 packages:
   AetherEngine:
     url: https://github.com/superuser404notfound/AetherEngine
     from: "7.86.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.2"
+    CURRENT_PROJECT_VERSION: "3"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # 由 Makefile 按同名环境变量传入。在 Xcode 里打开工程时读不到环境变量，用的是这里的默认值。
+    APP_TEAM_ID: ""
+    APP_BUNDLE_PREFIX: app
+    DEVELOPMENT_TEAM: $(APP_TEAM_ID)
+    # 真机要描述文件，交给 Xcode 按登录的账号自动生成。
+    CODE_SIGN_STYLE: Automatic
+    # 测试 target 的 ID 写成 $(APP_BUNDLE_ID).<后缀>。
+    APP_BUNDLE_ID: $(APP_BUNDLE_PREFIX).moov.Moov
+    PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+    PRODUCT_NAME: Moov
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_CFBundleDisplayName: Moov
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    STRING_CATALOG_GENERATE_SYMBOLS: YES
+    # 没有用 App Intents，不跳过提取的话每次构建都报一条警告。以后加快捷指令时要删掉这行，否则系统找不到。
+    LM_SKIP_METADATA_EXTRACTION: YES
+
 targets:
   Moov:
     type: application
@@ -27,17 +46,16 @@ targets:
       - iOS
     dependencies:
       - package: AetherEngine
+    # INFOPLIST_KEY_* 不支持数组和字典，文件类型需在 info 中声明。
     info:
       path: Config/Info.plist
       properties:
-        CFBundleDisplayName: Moov
-        CFBundleShortVersionString: "1.2"
-        CFBundleVersion: "3"
-        UILaunchScreen: {}
+        # 避免 XcodeGen 的默认版本号覆盖构建设置。
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UIBackgroundModes: [audio]
-        NSPhotoLibraryAddUsageDescription: Moov saves the screenshots you take during playback to Photos.
         # 只列 VideoFile.extensions 对应的类型；写 public.movie 会连 mpg、3gp 也交给 Moov，被拒的文件留在 Inbox。测试核对两边一致。
         CFBundleDocumentTypes:
           - CFBundleTypeName: Video
@@ -81,20 +99,18 @@ targets:
             UTTypeConformsTo: [public.movie]
             UTTypeTagSpecification:
               public.filename-extension: [m2ts]
-        UISupportedInterfaceOrientations:
-          - UIInterfaceOrientationPortrait
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
-        # iPad 窗口可自由缩放，须声明全部四个方向。
-        UISupportedInterfaceOrientations~ipad:
-          - UIInterfaceOrientationPortrait
-          - UIInterfaceOrientationPortraitUpsideDown
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1,2"
-        GENERATE_INFOPLIST_FILE: false
+        # 这句说明的译文在 Shared/InfoPlist.xcstrings。
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Moov saves the screenshots you take during playback to Photos.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: >-
+          UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        # iPad 窗口可自由缩放，须声明全部四个方向。
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: >-
+          UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown
+          UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
     scheme:
       testTargets: [Moov-iOSTests]
 
@@ -110,6 +126,10 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
         PRODUCT_NAME: MoovTests
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        # XcodeGen 按 target 名推算宿主路径，和 PRODUCT_NAME 对不上。
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Moov.app/Moov
+        BUNDLE_LOADER: $(TEST_HOST)
 
   # 只由 make screenshots 运行，单独一个 scheme，不混进 make test。
   Moov-iOSScreenshots:
@@ -124,6 +144,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).screenshots
         PRODUCT_NAME: MoovScreenshots
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
 
 schemes:
   Moov-iOSScreenshots:

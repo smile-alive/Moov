@@ -6,9 +6,15 @@ import SwiftUI
 /// SwiftUI 可能丢弃刚创建的实例，因此在 `start()` 中订阅事件、启动计时器。
 @Observable @MainActor
 final class PlayerModel {
-    enum Phase: Equatable { case idle, loading, ready, ended, failed(Failure) }
+    enum Phase: Equatable {
+        case idle, loading, ready, ended
+        case failed(Failure)
+    }
     enum Failure: Equatable { case fileMissing, unplayable }
-    enum Panel: String, Identifiable { case subtitles, audio; var id: String { rawValue } }
+    enum Panel: String, Identifiable {
+        case subtitles, audio
+        var id: String { rawValue }
+    }
     enum SkipDirection { case backward, forward }
     enum HUD: Equatable {
         case speed  // 固定 2x

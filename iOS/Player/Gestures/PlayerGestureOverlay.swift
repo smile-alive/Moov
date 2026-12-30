@@ -4,10 +4,6 @@ import UIKit
 struct PlayerGestureOverlay: UIViewRepresentable {
     let model: PlayerModel
 
-    init(model: PlayerModel) {
-        self.model = model
-    }
-
     func makeCoordinator() -> Coordinator {
         Coordinator(model: model)
     }

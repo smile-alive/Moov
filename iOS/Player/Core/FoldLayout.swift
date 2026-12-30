@@ -30,7 +30,6 @@ struct FoldLayout: Equatable {
         return FoldLayout(video: EdgeInsets(), controls: controls, hud: controls, isTabletop: false)
     }
 
-    @available(iOS 27.1, *)
     static func make(_ proxy: GeometryProxy) -> FoldLayout? {
         make(container: proxy.size, folds: proxy.reservedRegions(kind: .division).map(\.frame))
     }

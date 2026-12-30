@@ -166,9 +166,9 @@ struct LibraryView: View {
     private func importFiles(_ urls: [URL], into directory: URL) async {
         transferProgress = nil
         do {
-            let placed = try await ImportRunner.run(onProgress: { transferProgress = $0 }) { report in
-                try LibraryFiles.importFiles(urls, into: directory, progress: report)
-            }
+            let placed = try await ImportRunner.run(
+                onProgress: { transferProgress = $0 },
+                { report in try LibraryFiles.importFiles(urls, into: directory, progress: report) })
             if !placed.isEmpty { importCompletions += 1 }
             if !placed.isEmpty, !placed.contains(where: VideoFile.isVideo) {
                 showsSubtitleImportNote = true
@@ -185,9 +185,9 @@ struct LibraryView: View {
         await pendingDeletion.commit()
         transferProgress = nil
         do {
-            let placed = try await ImportRunner.run(onProgress: { transferProgress = $0 }) { report in
-                try IncomingFile.place(url, progress: report)
-            }
+            let placed = try await ImportRunner.run(
+                onProgress: { transferProgress = $0 },
+                { report in try IncomingFile.place(url, progress: report) })
             // Inbox 文件可能已经移入片库，取消后只阻止自动播放。
             guard !Task.isCancelled else { return }
             let file = VideoFile(url: placed)

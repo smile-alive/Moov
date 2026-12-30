@@ -8,14 +8,15 @@ simulator=$1
 # 用另一个前缀构建，Bundle ID 就和已装的 Moov 不同，不碰它的片库。
 prefix=shots
 bundle=$prefix.moov.Moov
-derived=.build/dd-screenshots
-raw=$PWD/.build/screenshots
-build_args=(-project Moov.xcodeproj -scheme Moov-iOSScreenshots
+derived=build/DerivedData-screenshots.noindex
+raw=$PWD/build/screenshots
+# 依赖有几百 MB，和 make build 共用一份。
+build_args=(-project Moov.xcodeproj -scheme Moov-iOSScreenshots -derivedDataPath "$derived" -quiet
 	-destination "platform=iOS Simulator,name=$simulator"
-	-clonedSourcePackagesDirPath .build/spm -derivedDataPath "$derived"
-	CODE_SIGNING_ALLOWED=NO "APP_BUNDLE_PREFIX=$prefix")
+	-clonedSourcePackagesDirPath build/DerivedData.noindex/SourcePackages
+	"APP_BUNDLE_PREFIX=$prefix")
 
-xcodebuild build-for-testing -quiet "${build_args[@]}"
+xcodebuild build-for-testing "${build_args[@]}"
 
 xcrun simctl bootstatus "$simulator" -b >/dev/null
 appearance=$(xcrun simctl ui "$simulator" appearance)
@@ -41,7 +42,7 @@ cp Samples/Coastline.* "$documents/Nature/"
 xcrun simctl status_bar "$simulator" override --time 9:41 \
 	--batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 
-TEST_RUNNER_MOOV_SCREENSHOT_DIR=$raw xcodebuild test-without-building -quiet "${build_args[@]}" \
+TEST_RUNNER_MOOV_SCREENSHOT_DIR=$raw xcodebuild test-without-building "${build_args[@]}" \
 	-parallel-testing-enabled NO
 
 # 横屏截图的像素是竖的，靠方向标记转正。这里直接转像素并去掉标记，各种看图软件显示才一致。

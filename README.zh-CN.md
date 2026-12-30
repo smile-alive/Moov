@@ -6,7 +6,7 @@
 
 **原生的 iPhone 和 iPad 本地视频播放器。**
 
-![iOS 26+](https://img.shields.io/badge/iOS-26%2B-black?logo=apple)
+![iOS 27.2+](https://img.shields.io/badge/iOS-27.2%2B-black?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
@@ -66,33 +66,47 @@ Moov 未上架 App Store，需要自行构建安装。
 
 环境要求：
 
-- Xcode 27
+- Xcode 27.2
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen)
-- iOS 26 或 iPadOS 26 及以上版本的设备
+- Apple Development 证书，免费 Apple ID 即可
+- iOS 27.2 或 iPadOS 27.2 及以上版本的设备
+
+在 shell 配置文件里设置：
+
+```sh
+export APP_TEAM_ID=<team id>
+export APP_DEVICE_ID=<设备 udid>
+export APP_BUNDLE_PREFIX=<前缀>
+```
+
+- `APP_TEAM_ID`：`security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject` 输出里的 OU 字段
+- `APP_DEVICE_ID`：设备 UDID，通过 `xcrun devicectl list devices` 查看
+- `APP_BUNDLE_PREFIX`：Bundle ID 的第一段，默认是 `app`。一个 iOS Bundle ID 只能属于一个 Apple 账号，要换成自己的，例如 `com.example`
 
 ```sh
 git clone https://github.com/smile-alive/Moov.git
 cd Moov
-make generate
-make device TEAM=<team id> DEVICE=<udid>
+make device    # 构建并安装到 iPhone 或 iPad
 ```
 
-- `TEAM`：Apple 开发者团队 ID，支持免费 Apple ID
-- `DEVICE`：设备 UDID，通过 `xcrun devicectl list devices` 查看
 - 首次打开前，在「设置」>「通用」>「VPN 与设备管理」中信任开发者证书
 - 免费 Apple ID 的签名有效期为 7 天，到期后重新运行 `make device`
+
+在模拟器上运行不需要 Team ID：`make run IOS_SIM="<模拟器名称>"`。
 
 ## 开发
 
 `Moov.xcodeproj` 由 `project.yml` 生成，不纳入版本控制。
 
 ```sh
+make hooks       # 每次提交前自动运行 make lint
 make generate    # 生成工程，使用锁定的依赖版本
-make test        # 在模拟器上运行单元测试，用 SIMULATOR=<名称> 指定模拟器
-make lint        # 检查代码格式和 lint 规则
+make check       # 检查格式、跑测试、编译
 make screenshots # 用 Samples 重拍 README 截图
 make help        # 列出全部命令
 ```
+
+Xcode 读不到上面的环境变量，要签名的构建都走 `make`。
 
 | 路径 | 内容 |
 | --- | --- |

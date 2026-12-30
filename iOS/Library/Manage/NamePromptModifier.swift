@@ -13,7 +13,14 @@ struct NamePromptModifier: ViewModifier {
         content
             .alert(
                 shown.map { Text($0.title) } ?? Text(verbatim: ""),
-                isPresented: Binding(get: { shown != nil }, set: { if !$0 { shown = nil; presentRetry() } }),
+                isPresented: Binding(
+                    get: { shown != nil },
+                    set: {
+                        if !$0 {
+                            shown = nil
+                            presentRetry()
+                        }
+                    }),
                 // 按钮动作可能晚于 `shown` 清空，`presenting` 会保留这次提交的数据。
                 presenting: shown
             ) { current in

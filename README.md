@@ -6,7 +6,7 @@
 
 **A native local video player for iPhone and iPad.**
 
-![iOS 26+](https://img.shields.io/badge/iOS-26%2B-black?logo=apple)
+![iOS 27.2+](https://img.shields.io/badge/iOS-27.2%2B-black?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
@@ -66,33 +66,47 @@ Moov is not on the App Store and must be built from source.
 
 Requirements:
 
-- Xcode 27
+- Xcode 27.2
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen)
-- A device running iOS 26 or iPadOS 26 or later
+- An Apple Development certificate. A free Apple ID works.
+- A device running iOS 27.2 or iPadOS 27.2 or later
+
+Set these in your shell profile:
+
+```sh
+export APP_TEAM_ID=<team id>
+export APP_DEVICE_ID=<device udid>
+export APP_BUNDLE_PREFIX=<prefix>
+```
+
+- `APP_TEAM_ID`: the OU field printed by `security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject`.
+- `APP_DEVICE_ID`: device UDID, listed by `xcrun devicectl list devices`.
+- `APP_BUNDLE_PREFIX`: first part of the bundle ID, `app` by default. An iOS bundle ID can belong to only one Apple account, so use your own, such as `com.example`.
 
 ```sh
 git clone https://github.com/smile-alive/Moov.git
 cd Moov
-make generate
-make device TEAM=<team id> DEVICE=<udid>
+make device    # build and install on the iPhone or iPad
 ```
 
-- `TEAM`: Apple Developer team ID. A free Apple ID works.
-- `DEVICE`: device UDID, listed by `xcrun devicectl list devices`.
 - Before the first launch, trust the developer certificate in Settings > General > VPN & Device Management.
 - Apps signed with a free Apple ID expire after 7 days. Run `make device` again to renew.
+
+The simulator needs no Team ID: `make run IOS_SIM="<simulator name>"`.
 
 ## Development
 
 `Moov.xcodeproj` is generated from `project.yml` and is not checked in.
 
 ```sh
+make hooks       # run make lint before every commit
 make generate    # generate the project with the pinned dependency versions
-make test        # run unit tests on the simulator; set SIMULATOR=<name> to choose one
-make lint        # check formatting and lint rules
+make check       # lint, tests and build
 make screenshots # retake the README screenshots with Samples
 make help        # list all commands
 ```
+
+Xcode does not read the variables above. Signed builds go through `make`.
 
 | Path | Contents |
 | --- | --- |

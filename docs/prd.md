@@ -19,14 +19,14 @@ Moov 是一个 iOS 本地视频播放器，用来播放用户放进 App 的视�
 
 | 项 | 选择 |
 | --- | --- |
-| 平台 | iOS 26+，iPhone（含 iPhone Duo）和 iPad，片库和播放页都跟随设备方向 |
+| 平台 | iOS 27.2+，iPhone（含 iPhone Duo）和 iPad，片库和播放页都跟随设备方向 |
 | UI | SwiftUI；播放画面用 AetherEngine 自带的 `AetherPlayerSurface` |
 | 播放内核 | AetherEngine（https://github.com/superuser404notfound/AetherEngine ，LGPL-3.0），以 Swift Package 接入，版本 7.86.0 起 |
 | 解码 | FFmpeg 解封装，VideoToolbox 硬解后由 `AVPlayerLayer` 上屏；硬解不了的编码由内核自动改走软解，经 `AVSampleBufferDisplayLayer` 上屏 |
 | 字幕渲染 | 内核只给出字幕条目（`subtitleCues`），由 App 自己叠加绘制；ASS 特效见第 9 节 |
 | 本地数据 | 播放进度、字幕选择等元数据存 SwiftData |
 | 界面语言 | 英文和简体中文，跟随系统语言。取用户首选语言列表里第一个 App 支持的语言，列表里两种都没有时显示英文，繁体中文也显示英文。代码里写英文原文，简体中文译文在 `Moov/Localizable.xcstrings`（String Catalog），新增文案时同步补译文 |
-| 工程 | Xcode 27，工程文件由 XcodeGen 从 `project.yml` 生成 |
+| 工程 | Xcode 27.2，工程文件由 XcodeGen 从 `project.yml` 生成 |
 | 分发 | 开源仓库（带 README 和 MIT LICENSE）+ Xcode 本机签名安装 |
 
 全部使用原生技术开发，采用 Swift 6 和 SwiftUI。播放视图、手势识别、系统音量等 SwiftUI 覆盖不到的部分用 UIKit 桥接，不使用跨平台框架。
