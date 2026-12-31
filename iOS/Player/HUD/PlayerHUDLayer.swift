@@ -28,6 +28,7 @@ struct PlayerHUDLayer: View {
         }
         .animation(springsIn ? .spring(response: 0.35, dampingFraction: 0.7) : .easeInOut(duration: 0.2), value: kind)
         .allowsHitTesting(false)
+        .environment(\.colorScheme, .dark)
         .task {
             loader = ScrubPreviewLoader(engine: model.engine, url: model.file.url)
         }

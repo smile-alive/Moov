@@ -16,7 +16,7 @@ struct AudioTrackPanel: View {
                 Section {
                     ForEach(model.audioTracks) { track in
                         TrackRow(
-                            title: track.name,
+                            title: TrackLabel.audioTitle(track, in: model.audioTracks),
                             detail: MediaInfoFormatter.audioTrackSummary(track),
                             selected: track.id == model.activeAudioTrackID
                         ) {

@@ -96,6 +96,34 @@ struct MediaInfoFormatterTests {
         #expect(MediaInfoFormatter.audioTrackSummary(track, locale: english) == "AAC · Stereo · English")
     }
 
+    @Test func namesUntitledTracks() {
+        func track(_ id: Int, _ name: String, language: String? = nil, isExternal: Bool = false) -> TrackInfo {
+            TrackInfo(id: id, name: name, codec: "aac", language: language, isDefault: false, isExternal: isExternal)
+        }
+        let tracks = [
+            track(9, "movie.srt", isExternal: true),
+            track(1, "UND (aac)", language: "und"),
+            track(2, "Track 2 (aac)"),
+            track(3, "Track 3 (aac)", language: ""),
+            track(4, "Commentary"),
+            track(5, "Closed Captions"),
+            track(6, "ENG (aac)", language: "eng"),
+            track(7, "Director", language: "eng"),
+            track(8, "CHI (aac)", language: "chi"),
+            track(10, "ZHO (aac)", language: "zho"),
+        ]
+        #expect(
+            tracks.map { TrackLabel.audioTitle($0, in: tracks, locale: english) } == [
+                "movie.srt", "Audio Track 1", "Audio Track 2", "Audio Track 3", "Commentary", "Closed Captions",
+                "English", "Director", "Chinese 1", "Chinese 2",
+            ])
+        #expect(TrackLabel.subtitleTitle(tracks[6], in: tracks, locale: chinese) == "英语")
+        #expect(TrackLabel.audioTitle(tracks[9], in: tracks, locale: chinese) == "中文 2")
+        #expect(TrackLabel.audioTitle(tracks[2], in: tracks, locale: chinese) == "音轨 2")
+        #expect(TrackLabel.subtitleTitle(tracks[1], in: tracks, locale: english) == "Subtitle Track 1")
+        #expect(TrackLabel.subtitleTitle(tracks[1], in: tracks, locale: chinese) == "字幕 1")
+    }
+
     @Test func labelsCodecsAndHDR() {
         #expect(MediaInfoFormatter.codecLabel("av1") == "AV1")
         #expect(MediaInfoFormatter.codecLabel("mpeg2video") == "MPEG-2")

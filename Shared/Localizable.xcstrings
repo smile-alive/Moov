@@ -143,6 +143,12 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音频编码" } }
       }
     },
+    "Audio Track %lld" : {
+      "comment" : "Name of an audio track that has no title or language: its position in the audio track list.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音轨 %lld" } }
+      }
+    },
     "Back %lld seconds" : {
       "comment" : "VoiceOver label of the double-tap skip HUD: the total seconds skipped.",
       "localizations" : {
@@ -871,6 +877,12 @@
       "comment" : "Settings row and screen title for subtitle font size, outline and bottom margin.",
       "localizations" : {
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕样式" } }
+      }
+    },
+    "Subtitle Track %lld" : {
+      "comment" : "Name of an embedded subtitle track that has no title or language: its position among embedded subtitle tracks.",
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字幕 %lld" } }
       }
     },
     "Subtitle Tracks" : {

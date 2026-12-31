@@ -13,6 +13,8 @@ struct PlayerPanel: View {
             case .audio: AudioTrackPanel(model: model)
             }
         }
+        // popover 会继承底栏按钮行的字体，面板正文要用系统默认字号。
+        .environment(\.font, nil)
         .preferredColorScheme(.dark)
         // 只影响 popover，sheet 的尺寸由系统决定。
         .frame(idealWidth: 400, idealHeight: 560)

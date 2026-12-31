@@ -202,7 +202,7 @@ import Observation
         engine.$subtitleTracks
             .sink { [weak self] infos in
                 guard let self else { return }
-                self.tracks = infos.map(Self.item(for:))
+                self.tracks = infos.map { Self.item(for: $0, in: infos) }
             }
             .store(in: &subscriptions)
         engine.$activeSubtitleTrackIndex
@@ -224,11 +224,11 @@ import Observation
         }
     }
 
-    private static func item(for info: TrackInfo) -> TrackItem {
+    private static func item(for info: TrackInfo, in infos: [TrackInfo]) -> TrackItem {
         TrackItem(
             id: info.id,
             key: info.isExternal ? .external(fileName: info.name) : .embedded(streamIndex: info.id),
-            title: info.name,
+            title: TrackLabel.subtitleTitle(info, in: infos),
             detail: TrackLabel.subtitleDetail(isExternal: info.isExternal, language: info.language, codec: info.codec),
             isExternal: info.isExternal,
             isBitmap: SubtitleCodec.isBitmap(info.codec),

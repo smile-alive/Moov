@@ -78,7 +78,9 @@ struct MediaInfoSheet: View {
         if !probe.audioTracks.isEmpty {
             Section("Audio") {
                 ForEach(probe.audioTracks) { track in
-                    trackRow(track.name, detail: MediaInfoFormatter.audioTrackSummary(track))
+                    trackRow(
+                        TrackLabel.audioTitle(track, in: probe.audioTracks),
+                        detail: MediaInfoFormatter.audioTrackSummary(track))
                 }
             }
         }
@@ -86,7 +88,7 @@ struct MediaInfoSheet: View {
             Section("Subtitles") {
                 ForEach(probe.subtitleTracks) { track in
                     trackRow(
-                        track.name,
+                        TrackLabel.subtitleTitle(track, in: probe.subtitleTracks),
                         detail: TrackLabel.subtitleDetail(
                             isExternal: false, language: track.language, codec: track.codec))
                 }

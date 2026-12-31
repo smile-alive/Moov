@@ -27,6 +27,7 @@ struct LibraryView: View {
     /// 折叠屏内屏横竖都是 regular 尺寸类，按窗口宽高判断竖屏。
     @State private var isPortrait = true
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
 
     private static let log = Logger(subsystem: "app.moov.Moov", category: "Library")
 
@@ -73,6 +74,7 @@ struct LibraryView: View {
                     title: openings.isEmpty ? "Importing…" : "Opening…", progress: transferProgress,
                     onCancel: cancelTransfers
                 )
+                .environment(\.colorScheme, isPlayerVisible ? .dark : colorScheme)
                 // 52pt 是避开播放页顶栏的估计值，竖屏大字号时仍可能遮挡。要彻底解决，得让播放页自己摆放这张卡片。
                 .padding(.top, isPlayerVisible && isPortrait ? 52 : 0)
             }
