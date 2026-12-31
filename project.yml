@@ -10,7 +10,7 @@ options:
 packages:
   AetherEngine:
     url: https://github.com/superuser404notfound/AetherEngine
-    from: "7.86.0"
+    from: "7.87.0"
 
 settings:
   base:
