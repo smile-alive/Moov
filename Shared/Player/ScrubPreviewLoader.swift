@@ -22,7 +22,7 @@ import Observation
         extractor = FrameExtractor(url: url)
     }
 
-    func request(at seconds: Double) {
+    func request(at seconds: Double, rotation: Int) {
         guard isAvailable, let first = queue.request(seconds) else { return }
         let scrub = scrub
         Task { [extractor, engine] in
@@ -30,8 +30,13 @@ import Observation
             while let seconds = target {
                 // 进度从 0 起算，取帧要用文件自带的时间戳。TS 的时间戳通常不从 0 开始。
                 let start = engine.sourceTime - engine.currentTime
-                let frame = await extractor.thumbnail(
-                    at: seconds + start, maxWidth: Int(Self.previewSize.width) * 3)
+                let width = VideoRotation.decodeWidth(
+                    upright: Int(Self.previewSize.width) * 3, width: Int(engine.sourceVideoWidth),
+                    height: Int(engine.sourceVideoHeight), degrees: rotation)
+                var frame = await extractor.thumbnail(at: seconds + start, maxWidth: width)
+                if let decoded = frame, rotation != 0 {
+                    frame = try? await OffMain.run { VideoRotation.upright(decoded, degrees: rotation) }
+                }
                 guard scrub == self.scrub else { return }
                 if let frame { image = frame }
                 target = queue.finished()

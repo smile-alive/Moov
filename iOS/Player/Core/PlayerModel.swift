@@ -1,3 +1,4 @@
+import AVFoundation
 import AetherEngine
 import Combine
 import OSLog
@@ -36,7 +37,20 @@ final class PlayerModel {
     var transportShown: Bool { controlsVisible && !isLocked && !isScrubbing }
     private(set) var duration: Double = 0
     private(set) var currentTime: Double = 0
-    private(set) var videoAspect: CGFloat?
+    var videoAspect: CGFloat? {
+        DisplayAspect.onScreen(
+            rotation: videoRotation, width: sourceSize.width, height: sourceSize.height,
+            pixelAspectRatio: sourceSize.pixelAspectRatio, presentationSize: presentationSize)
+    }
+    /// 拖动预览框的比例。预览帧总是转正的，播放画面不一定。
+    var previewAspect: CGFloat? {
+        DisplayAspect.upright(
+            rotation: videoRotation, width: sourceSize.width, height: sourceSize.height,
+            pixelAspectRatio: sourceSize.pixelAspectRatio)
+    }
+    private(set) var videoRotation = 0
+    private var sourceSize = (width: 0, height: 0, pixelAspectRatio: 1.0)
+    private var presentationSize: CGSize?
     private(set) var mediaInfo: [MediaInfoRow] = []
     private(set) var audioTracks: [TrackInfo] = []
     private(set) var activeAudioTrackID: Int?
@@ -466,7 +480,13 @@ final class PlayerModel {
         isSavingSnapshot = true
         snapshotTask = Task {
             defer { isSavingSnapshot = false }
-            let image = await engine.captureDisplayedFrame()?.image
+            var image = await engine.captureDisplayedFrame()?.image
+            if let captured = image {
+                let degrees = VideoRotation.captureDegrees(
+                    videoRotation, imageWidth: captured.width, imageHeight: captured.height,
+                    sourceWidth: sourceSize.width, sourceHeight: sourceSize.height)
+                image = (try? await OffMain.run { VideoRotation.upright(captured, degrees: degrees) }) ?? captured
+            }
             let saved = if let image { await PhotoLibrarySaver.save(image) } else { false }
             if image == nil { log.error("snapshot failed at \(self.currentTime, privacy: .public)s") }
             // 播放页已关闭时照片照常保存，只是不再提示。
@@ -537,6 +557,8 @@ final class PlayerModel {
             log.error("subtitle preparation failed: \(error, privacy: .public)")
         }
 
+        async let rotation = VideoRotation.read(file.url)
+
         do {
             try await engine.load(
                 url: file.url, startPosition: startPosition > 0 ? startPosition : nil, options: options,
@@ -559,6 +581,9 @@ final class PlayerModel {
             if let record { subtitles.sessionDidLoad(file: file, record: record, store: store) }
             pictureInPicture.sessionDidLoad()
             leafSessionActive = true
+            let degrees = await rotation
+            guard generation == loadGeneration else { return }
+            videoRotation = degrees
         } catch is CancellationError {
             log.debug("load cancelled for \(self.file.url.lastPathComponent, privacy: .public)")
         } catch {
@@ -577,8 +602,7 @@ final class PlayerModel {
     private func readVideoDescription() {
         let width = Int(engine.sourceVideoWidth)
         let height = Int(engine.sourceVideoHeight)
-        let displayWidth = Double(width) * engine.sourceVideoPixelAspectRatio
-        videoAspect = width > 0 && height > 0 ? CGFloat(displayWidth / Double(height)) : nil
+        sourceSize = (width, height, engine.sourceVideoPixelAspectRatio)
         mediaInfo = MediaInfoFormatter.videoRows(
             containerFormat: engine.sourceContainerFormat,
             fileExtension: file.url.pathExtension,
@@ -663,6 +687,20 @@ final class PlayerModel {
                 // 暂停时没有后续时钟更新，直接使用引擎报告的落点。
                 if case .landed(let rendered) = event.outcome, !self.isScrubbing { self.currentTime = rendered }
             }
+            .store(in: &subscriptions)
+        // KVO 在任意线程回调，切回主线程之前不能接闭包。
+        // 换音轨会换 item，新 item 准备好之前尺寸是零，跳过它，比例才不会闪一下。
+        engine.$currentAVPlayerItem
+            .map { item -> AnyPublisher<CGSize?, Never> in
+                guard let item else { return Just(nil).eraseToAnyPublisher() }
+                return item.publisher(for: \.presentationSize)
+                    .receive(on: DispatchQueue.main)
+                    .filter { $0 != .zero }
+                    .map { Optional($0) }
+                    .eraseToAnyPublisher()
+            }
+            .switchToLatest()
+            .sink { [weak self] in self?.presentationSize = $0 }
             .store(in: &subscriptions)
         engine.$audioTracks
             .sink { [weak self] in self?.audioTracks = $0 }

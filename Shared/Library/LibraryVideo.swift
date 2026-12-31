@@ -11,9 +11,9 @@ nonisolated struct LibraryVideo: Identifiable, Hashable {
 
     var id: URL { file.url }
 
-    /// `MediaInfo` 格式变化时递增版本号。若批量移动后重复取帧影响性能，改用卷和文件编号代替路径。
+    /// `MediaInfo` 格式或缩略图的取法变化时递增版本号。若批量移动后重复取帧影响性能，改用卷和文件编号代替路径。
     static func cacheKey(relativePath: String, size: Int, modified: Date) -> String {
-        let source = "2\n\(relativePath)\n\(size)\n\(modified.timeIntervalSince1970)"
+        let source = "3\n\(relativePath)\n\(size)\n\(modified.timeIntervalSince1970)"
         return SHA256.hash(data: Data(source.utf8)).map { ($0 < 16 ? "0" : "") + String($0, radix: 16) }.joined()
     }
 

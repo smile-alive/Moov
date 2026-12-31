@@ -10,6 +10,10 @@ nonisolated struct MediaInfo: Codable, Equatable {
     var isHDR: Bool
     var videoCodec: String? = nil
     var hdrFormat: String? = nil
+    /// 文件自带的起始时间戳，秒。
+    var startTime: Double = 0
+    /// 顺时针旋转角度。
+    var rotation: Int = 0
 
     static let unknown = MediaInfo(duration: 0, containerFormat: nil, width: 0, height: 0, isHDR: false)
 
@@ -43,7 +47,7 @@ nonisolated struct MediaInfo: Codable, Equatable {
 }
 
 nonisolated extension MediaInfo {
-    init(probe: SourceProbe) {
+    init(probe: SourceProbe, startTime: Double, rotation: Int) {
         self.init(
             duration: probe.durationSeconds.isFinite ? max(probe.durationSeconds, 0) : 0,
             containerFormat: probe.containerFormat,
@@ -51,6 +55,8 @@ nonisolated extension MediaInfo {
             height: Int(probe.videoHeight),
             isHDR: probe.videoFormat != .sdr,
             videoCodec: probe.videoCodecName,
-            hdrFormat: MediaInfoFormatter.hdrLabel(probe.videoFormat))
+            hdrFormat: MediaInfoFormatter.hdrLabel(probe.videoFormat),
+            startTime: startTime,
+            rotation: rotation)
     }
 }

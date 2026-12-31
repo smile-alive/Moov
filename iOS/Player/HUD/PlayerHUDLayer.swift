@@ -33,7 +33,7 @@ struct PlayerHUDLayer: View {
         }
         .onChange(of: model.hud) { old, new in
             if case .seek(let target, _) = new {
-                loader?.request(at: target)
+                loader?.request(at: target, rotation: model.videoRotation)
             } else if case .seek = old {
                 loader?.end()
             }
@@ -100,7 +100,7 @@ struct PlayerHUDLayer: View {
         case .seek(let target, let delta):
             SeekHUD(
                 target: target, delta: delta, duration: model.duration,
-                videoAspect: model.videoAspect, loader: loader
+                previewAspect: model.previewAspect, loader: loader
             )
         case .playPause(let isPlaying):
             Image(systemName: isPlaying ? "play.fill" : "pause.fill")

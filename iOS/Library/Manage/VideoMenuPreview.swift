@@ -35,8 +35,8 @@ struct VideoMenuPreview: View {
         }
         .task(id: preview?.thumbnail != nil) {
             guard let info = preview?.info, preview?.thumbnail != nil, sharpThumbnail == nil else { return }
-            let outcome = await MediaPreviewLoader.still(
-                video.file.url, at: info.duration * 0.1, maxWidth: Int(Self.width * displayScale))
+            let outcome = await MediaPreviewLoader.poster(
+                video.file.url, info: info, maxWidth: Int(Self.width * displayScale))
             if let image = outcome.image { sharpThumbnail = UIImage(cgImage: image) }
         }
     }

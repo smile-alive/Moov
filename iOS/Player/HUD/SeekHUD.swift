@@ -5,7 +5,7 @@ struct SeekHUD: View {
     let target: Double
     let delta: Double
     let duration: Double
-    let videoAspect: CGFloat?
+    let previewAspect: CGFloat?
     let loader: ScrubPreviewLoader?
 
     @Environment(\.isRegularLayout) private var isRegularLayout
@@ -47,9 +47,9 @@ struct SeekHUD: View {
         let scale = isRegularLayout ? 1.5 : 1
         let box = CGSize(
             width: ScrubPreviewLoader.previewSize.width * scale, height: ScrubPreviewLoader.previewSize.height * scale)
-        guard let videoAspect, videoAspect > 0 else { return box }
-        return videoAspect > box.width / box.height
-            ? CGSize(width: box.width, height: (box.width / videoAspect).rounded())
-            : CGSize(width: (box.height * videoAspect).rounded(), height: box.height)
+        guard let previewAspect, previewAspect > 0 else { return box }
+        return previewAspect > box.width / box.height
+            ? CGSize(width: box.width, height: (box.width / previewAspect).rounded())
+            : CGSize(width: (box.height * previewAspect).rounded(), height: box.height)
     }
 }
