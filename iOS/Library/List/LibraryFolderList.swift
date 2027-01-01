@@ -52,7 +52,9 @@ struct LibraryFolderList: View {
             }
             // 列表为空时系统会换成白底，删掉最后一个视频时整页会闪一下。
             .scrollContentBackground(.hidden)
-            .restoresTopItem($topItem, visibleItems: visibleItems, order: model.itemOrder, proxy: proxy)
+            // 列表不带动画跳过去时，导航栏的大标题不会收起，之后手动滚动也收不回去。
+            .restoresTopItem(
+                $topItem, visibleItems: visibleItems, order: model.itemOrder, proxy: proxy, animation: .default)
         }
     }
 }

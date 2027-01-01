@@ -70,7 +70,7 @@ iPhone、iPad 和 iPhone Duo 上的本地视频播放器。只播放放进 App �
 
 - 判断大布局用 `isRegularLayout`，不按机型判断。Duo 内屏横竖都是 regular 尺寸类，判断横竖屏要看宽高。
 - Duo 半折时 `FoldLayout` 按折痕算出画面、控件和提示各自的边距。只调边距，不切换视图结构，否则开合时播放画面会重建。
-- Duo 开合时片库在列表和网格之间互换，滚动位置由 `TopItemRestorer` 恢复。
+- Duo 开合时片库在列表和网格之间互换，转屏时网格的列数会变，滚动位置都由 `TopItemRestorer` 恢复。
 - 播放页各层用 `fillsVerticalBarArea()` 占满 Duo 摄像头那一侧，再由靠边的那一行自己避开摄像头。
 - 转屏只通过 `PlayerOrientation` 限制可选方向，不指定方向。指定的方向在 Duo 内屏撤不掉。
 

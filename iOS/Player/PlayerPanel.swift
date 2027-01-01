@@ -16,6 +16,8 @@ struct PlayerPanel: View {
         // popover 会继承底栏按钮行的字体，面板正文要用系统默认字号。
         .environment(\.font, nil)
         .preferredColorScheme(.dark)
+        // iPhone Duo 外屏上状态栏由面板决定显隐，不隐藏会和播放页自己的时间同时出现。
+        .statusBarHidden(!PlayerTopBar.keepsStatusBar)
         // 只影响 popover，sheet 的尺寸由系统决定。
         .frame(idealWidth: 400, idealHeight: 560)
         .presentationDetents([.medium, .large])

@@ -12,7 +12,9 @@ struct LibraryFolderGrid: View {
     var body: some View {
         ScrollViewReader { proxy in
             grid
-                .restoresTopItem($topItem, visibleItems: visibleItems, order: model.itemOrder, proxy: proxy)
+                // 网格转屏后要重新排版，带动画时按估算的位置滚动，会停错行。
+                .restoresTopItem(
+                    $topItem, visibleItems: visibleItems, order: model.itemOrder, proxy: proxy, animation: nil)
         }
     }
 
@@ -31,7 +33,6 @@ struct LibraryFolderGrid: View {
                             subfolder: LibraryVideo.subfolderPath(of: video.file.url, in: model.directory),
                             previews: previews, model: model, path: $path
                         )
-                        .modifier(ScrollVisibilityTracker(id: video.id, visibleItems: $visibleItems))
                         .transition(removal)
                     }
                 } else {
@@ -53,12 +54,10 @@ struct LibraryFolderGrid: View {
                         Section {
                             ForEach(model.folders) {
                                 FolderGridItem(folder: $0, model: model, path: $path)
-                                    .modifier(ScrollVisibilityTracker(id: $0.id, visibleItems: $visibleItems))
                                     .transition(removal)
                             }
                             ForEach(model.videos) {
                                 VideoGridItem(video: $0, subfolder: nil, previews: previews, model: model, path: $path)
-                                    .modifier(ScrollVisibilityTracker(id: $0.id, visibleItems: $visibleItems))
                                     .transition(removal)
                             }
                         } header: {
@@ -67,10 +66,12 @@ struct LibraryFolderGrid: View {
                     }
                 }
             }
+            .scrollTargetLayout()
             // 与导航栏大标题的左边距对齐。
             .padding(.horizontal, 20)
             .scenePadding(.bottom)
         }
+        .onScrollTargetVisibilityChange(idType: URL.self, threshold: 0.5) { visibleItems = Set($0) }
         .onGeometryChange(for: Int.self) {
             LibraryGridLayout.columnCount(width: $0.size.width)
         } action: {
