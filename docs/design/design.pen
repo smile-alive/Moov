@@ -9656,7 +9656,7 @@
           "x": 964,
           "y": 1988,
           "name": "播放闪现",
-          "context": "iOS/Player/HUD/PlayerHUDLayer.swift，控件隐藏时切换为播放",
+          "context": "iOS/Player/HUD/PlayerHUDLayer.swift，控件隐藏时继续播放",
           "theme": {
             "mode": "dark"
           },
@@ -9732,8 +9732,8 @@
                   "variant": {
                     "isPlaying": "true"
                   },
-                  "x": 169,
-                  "y": 419
+                  "x": 165,
+                  "y": 415
                 }
               ]
             }
@@ -9745,7 +9745,7 @@
           "x": 1446,
           "y": 1988,
           "name": "暂停闪现",
-          "context": "iOS/Player/HUD/PlayerHUDLayer.swift，控件隐藏时切换为暂停",
+          "context": "iOS/Player/HUD/PlayerHUDLayer.swift，控件隐藏时暂停",
           "theme": {
             "mode": "dark"
           },
@@ -9821,8 +9821,8 @@
                   "variant": {
                     "isPlaying": "false"
                   },
-                  "x": 169,
-                  "y": 419
+                  "x": 165,
+                  "y": 415
                 }
               ]
             }
@@ -32802,7 +32802,7 @@
                     {
                       "type": "frame",
                       "id": "Y7u1Q1",
-                      "name": "播放和暂停闪现",
+                      "name": "PlayPauseHUD",
                       "layout": "vertical",
                       "gap": 8,
                       "children": [
@@ -32820,8 +32820,8 @@
                             {
                               "type": "variants",
                               "id": "AM3te",
-                              "name": "播放和暂停闪现",
-                              "context": "iOS/Player/HUD/PlayerHUDLayer.swift 的 playPause，控件隐藏时切换播放和暂停才出现",
+                              "name": "PlayPauseHUD",
+                              "context": "iOS/Player/Controls/PlayPauseGlyph.swift，控件隐藏时切换播放和暂停才出现，大小和图标同 PlayerTransportRow 中间的按钮",
                               "layout": "vertical",
                               "gap": 24,
                               "reusable": {
@@ -32848,8 +32848,8 @@
                                           "type": "frame",
                                           "id": "h85lW",
                                           "name": "true",
-                                          "width": 64,
-                                          "height": 64,
+                                          "width": 72,
+                                          "height": 72,
                                           "effect": [
                                             {
                                               "type": "shadow",
@@ -32870,7 +32870,7 @@
                                           ],
                                           "stroke": "#FFFFFF33",
                                           "fill": "$glass-tint-hud",
-                                          "cornerRadius": 32,
+                                          "cornerRadius": 36,
                                           "reusable": {
                                             "isPlaying": "true"
                                           },
@@ -32880,10 +32880,10 @@
                                             {
                                               "id": "pOPc2",
                                               "type": "ref",
-                                              "ref": "r3WP3F",
-                                              "name": "play.fill",
-                                              "width": 21.14,
-                                              "height": 23.744,
+                                              "ref": "R85KQ0",
+                                              "name": "pause.fill",
+                                              "width": 17.444,
+                                              "height": 23.324,
                                               "fill": "$label"
                                             }
                                           ]
@@ -32914,8 +32914,8 @@
                                           "type": "frame",
                                           "id": "AWd1B",
                                           "name": "false",
-                                          "width": 64,
-                                          "height": 64,
+                                          "width": 72,
+                                          "height": 72,
                                           "effect": [
                                             {
                                               "type": "shadow",
@@ -32936,7 +32936,7 @@
                                           ],
                                           "stroke": "#FFFFFF33",
                                           "fill": "$glass-tint-hud",
-                                          "cornerRadius": 32,
+                                          "cornerRadius": 36,
                                           "reusable": {
                                             "isPlaying": "false"
                                           },
@@ -32946,10 +32946,10 @@
                                             {
                                               "id": "osjYn",
                                               "type": "ref",
-                                              "ref": "R85KQ0",
-                                              "name": "pause.fill",
-                                              "width": 17.444,
-                                              "height": 23.324,
+                                              "ref": "r3WP3F",
+                                              "name": "play.fill",
+                                              "width": 21.14,
+                                              "height": 23.744,
                                               "fill": "$label"
                                             }
                                           ]
@@ -32983,7 +32983,7 @@
                           "fontFamily": "$font-ui",
                           "fontSize": 13,
                           "fontWeight": "normal",
-                          "content": "播放和暂停闪现"
+                          "content": "PlayPauseHUD"
                         }
                       ]
                     }

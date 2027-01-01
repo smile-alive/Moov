@@ -124,6 +124,20 @@ struct PlayerModelPlaybackTests {
         #expect(!model.isPlaying)
     }
 
+    /// 提示从切换前的图标变到现在的状态，引擎要在同一次调用里给出新状态。
+    @Test func togglingWithHiddenControlsFlashesTheChange() async throws {
+        let model = try await playingModel()
+        defer { model.close() }
+        if model.controlsVisible { model.handleSingleTap() }
+        try #require(!model.controlsVisible)
+        model.togglePlayPause()
+        #expect(model.hud == .playPause(wasPlaying: true))
+        #expect(!model.isPlaying)
+        model.togglePlayPause()
+        #expect(model.hud == .playPause(wasPlaying: false))
+        #expect(model.isPlaying)
+    }
+
     @Test func reopeningResumesFromTheSavedPosition() async throws {
         let first = try await playingModel()
         jump(first, to: 60)

@@ -103,12 +103,9 @@ struct PlayerHUDLayer: View {
                 target: target, delta: delta, duration: model.duration,
                 previewAspect: model.previewAspect, loader: loader
             )
-        case .playPause(let isPlaying):
-            Image(systemName: isPlaying ? "play.fill" : "pause.fill")
-                .font(.title)
-                .frame(width: 64, height: 64)
-                .glassEffect(.regular, in: .circle)
-                .accessibilityLabel(isPlaying ? Text("Play") : Text("Pause"))
+        case .playPause(let wasPlaying):
+            PlayPauseHUD(isPlaying: model.isPlaying, wasPlaying: wasPlaying)
+                .dynamicTypeSize(PlayerControlsLayer.typeSizes)
         case .zoom(let mode, let scale):
             let label = HUDFormat.zoomLabel(mode, scale: scale)
             topCapsule {

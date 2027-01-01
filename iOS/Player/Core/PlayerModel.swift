@@ -17,7 +17,7 @@ final class PlayerModel {
         case brightness(Double)  // 0...1
         case skip(direction: SkipDirection, totalSeconds: Int)
         case seek(target: Double, delta: Double)  // 秒
-        case playPause(isPlaying: Bool)  // 切换后的状态，仅在控件隐藏时显示
+        case playPause(wasPlaying: Bool)  // 切换前的状态，仅在控件隐藏时显示
         case zoom(PictureMode, scale: CGFloat)
         case snapshot(CGImage?)  // nil 表示保存失败
     }
@@ -237,7 +237,7 @@ final class PlayerModel {
             Task { await replay() }
         case .ready:
             if !controlsVisible {
-                showHUD(.playPause(isPlaying: !isPlaying), clearAfter: Self.hudFadeDelay)
+                showHUD(.playPause(wasPlaying: isPlaying), clearAfter: Self.hudFadeDelay)
                 AccessibilityNotification.Announcement(
                     isPlaying ? String(localized: "Pause") : String(localized: "Play")
                 ).post()

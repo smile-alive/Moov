@@ -6,8 +6,6 @@ struct PlayerTransportRow: View {
     static let skipSeconds = 10
 
     // 动画参数取自 iOS 27 系统播放器的实测值。
-    private static let glyphIn = Animation.spring(response: 0.513, dampingFraction: 0.612)
-    private static let glyphOut = Animation.spring(response: 0.216, dampingFraction: 1)
     private static let spin = Animation.spring(response: 0.541, dampingFraction: 0.775)
 
     // 间距沿用系统播放器的实测值。双击跳转提示按这些尺寸对齐到按钮上方。
@@ -19,7 +17,9 @@ struct PlayerTransportRow: View {
         regular ? (64, 92) : (56, 72)
     }
     /// 玻璃按钮在内容外每侧加 7pt。
-    private static let glassPadding = 7.0
+    static let glassPadding = 7.0
+    /// 默认字号下播放按钮除去玻璃边的边长。
+    static func playContent(regular: Bool) -> CGFloat { diameters(regular: regular).play - 2 * glassPadding }
 
     @ScaledMetric(relativeTo: .title2) private var skipScale = 1.0
     @ScaledMetric(relativeTo: .title) private var playScale = 1.0
@@ -32,7 +32,7 @@ struct PlayerTransportRow: View {
     private var gap: CGFloat { model.hasWideControls ? Self.landscapeGap : Self.portraitGap }
 
     private var skipContent: CGFloat { (Self.diameters(regular: isRegular).skip - 2 * Self.glassPadding) * skipScale }
-    private var playContent: CGFloat { (Self.diameters(regular: isRegular).play - 2 * Self.glassPadding) * playScale }
+    private var playContent: CGFloat { Self.playContent(regular: isRegular) * playScale }
 
     var body: some View {
         GlassEffectContainer(spacing: gap) {
@@ -48,13 +48,7 @@ struct PlayerTransportRow: View {
                     } else if model.isWaiting {
                         ProgressView().frame(width: playContent, height: playContent)
                     } else {
-                        ZStack {
-                            Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
-                                .id(model.isPlaying)
-                                .transition(glyphTransition)
-                        }
-                        .font((isRegular ? Font.largeTitle : .title).weight(.medium))
-                        .frame(width: playContent, height: playContent)
+                        PlayPauseGlyph(isPlaying: model.isPlaying)
                     }
                 }
                 .buttonBorderShape(model.phase == .ended ? .capsule : .circle)
@@ -70,13 +64,6 @@ struct PlayerTransportRow: View {
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
         }
-    }
-
-    private var glyphTransition: AnyTransition {
-        if reduceMotion { return .opacity }
-        return .asymmetric(
-            insertion: .scale.combined(with: .opacity).animation(Self.glyphIn),
-            removal: .scale.combined(with: .opacity).animation(Self.glyphOut))
     }
 
     /// 让箭头单独旋转，数字沿用 SF Symbols 的排版。步长须有对应的 `gobackward.N` 和 `goforward.N` 符号。
